@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 3 DSA Solutions - Binary Search & Linked Lists</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .accordion-content {
+            transition: max-height 0.3s ease-out, opacity 0.3s ease-out;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+        }
+        .accordion-content.open {
+            max-height: 4000px;
+            opacity: 1;
+        }
+        .chevron { transition: transform 0.3s ease; }
+        .rotate-180 { transform: rotate(180deg); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased p-4 md:p-8">
+
+    <div class="max-w-3xl mx-auto">
+
+        <header class="mb-6 text-center md:text-left border-b pb-4 border-slate-200">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-pink-700 mb-2">Week 3 DSA Solutions</h1>
+            <p class="text-slate-600">Binary Search &amp; Linked Lists &mdash; written for someone brand new to DSA. Every checkbox here shares its saved state with <a href="dsa_topics.html" class="underline text-pink-700">dsa_topics.html</a>.</p>
+            <div class="flex flex-wrap gap-2 mt-3 text-xs font-semibold">
+                <a href="#concepts-binary-search" class="px-2 py-1 rounded-full bg-pink-100 text-pink-800 hover:bg-pink-200">Jump to: Binary Search Concepts</a>
+                <a href="#concepts-linked-lists" class="px-2 py-1 rounded-full bg-pink-100 text-pink-800 hover:bg-pink-200">Linked List Concepts</a>
+                <a href="#problems" class="px-2 py-1 rounded-full bg-pink-100 text-pink-800 hover:bg-pink-200">Problems</a>
+                <a href="#cheat-sheet" class="px-2 py-1 rounded-full bg-pink-100 text-pink-800 hover:bg-pink-200">Cheat Sheet</a>
+            </div>
+        </header>
+
+        <!-- Beginner primer -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6">
+            <h2 class="text-lg font-bold text-slate-800 mb-2">Before you start: what is "Time/Space Complexity"?</h2>
+            <p class="text-sm text-slate-700 mb-3">It's just a way of describing how much slower or more memory-hungry your code gets as the input <code class="bg-slate-100 px-1 rounded">n</code> grows &mdash; without needing to know the exact hardware. From fastest to slowest growth:</p>
+            <ul class="text-sm text-slate-700 space-y-1 ml-4 list-disc">
+                <li><strong>O(1) constant</strong> &mdash; same speed no matter the input size (e.g. reading <code class="bg-slate-100 px-1 rounded">arr[3]</code>).</li>
+                <li><strong>O(log n) logarithmic</strong> &mdash; cuts the problem in half each step (e.g. binary search).</li>
+                <li><strong>O(n) linear</strong> &mdash; one pass through the input (e.g. a single loop).</li>
+                <li><strong>O(n log n)</strong> &mdash; roughly "n passes, each doing a log-time operation" (e.g. efficient sorting).</li>
+                <li><strong>O(n&sup2;) quadratic</strong> &mdash; nested loops over the input (e.g. comparing every pair) &mdash; usually the thing we're trying to avoid.</li>
+            </ul>
+            <p class="text-sm text-slate-700 mt-3">How to use each card below: try the problem yourself on LeetCode for 15&ndash;20 minutes first, <em>then</em> open the card and read Intuition &rarr; Approach &rarr; Code &rarr; Complexity in order. On LeetCode itself you never need to write imports &mdash; their Java template already has <code class="bg-slate-100 px-1 rounded">java.util.*</code> imported for you. Each code block below states explicitly whether an import is needed, in case you copy it into a local IDE instead.</p>
+        </section>
+
+        <!-- ══════════════════════════════════════ -->
+        <!-- CORE CONCEPTS & PATTERNS (read first)  -->
+        <!-- ══════════════════════════════════════ -->
+        <section id="concepts-binary-search" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6 scroll-mt-4">
+            <h2 class="text-xl font-bold text-slate-800 mb-3">🔍 Concept 1: Binary Search &mdash; Cutting the Search Space in Half</h2>
+            <p class="text-sm text-slate-700 mb-3">Whenever data is sorted (or has some "yes/no" property that flips exactly once as you move across a range), you can eliminate HALF of the remaining possibilities with a single comparison, instead of checking one at a time. That takes search from O(n) down to O(log n) &mdash; the difference between needing up to a billion checks and needing about 30.</p>
+
+            <div class="bg-amber-50 border-l-4 border-amber-400 rounded-r-lg p-4 mb-4 text-sm text-amber-900">
+                <p class="font-bold text-amber-800 mb-1">🔧 Real-World Analogy</p>
+                Guess a number between 1 and 100, where the only feedback you get is "higher" or "lower." Guessing 1, 2, 3, 4... could take up to 100 tries. Guessing the midpoint every time (50, then 25 or 75, then...) eliminates half the remaining range with every answer, finding it in at most 7 guesses. Database B-Tree indexes and the <code class="bg-slate-100 px-1 rounded">git bisect</code> command both work on exactly this idea.
+            </div>
+
+            <h3 class="font-bold text-slate-800 mb-2">The general template (classic binary search)</h3>
+            <pre class="bg-gray-900 text-gray-100 text-xs md:text-sm rounded-lg p-4 overflow-x-auto mb-3"><code>int left = 0, right = arr.length - 1;
+while (left &lt;= right) {
+    int mid = left + (right - left) / 2; // avoids integer overflow vs (left+right)/2
+    if (arr[mid] == target) {
+        return mid;
+    } else if (arr[mid] &lt; target) {
+        left = mid + 1;  // answer must be to the right
+    } else {
+        right = mid - 1; // answer must be to the left
+    }
+}
+return -1; // not found</code></pre>
+
+            <h3 class="font-bold text-slate-800 mb-2">Binary Search on Answer Space &mdash; the generalization</h3>
+            <p class="text-sm text-slate-700 mb-3">You don't need a sorted array at all. Whenever you can ask <em>"is X feasible?"</em> and the answer flips from false to true (or true to false) exactly once as X increases, you can binary search over X itself &mdash; not over array indices. That's the trick behind Koko Eating Bananas below: binary search over "eating speed," not over the pile array.</p>
+
+            <div class="bg-violet-50 border border-violet-100 rounded-lg p-3">
+                <h4 class="font-bold text-violet-800 text-xs mb-1">⏱ Complexity</h4>
+                <p class="text-xs text-violet-900 leading-relaxed">Time: O(log n) &mdash; the search range is halved every iteration. Space: O(1) &mdash; the iterative version only ever needs a few index variables, regardless of input size.</p>
+            </div>
+        </section>
+
+        <section id="concepts-linked-lists" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6 scroll-mt-4">
+            <h2 class="text-xl font-bold text-slate-800 mb-3">🔗 Concept 2: Linked Lists &amp; the Pointer Techniques That Make Them Work</h2>
+            <p class="text-sm text-slate-700 mb-3">Unlike arrays, linked lists don't support random access &mdash; there's no <code class="bg-slate-100 px-1 rounded">list[i]</code>. Every trick below exists to work around that limitation: dummy nodes remove annoying edge cases, fast/slow pointers find midpoints or detect cycles without any extra memory, and in-place reversal flips links one at a time instead of copying the list.</p>
+
+            <div class="bg-amber-50 border-l-4 border-amber-400 rounded-r-lg p-4 mb-4 text-sm text-amber-900">
+                <p class="font-bold text-amber-800 mb-1">🔧 Real-World Analogy</p>
+                A linked list is a scavenger hunt where each clue tells you where to find the next one &mdash; you can't jump straight to clue #7, you have to walk the whole chain from the start. "Fast &amp; Slow pointers" is two runners on that same trail, one moving twice as fast as the other. If the trail loops back on itself, the faster runner eventually laps the slower one and they meet &mdash; that's cycle detection, without ever needing to remember which clues you already visited.
+            </div>
+
+            <p class="text-sm text-slate-700 mb-3">Every snippet below assumes the standard <code class="bg-slate-100 px-1 rounded">ListNode</code> class LeetCode provides for these problems &mdash; you never need to define or import it yourself: <code class="bg-slate-100 px-1 rounded">class ListNode { int val; ListNode next; ListNode(int val) { this.val = val; } }</code></p>
+
+            <h3 class="font-bold text-slate-800 mb-2">a) Dummy node &mdash; sidesteps "what if the head itself changes?"</h3>
+            <pre class="bg-gray-900 text-gray-100 text-xs md:text-sm rounded-lg p-4 overflow-x-auto mb-3"><code>ListNode dummy = new ListNode(0);
+dummy.next = head;
+// ... do work using dummy as a safe "before head" anchor ...
+return dummy.next;</code></pre>
+
+            <h3 class="font-bold text-slate-800 mb-2">b) Fast &amp; Slow pointers (Floyd's algorithm)</h3>
+            <pre class="bg-gray-900 text-gray-100 text-xs md:text-sm rounded-lg p-4 overflow-x-auto mb-3"><code>ListNode slow = head, fast = head;
+while (fast != null && fast.next != null) {
+    slow = slow.next;      // moves 1 step
+    fast = fast.next.next; // moves 2 steps
+}
+// slow is now at the middle — or slow == fast somewhere in the loop means a cycle exists</code></pre>
+
+            <h3 class="font-bold text-slate-800 mb-2">c) In-place reversal (three-pointer walk)</h3>
+            <pre class="bg-gray-900 text-gray-100 text-xs md:text-sm rounded-lg p-4 overflow-x-auto mb-3"><code>ListNode prev = null, curr = head;
+while (curr != null) {
+    ListNode next = curr.next; // save before overwriting
+    curr.next = prev;          // reverse the link
+    prev = curr;
+    curr = next;
+}
+// prev is now the new head</code></pre>
+
+            <div class="bg-emerald-50 border-l-4 border-emerald-400 rounded-r-lg p-4 mb-4 text-sm text-emerald-900">
+                <p class="font-bold text-emerald-800 mb-1">💡 Key Insight</p>
+                All three templates run in O(1) extra space &mdash; that's the entire point. The "obvious" alternative (dump every node into an array or HashSet to find the middle, detect a cycle, or reverse) works too, but costs O(n) space these pointer tricks avoid completely.
+            </div>
+
+            <div class="bg-violet-50 border border-violet-100 rounded-lg p-3">
+                <h4 class="font-bold text-violet-800 text-xs mb-1">⏱ Complexity</h4>
+                <p class="text-xs text-violet-900 leading-relaxed">All three: O(n) time (every node visited a constant number of times), O(1) space (a fixed handful of pointer variables, never growing with list length).</p>
+            </div>
+        </section>
+
+        <h2 id="problems" class="text-xl font-bold text-slate-800 mb-3 scroll-mt-4">🧩 Now the Problems</h2>
+        <div id="cards-container" class="space-y-4 mb-6"></div>
+
+        <!-- ══════════════════════════════════════ -->
+        <!-- PATTERNS CHEAT SHEET                   -->
+        <!-- ══════════════════════════════════════ -->
+        <section id="cheat-sheet" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6 scroll-mt-4">
+            <h2 class="text-lg font-bold text-slate-800 mb-3">📋 Patterns Cheat Sheet &mdash; Week 3</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700">
+                            <th class="p-2 border border-slate-200">Pattern</th>
+                            <th class="p-2 border border-slate-200">Data Structure</th>
+                            <th class="p-2 border border-slate-200">When to Use</th>
+                            <th class="p-2 border border-slate-200">Problems</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-slate-700">
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Classic Binary Search</td>
+                            <td class="p-2 border border-slate-200">Sorted array, two indices</td>
+                            <td class="p-2 border border-slate-200">Find a value (or boundary) in sorted data</td>
+                            <td class="p-2 border border-slate-200">Classic Binary Search, Search in Rotated Sorted Array, Find Minimum in Rotated Sorted Array</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Binary Search on Answer Space</td>
+                            <td class="p-2 border border-slate-200">Two indices over a value range</td>
+                            <td class="p-2 border border-slate-200">"Is X feasible?" flips monotonically as X grows</td>
+                            <td class="p-2 border border-slate-200">Koko Eating Bananas</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">In-Place Reversal</td>
+                            <td class="p-2 border border-slate-200">Three pointers (prev/curr/next)</td>
+                            <td class="p-2 border border-slate-200">Flip link direction without extra memory</td>
+                            <td class="p-2 border border-slate-200">Reverse Linked List, Reorder List</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Dummy Node</td>
+                            <td class="p-2 border border-slate-200">Sentinel ListNode</td>
+                            <td class="p-2 border border-slate-200">Head of result list might change</td>
+                            <td class="p-2 border border-slate-200">Merge Two Sorted Lists, Remove Nth Node From End</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Fast &amp; Slow Pointers</td>
+                            <td class="p-2 border border-slate-200">Two ListNode pointers</td>
+                            <td class="p-2 border border-slate-200">Cycle detection, find the middle, without O(n) extra space</td>
+                            <td class="p-2 border border-slate-200">Linked List Cycle, Middle of the Linked List, Reorder List</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">N-Gap Pointers</td>
+                            <td class="p-2 border border-slate-200">Two ListNode pointers, offset by n</td>
+                            <td class="p-2 border border-slate-200">"Nth from the end" without knowing the length upfront</td>
+                            <td class="p-2 border border-slate-200">Remove Nth Node From End</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">HashMap + Doubly Linked List</td>
+                            <td class="p-2 border border-slate-200">HashMap&lt;K, Node&gt; + DLL with sentinels</td>
+                            <td class="p-2 border border-slate-200">O(1) lookup AND O(1) reordering/eviction together</td>
+                            <td class="p-2 border border-slate-200">LRU Cache</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="bg-emerald-50 border-l-4 border-emerald-400 rounded-r-lg p-4 mt-4 text-sm text-emerald-900">
+                <p class="font-bold text-emerald-800 mb-1">💡 Key Insight</p>
+                Binary Search and the linked-list pointer tricks share the same spirit: both trade a tiny bit of cleverness for a huge complexity win &mdash; O(log n) instead of O(n), or O(1) space instead of O(n) &mdash; by exploiting structure (sortedness, or the shape of the chain) that a brute-force scan would throw away.
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const problems = [
+            {
+                checkboxId: "dsa-topic-2-0",
+                anchor: "classic-binary-search-search-in-rotated-sorted-array",
+                title: "Classic Binary Search &amp; Search in Rotated Sorted Array",
+                badges: [{ text: "Easy/Medium", color: "amber" }],
+                links: [
+                    { label: "LeetCode: Binary Search", url: "https://leetcode.com/problems/binary-search/" },
+                    { label: "LeetCode: Search in Rotated Sorted Array", url: "https://leetcode.com/problems/search-in-rotated-sorted-array/" }
+                ],
+                intuition: "<strong>Binary Search:</strong> apply the classic template directly &mdash; the array is sorted, so at every midpoint you know which half to discard.<br><br><strong>Search in Rotated Sorted Array:</strong> the array was sorted, then rotated at some unknown pivot (e.g. [4,5,6,7,0,1,2]). It's no longer fully sorted, but here's the trick: at ANY midpoint, at least ONE of the two halves is still normally sorted. Figure out which half is sorted by comparing nums[left] to nums[mid], then check whether the target falls inside that sorted half's range &mdash; if so search there, otherwise it must be in the other half.",
+                approach: [
+                    "<strong>Binary Search:</strong> left=0, right=n-1. While left&le;right: compute mid, compare nums[mid] to target, and move left or right accordingly (standard template from the concept section above).",
+                    "<strong>Search in Rotated Sorted Array:</strong> same loop, but at each mid first check if nums[left] &le; nums[mid] (left half sorted). If so: search left half when target is within [nums[left], nums[mid]), otherwise search right half. If the right half is the sorted one instead, do the mirror check against nums[right]."
+                ],
+                code: `// no imports needed — only primitives are used here
+
+// Binary Search
+public int search(int[] nums, int target) {
+    int left = 0, right = nums.length - 1;
+    while (left &lt;= right) {
+        int mid = left + (right - left) / 2;
+        if (nums[mid] == target) {
+            return mid;
+        } else if (nums[mid] &lt; target) {
+            left = mid + 1;
+        } else {
+            right = mid - 1;
+        }
+    }
+    return -1;
+}
+
+// Search in Rotated Sorted Array
+public int searchRotated(int[] nums, int target) {
+    int left = 0, right = nums.length - 1;
+    while (left &lt;= right) {
+        int mid = left + (right - left) / 2;
+        if (nums[mid] == target) return mid;
+
+        if (nums[left] &lt;= nums[mid]) { // left half is sorted
+            if (nums[left] &lt;= target && target &lt; nums[mid]) {
+                right = mid - 1;
+            } else {
+                left = mid + 1;
+            }
+        } else { // right half is sorted
+            if (nums[mid] &lt; target && target &lt;= nums[right]) {
+                left = mid + 1;
+            } else {
+                right = mid - 1;
+            }
+        }
+    }
+    return -1;
+}`,
+                time: "Both O(log n) &mdash; the search space is halved every iteration. Search in Rotated Sorted Array does a bit more work per step (checking which half is sorted), but that's still O(1) extra work per iteration.",
+                space: "Both O(1) &mdash; only a few index variables, regardless of array size."
+            },
+            {
+                checkboxId: "dsa-topic-2-1",
+                anchor: "find-minimum-in-rotated-sorted-array",
+                title: "Find Minimum in Rotated Sorted Array",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [{ label: "LeetCode: Find Minimum in Rotated Sorted Array", url: "https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/" }],
+                intuition: "The minimum value sits exactly at the rotation point &mdash; the one spot where a larger number is followed by a smaller one. Compare nums[mid] to nums[right]: if nums[mid] &gt; nums[right], the rotation point (and therefore the minimum) must be somewhere to the right of mid. Otherwise, the minimum is at mid or somewhere to its left. Keep shrinking the range toward that point.",
+                approach: [
+                    "left=0, right=n-1.",
+                    "While left &lt; right: compute mid.",
+                    "If nums[mid] &gt; nums[right]: the minimum is to the right, so left = mid + 1.",
+                    "Otherwise: the minimum is at mid or to the left, so right = mid (keep mid in range, since it could BE the answer).",
+                    "When the loop ends, left == right is the index of the minimum."
+                ],
+                code: `// no imports needed — only primitives are used here
+public int findMin(int[] nums) {
+    int left = 0, right = nums.length - 1;
+    while (left &lt; right) {
+        int mid = left + (right - left) / 2;
+        if (nums[mid] &gt; nums[right]) {
+            left = mid + 1; // pivot is to the right
+        } else {
+            right = mid; // pivot is at mid or to the left — keep mid in range
+        }
+    }
+    return nums[left];
+}`,
+                time: "O(log n) &mdash; still halves the search range every iteration, just comparing against nums[right] instead of a target value.",
+                space: "O(1) &mdash; two index variables only."
+            },
+            {
+                checkboxId: "dsa-topic-2-2",
+                anchor: "binary-search-on-answer-space-koko-eating-bananas",
+                title: "Binary Search on Answer Space (Koko Eating Bananas)",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [{ label: "LeetCode: Koko Eating Bananas", url: "https://leetcode.com/problems/koko-eating-bananas/" }],
+                intuition: "Koko must eat all banana piles within h hours, at some constant speed k (bananas/hour, applied per pile). There's no array to binary search over here &mdash; instead binary search over the POSSIBLE SPEEDS (1 up to the largest pile). As speed increases, the hours needed to finish strictly decreases (a monotonic relationship) &mdash; that's exactly the \"feasibility flips once\" property from the concept section, so we can binary search directly on the speed itself.",
+                approach: [
+                    "left=1, right=max(piles) (the slowest speed that could ever be needed is 1; the fastest useful speed is the size of the biggest pile).",
+                    "While left &lt; right: mid = candidate eating speed.",
+                    "Compute the hours needed at that speed: sum of ceil(pile / mid) across every pile.",
+                    "If hours &le; h, this speed works &mdash; try a slower one: right = mid.",
+                    "Otherwise it's too slow &mdash; need a faster speed: left = mid + 1.",
+                    "When the loop ends, left is the minimum working speed."
+                ],
+                code: `// no imports needed — only primitives are used here
+public int minEatingSpeed(int[] piles, int h) {
+    int left = 1, right = 0;
+    for (int pile : piles) right = Math.max(right, pile);
+
+    while (left &lt; right) {
+        int mid = left + (right - left) / 2; // candidate eating speed
+        if (hoursNeeded(piles, mid) &lt;= h) {
+            right = mid; // feasible — try a slower speed
+        } else {
+            left = mid + 1; // too slow — need faster
+        }
+    }
+    return left;
+}
+
+private long hoursNeeded(int[] piles, int speed) {
+    long hours = 0;
+    for (int pile : piles) {
+        hours += (pile + speed - 1) / speed; // ceiling division without floating point
+    }
+    return hours;
+}`,
+                time: "O(n log m) where n = number of piles and m = the largest pile &mdash; each of the O(log m) binary search steps scans all n piles to compute the hours needed.",
+                space: "O(1) &mdash; a few variables, no extra data structures."
+            },
+            {
+                checkboxId: "dsa-topic-2-3",
+                anchor: "reverse-linked-list-iterative-recursive",
+                title: "Reverse Linked List (Iterative &amp; Recursive)",
+                badges: [{ text: "Easy", color: "emerald" }],
+                links: [{ label: "LeetCode: Reverse Linked List", url: "https://leetcode.com/problems/reverse-linked-list/" }],
+                intuition: "Covered in the in-place reversal template above: walk the list once, flipping each node's `next` pointer to point backward instead of forward. The recursive version expresses the exact same idea differently &mdash; \"reverse everything after me, then attach myself to the end of that reversed piece.\"",
+                approach: [
+                    "<strong>Iterative:</strong> prev=null, curr=head. While curr isn't null: save next=curr.next before overwriting anything, flip curr.next=prev, then advance prev=curr and curr=next. Return prev as the new head.",
+                    "<strong>Recursive:</strong> base case &mdash; an empty list or single node is already \"reversed,\" just return head. Otherwise, recursively reverse everything after head, which returns the new head of that reversed sublist. Then fix the link: head.next.next = head (the node right after head now points back to head), and set head.next = null (head becomes the new tail). Return the new head from the recursive call."
+                ],
+                code: `// no imports needed — only ListNode (LeetCode's built-in class) is used here
+
+// Iterative
+public ListNode reverseListIterative(ListNode head) {
+    ListNode prev = null, curr = head;
+    while (curr != null) {
+        ListNode next = curr.next;
+        curr.next = prev;
+        prev = curr;
+        curr = next;
+    }
+    return prev;
+}
+
+// Recursive
+public ListNode reverseListRecursive(ListNode head) {
+    if (head == null || head.next == null) {
+        return head; // base case: empty list or single node
+    }
+    ListNode newHead = reverseListRecursive(head.next);
+    head.next.next = head; // make the next node point back to head
+    head.next = null;      // head becomes the new tail
+    return newHead;
+}`,
+                time: "Both O(n) &mdash; every node is visited exactly once.",
+                space: "Iterative: O(1) &mdash; three pointer variables. Recursive: O(n) &mdash; the call stack holds one frame per node before unwinding. This is the real trade-off between the two: the recursive version reads more elegantly, but the iterative version is the one to reach for if stack space is a concern (e.g. a very long list)."
+            },
+            {
+                checkboxId: "dsa-topic-2-4",
+                anchor: "merge-two-sorted-lists",
+                title: "Merge Two Sorted Lists",
+                badges: [{ text: "Easy", color: "emerald" }],
+                links: [{ label: "LeetCode: Merge Two Sorted Lists", url: "https://leetcode.com/problems/merge-two-sorted-lists/" }],
+                intuition: "Both lists are already sorted, so merge them the same way you'd merge two sorted piles of cards: repeatedly take whichever list's front value is smaller and attach it to the result. A dummy head node sidesteps the annoying special case of \"what if the very first node of the result needs to change\" &mdash; you just return dummy.next at the end.",
+                approach: [
+                    "Create a dummy node, and a `tail` pointer starting at dummy.",
+                    "While both list1 and list2 still have nodes: compare their front values, attach whichever is smaller to tail.next, and advance both that list's pointer and tail.",
+                    "Once one list runs out, attach whatever remains of the other list directly &mdash; it's already sorted, so no more comparisons are needed.",
+                    "Return dummy.next (the real merged head, skipping the dummy)."
+                ],
+                code: `// no imports needed — only ListNode (LeetCode's built-in class) is used here
+public ListNode mergeTwoLists(ListNode list1, ListNode list2) {
+    ListNode dummy = new ListNode(0);
+    ListNode tail = dummy;
+
+    while (list1 != null && list2 != null) {
+        if (list1.val &lt;= list2.val) {
+            tail.next = list1;
+            list1 = list1.next;
+        } else {
+            tail.next = list2;
+            list2 = list2.next;
+        }
+        tail = tail.next;
+    }
+
+    // one list is exhausted — attach whatever's left of the other (already sorted)
+    tail.next = (list1 != null) ? list1 : list2;
+
+    return dummy.next;
+}`,
+                time: "O(n + m) where n and m are the two lists' lengths &mdash; every node from both lists is visited exactly once.",
+                space: "O(1) extra &mdash; existing nodes are relinked, not copied (aside from the single dummy node, which is O(1))."
+            },
+            {
+                checkboxId: "dsa-topic-2-5",
+                anchor: "fast-slow-pointers-cycle-detection-middle-of-list",
+                title: "Fast &amp; Slow Pointers (Cycle Detection, Middle of List)",
+                badges: [{ text: "Easy", color: "emerald" }],
+                links: [
+                    { label: "LeetCode: Linked List Cycle", url: "https://leetcode.com/problems/linked-list-cycle/" },
+                    { label: "LeetCode: Middle of the Linked List", url: "https://leetcode.com/problems/middle-of-the-linked-list/" }
+                ],
+                intuition: "Covered in the concept section above: two pointers walk the list together, one moving twice as fast. <strong>Cycle detection:</strong> if there's a cycle, the fast pointer eventually laps the slow one and they land on the same node; if there's no cycle, fast simply reaches the end (null) first. <strong>Middle of the list:</strong> by the time fast has traveled to the end (moving 2 steps for every 1 of slow's), slow is sitting exactly at the midpoint.",
+                approach: [
+                    "<strong>Cycle Detection:</strong> slow=head, fast=head. While fast and fast.next are both non-null: advance slow by 1 and fast by 2. If slow and fast ever become equal, a cycle exists — return true. If the loop exits normally (fast hit null), return false.",
+                    "<strong>Middle of List:</strong> the exact same fast/slow loop. When it exits, slow is at the middle (for even-length lists this lands on the second of the two middle nodes, matching what LeetCode expects) — return slow."
+                ],
+                code: `// no imports needed — only ListNode (LeetCode's built-in class) is used here
+
+// Linked List Cycle
+public boolean hasCycle(ListNode head) {
+    ListNode slow = head, fast = head;
+    while (fast != null && fast.next != null) {
+        slow = slow.next;
+        fast = fast.next.next;
+        if (slow == fast) return true; // fast lapped slow — cycle found
+    }
+    return false; // fast reached the end — no cycle
+}
+
+// Middle of the Linked List
+public ListNode middleNode(ListNode head) {
+    ListNode slow = head, fast = head;
+    while (fast != null && fast.next != null) {
+        slow = slow.next;
+        fast = fast.next.next;
+    }
+    return slow; // fast traveled 2x the distance, so slow landed on the midpoint
+}`,
+                time: "Both O(n) &mdash; the fast pointer visits at most 2n nodes, slow visits at most n.",
+                space: "O(1) &mdash; just two pointer variables, no matter how long the list is. (A HashSet-of-visited-nodes approach would also work for cycle detection, but costs O(n) space — fast/slow gets the same answer for free.)"
+            },
+            {
+                checkboxId: "dsa-topic-2-6",
+                anchor: "reorder-list-remove-nth-node-from-end",
+                title: "Reorder List &amp; Remove Nth Node From End",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [
+                    { label: "LeetCode: Reorder List", url: "https://leetcode.com/problems/reorder-list/" },
+                    { label: "LeetCode: Remove Nth Node From End of List", url: "https://leetcode.com/problems/remove-nth-node-from-end-of-list/" }
+                ],
+                intuition: "<strong>Reorder List</strong> combines three tricks from this week into one problem: find the middle (fast/slow pointers), reverse the second half (in-place reversal), then merge the two halves by alternating nodes from each. <strong>Remove Nth Node From End</strong> uses a \"gap\" variant of two pointers: advance one pointer n steps ahead of the other first, then move both together &mdash; when the lead pointer falls off the end, the trailing pointer sits exactly at the node just before the one to remove. A dummy node makes removing the actual head just as easy as removing any other node.",
+                approach: [
+                    "<strong>Reorder List:</strong> find the middle with fast/slow pointers. Reverse the second half (starting right at the middle) using the in-place reversal template. Then merge the first half and the reversed second half by alternating one node from each: first&#8321;, second&#8321;, first&#8322;, second&#8322;, ...",
+                    "<strong>Remove Nth Node From End:</strong> create a dummy node pointing to head; set both fast and slow to dummy. Move fast forward n+1 steps first (creating an n-node gap). Then move fast and slow together, one step at a time, until fast hits null. slow is now right before the node to remove — unlink it with slow.next = slow.next.next. Return dummy.next."
+                ],
+                code: `// no imports needed — only ListNode (LeetCode's built-in class) is used here
+
+// Reorder List
+public void reorderList(ListNode head) {
+    // Step 1: find the middle (fast/slow)
+    ListNode slow = head, fast = head;
+    while (fast != null && fast.next != null) {
+        slow = slow.next;
+        fast = fast.next.next;
+    }
+
+    // Step 2: reverse the second half
+    ListNode prev = null, curr = slow;
+    while (curr != null) {
+        ListNode next = curr.next;
+        curr.next = prev;
+        prev = curr;
+        curr = next;
+    }
+    ListNode second = prev; // head of reversed second half
+    ListNode first = head;
+
+    // Step 3: merge the two halves, alternating
+    while (second.next != null) {
+        ListNode temp1 = first.next;
+        first.next = second;
+        first = temp1;
+
+        ListNode temp2 = second.next;
+        second.next = first;
+        second = temp2;
+    }
+}
+
+// Remove Nth Node From End of List
+public ListNode removeNthFromEnd(ListNode head, int n) {
+    ListNode dummy = new ListNode(0);
+    dummy.next = head;
+    ListNode fast = dummy, slow = dummy;
+
+    // create an n-node gap between fast and slow
+    for (int i = 0; i &lt; n + 1; i++) {
+        fast = fast.next;
+    }
+
+    // move both until fast falls off the end
+    while (fast != null) {
+        fast = fast.next;
+        slow = slow.next;
+    }
+
+    // slow is right before the node to remove
+    slow.next = slow.next.next;
+    return dummy.next;
+}`,
+                time: "Both O(n) &mdash; Reorder List makes a few linear passes (find middle, reverse, merge — each O(n), so O(n) total, not multiplied); Remove Nth Node From End makes a single pass with a gap.",
+                space: "Both O(1) extra &mdash; everything is done by relinking existing nodes, no new data structures allocated."
+            },
+            {
+                checkboxId: "dsa-topic-2-7",
+                anchor: "lru-cache-doubly-linked-list-hashmap",
+                title: "LRU Cache (Doubly Linked List + HashMap)",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [{ label: "LeetCode: LRU Cache", url: "https://leetcode.com/problems/lru-cache/" }],
+                intuition: "An LRU (Least Recently Used) cache needs get/put in O(1), and must evict the least-recently-used entry once it's full. Neither structure alone can do this: a HashMap has no notion of order (can't tell you what's \"oldest\"), and a plain linked list has no O(1) lookup by key. Combine them: the HashMap gives O(1) key&rarr;node lookup, and a DOUBLY linked list (with dummy head/tail sentinels so every real node always has a real prev and next) keeps nodes ordered from most-recently-used to least-recently-used &mdash; and crucially, a doubly linked list lets you unlink any node in O(1), since you already have its `prev` reference. A singly linked list can't do that without an O(n) scan to find the previous node.",
+                approach: [
+                    "Maintain a HashMap&lt;Integer, Node&gt; for O(1) lookup, plus a doubly linked list with dummy head/tail sentinels.",
+                    "get(key): if present, unlink the node from wherever it currently sits and reinsert it right after the head (marking it \"just used\"), then return its value. If absent, return -1.",
+                    "put(key, value): if the key already exists, unlink its current node first. Create a new node, add it to the map, and insert it at the front (most-recently-used position).",
+                    "After inserting, if the map's size now exceeds capacity, remove the real node just before the tail sentinel (the true least-recently-used one) from both the list and the map."
+                ],
+                code: `import java.util.*; // only needed if running outside LeetCode
+
+class LRUCache {
+    class Node {
+        int key, value;
+        Node prev, next;
+        Node(int key, int value) { this.key = key; this.value = value; }
+    }
+
+    private final int capacity;
+    private final Map&lt;Integer, Node&gt; map = new HashMap&lt;&gt;();
+    private final Node head = new Node(0, 0); // dummy — most-recently-used side
+    private final Node tail = new Node(0, 0); // dummy — least-recently-used side
+
+    public LRUCache(int capacity) {
+        this.capacity = capacity;
+        head.next = tail;
+        tail.prev = head;
+    }
+
+    public int get(int key) {
+        if (!map.containsKey(key)) return -1;
+        Node node = map.get(key);
+        remove(node);
+        insertAtFront(node);
+        return node.value;
+    }
+
+    public void put(int key, int value) {
+        if (map.containsKey(key)) {
+            remove(map.get(key));
+        }
+        Node node = new Node(key, value);
+        map.put(key, node);
+        insertAtFront(node);
+
+        if (map.size() &gt; capacity) {
+            Node lru = tail.prev; // real least-recently-used node
+            remove(lru);
+            map.remove(lru.key);
+        }
+    }
+
+    private void remove(Node node) {
+        node.prev.next = node.next;
+        node.next.prev = node.prev;
+    }
+
+    private void insertAtFront(Node node) {
+        node.next = head.next;
+        node.prev = head;
+        head.next.prev = node;
+        head.next = node;
+    }
+}`,
+                time: "get and put are both O(1) &mdash; HashMap lookup is O(1) average, and every list operation (remove, insert at front) touches a fixed number of pointers, because we always have a direct node reference instead of needing to search for it.",
+                space: "O(capacity) &mdash; the map and the list both hold at most `capacity` entries at any time."
+            }
+        ];
+
+        const container = document.getElementById('cards-container');
+
+        problems.forEach((p, index) => {
+            const isFirst = index === 0;
+            const accId = `card-${p.anchor}`;
+
+            const badgesHtml = p.badges.map(b => `<span class="text-xs font-semibold px-2 py-1 rounded-full bg-${b.color}-100 text-${b.color}-800">${b.text}</span>`).join(' ');
+            const linksHtml = p.links.map(l => `<a href="${l.url}" target="_blank" class="text-xs underline decoration-dotted text-pink-700 hover:text-pink-900">${l.label} ↗</a>`).join(' &middot; ');
+            const approachHtml = p.approach.map(step => `<li class="mb-1">${step}</li>`).join('');
+
+            const html = `
+                <div id="${p.anchor}" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden scroll-mt-4">
+                    <button class="w-full flex justify-between items-center p-4 md:p-5 bg-white hover:bg-slate-50 transition focus:outline-none text-left" onclick="toggleAccordion('${accId}')">
+                        <div class="flex items-start md:items-center gap-3 flex-wrap">
+                            <label class="flex items-center" onclick="event.stopPropagation()">
+                                <input type="checkbox" id="${p.checkboxId}" class="h-5 w-5 text-pink-600 rounded border-slate-300 focus:ring-pink-500 topic-checkbox">
+                            </label>
+                            <span class="text-base md:text-lg font-bold text-slate-800">${p.title}</span>
+                            ${badgesHtml}
+                        </div>
+                        <svg id="icon-${accId}" class="w-6 h-6 text-gray-500 chevron ${isFirst ? 'rotate-180' : ''} shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div id="${accId}" class="accordion-content ${isFirst ? 'open' : ''}">
+                        <div class="p-4 md:p-5 pt-0 border-t border-slate-100 space-y-4">
+                            <div class="flex flex-wrap gap-3 mt-3">${linksHtml}</div>
+
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-sm mb-1">Intuition</h3>
+                                <p class="text-sm text-slate-700 leading-relaxed">${p.intuition}</p>
+                            </div>
+
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-sm mb-1">Approach</h3>
+                                <ol class="text-sm text-slate-700 list-decimal ml-5 leading-relaxed">${approachHtml}</ol>
+                            </div>
+
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-sm mb-1">Code (Java)</h3>
+                                <pre class="bg-gray-900 text-gray-100 text-xs md:text-sm rounded-lg p-4 overflow-x-auto"><code>${p.code}</code></pre>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div class="bg-pink-50 border border-pink-100 rounded-lg p-3">
+                                    <h3 class="font-bold text-pink-800 text-xs mb-1">⏱ Time Complexity</h3>
+                                    <p class="text-xs text-pink-900 leading-relaxed">${p.time}</p>
+                                </div>
+                                <div class="bg-rose-50 border border-rose-100 rounded-lg p-3">
+                                    <h3 class="font-bold text-rose-800 text-xs mb-1">🧠 Space Complexity</h3>
+                                    <p class="text-xs text-rose-900 leading-relaxed">${p.space}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', html);
+        });
+
+        function toggleAccordion(id) {
+            const content = document.getElementById(id);
+            const icon = document.getElementById('icon-' + id);
+            if (content.classList.contains('open')) {
+                content.classList.remove('open');
+                icon.classList.remove('rotate-180');
+            } else {
+                content.classList.add('open');
+                icon.classList.add('rotate-180');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const checkboxes = document.querySelectorAll('.topic-checkbox');
+            checkboxes.forEach(box => {
+                const savedState = localStorage.getItem(box.id);
+                if (savedState === 'true') box.checked = true;
+                box.addEventListener('change', (e) => {
+                    localStorage.setItem(e.target.id, e.target.checked);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

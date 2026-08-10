@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 1 DSA Solutions - Arrays, Hashing & Two Pointers</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .accordion-content {
+            transition: max-height 0.3s ease-out, opacity 0.3s ease-out;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+        }
+        .accordion-content.open {
+            max-height: 4000px;
+            opacity: 1;
+        }
+        .chevron { transition: transform 0.3s ease; }
+        .rotate-180 { transform: rotate(180deg); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased p-4 md:p-8">
+
+    <div class="max-w-3xl mx-auto">
+
+        <header class="mb-6 text-center md:text-left border-b pb-4 border-slate-200">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-violet-700 mb-2">Week 1 DSA Solutions</h1>
+            <p class="text-slate-600">Arrays, Hashing &amp; Two Pointers &mdash; written for someone brand new to DSA. Every checkbox here shares its saved state with <a href="dsa_topics.html" class="underline text-violet-700">dsa_topics.html</a>.</p>
+            <div class="flex flex-wrap gap-2 mt-3 text-xs font-semibold">
+                <a href="#concepts-hashing" class="px-2 py-1 rounded-full bg-violet-100 text-violet-800 hover:bg-violet-200">Jump to: Hashing Concepts</a>
+                <a href="#concepts-two-pointers" class="px-2 py-1 rounded-full bg-violet-100 text-violet-800 hover:bg-violet-200">Two Pointers Concepts</a>
+                <a href="#problems" class="px-2 py-1 rounded-full bg-violet-100 text-violet-800 hover:bg-violet-200">Problems</a>
+                <a href="#cheat-sheet" class="px-2 py-1 rounded-full bg-violet-100 text-violet-800 hover:bg-violet-200">Cheat Sheet</a>
+            </div>
+        </header>
+
+        <!-- Beginner primer -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6">
+            <h2 class="text-lg font-bold text-slate-800 mb-2">Before you start: what is "Time/Space Complexity"?</h2>
+            <p class="text-sm text-slate-700 mb-3">It's just a way of describing how much slower or more memory-hungry your code gets as the input <code class="bg-slate-100 px-1 rounded">n</code> grows &mdash; without needing to know the exact hardware. From fastest to slowest growth:</p>
+            <ul class="text-sm text-slate-700 space-y-1 ml-4 list-disc">
+                <li><strong>O(1) constant</strong> &mdash; same speed no matter the input size (e.g. reading <code class="bg-slate-100 px-1 rounded">arr[3]</code>).</li>
+                <li><strong>O(log n) logarithmic</strong> &mdash; cuts the problem in half each step (e.g. binary search).</li>
+                <li><strong>O(n) linear</strong> &mdash; one pass through the input (e.g. a single loop).</li>
+                <li><strong>O(n log n)</strong> &mdash; roughly "n passes, each doing a log-time operation" (e.g. efficient sorting).</li>
+                <li><strong>O(n&sup2;) quadratic</strong> &mdash; nested loops over the input (e.g. comparing every pair) &mdash; usually the thing we're trying to avoid.</li>
+            </ul>
+            <p class="text-sm text-slate-700 mt-3">How to use each card below: try the problem yourself on LeetCode for 15&ndash;20 minutes first, <em>then</em> open the card and read Intuition &rarr; Approach &rarr; Code &rarr; Complexity in order. On LeetCode itself you never need to write imports &mdash; their Java template already has <code class="bg-slate-100 px-1 rounded">java.util.*</code> imported for you. Each code block below states explicitly whether an import is needed, in case you copy it into a local IDE instead.</p>
+        </section>
+
+        <!-- ══════════════════════════════════════ -->
+        <!-- CORE CONCEPTS & PATTERNS (read first)  -->
+        <!-- ══════════════════════════════════════ -->
+        <section id="concepts-hashing" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6 scroll-mt-4">
+            <h2 class="text-xl font-bold text-slate-800 mb-3">🔑 Concept 1: Hashing &mdash; HashMap, HashSet &amp; Frequency Counting</h2>
+            <p class="text-sm text-slate-700 mb-3">This is the single most useful idea in this whole prep plan. Whenever you catch yourself thinking <em>"have I seen this before?"</em> or <em>"how many times does this show up?"</em>, a HashMap or HashSet is almost always the answer. At work, this is the exact same instinct behind an in-memory cache (<code class="bg-slate-100 px-1 rounded">cache.get(key)</code>), a Set of already-processed event IDs for idempotency, or a SQL <code class="bg-slate-100 px-1 rounded">GROUP BY ... COUNT(*)</code> &mdash; the database engine is doing frequency counting internally.</p>
+
+            <div class="bg-amber-50 border-l-4 border-amber-400 rounded-r-lg p-4 mb-4 text-sm text-amber-900">
+                <p class="font-bold text-amber-800 mb-1">🔧 Real-World Analogy</p>
+                A HashMap is like the index at the back of a textbook. Finding "binary search" by flipping through every page would take forever (O(n) scan) &mdash; instead you jump straight to the index, find the exact page number instantly (O(1)), and flip directly there. The "hash function" is just the rule that decided which page each term got filed under.
+            </div>
+
+            <h3 class="font-bold text-slate-800 mb-2">HashMap&lt;K, V&gt; &mdash; the key-value store</h3>
+            <p class="text-sm text-slate-700 mb-2">Stores <em>key &rarr; value</em> pairs. A hash function turns the key into an array index (a "bucket"), so put/get don't need to search &mdash; they jump straight to the right bucket.</p>
+            <pre class="bg-gray-900 text-gray-100 text-xs md:text-sm rounded-lg p-4 overflow-x-auto mb-3"><code>Map&lt;String, Integer&gt; ages = new HashMap&lt;&gt;();
+ages.put("Alice", 30);              // insert or update — O(1) average
+int age = ages.get("Alice");        // 30 — O(1) average, returns null if missing
+int safe = ages.getOrDefault("Bob", 0); // 0 — avoids a null check
+boolean has = ages.containsKey("Alice"); // true — O(1) average</code></pre>
+            <div class="bg-violet-50 border border-violet-100 rounded-lg p-3 mb-4">
+                <h4 class="font-bold text-violet-800 text-xs mb-1">⏱ Complexity</h4>
+                <p class="text-xs text-violet-900 leading-relaxed">put / get / containsKey: O(1) average &mdash; the key is hashed straight to its bucket. In the rare case many keys collide into the same bucket, Java 8+ upgrades that bucket to a balanced tree, giving O(log n) worst case &mdash; but with good keys (String, Integer) this almost never matters in practice.</p>
+            </div>
+
+            <h3 class="font-bold text-slate-800 mb-2">HashSet&lt;E&gt; &mdash; the unique-elements collection</h3>
+            <p class="text-sm text-slate-700 mb-2">A HashSet is basically a HashMap with dummy values &mdash; it only stores unique elements and gives the same O(1) guarantees. Perfect for "have I seen this?" checks and deduplication.</p>
+            <pre class="bg-gray-900 text-gray-100 text-xs md:text-sm rounded-lg p-4 overflow-x-auto mb-3"><code>Set&lt;String&gt; seenIds = new HashSet&lt;&gt;();
+boolean isNew = seenIds.add("txn-123");   // true — first time seeing it
+boolean isDup = seenIds.add("txn-123");   // false — already present, rejected
+boolean exists = seenIds.contains("txn-123"); // true — O(1) average</code></pre>
+            <div class="bg-violet-50 border border-violet-100 rounded-lg p-3 mb-4">
+                <h4 class="font-bold text-violet-800 text-xs mb-1">⏱ Complexity</h4>
+                <p class="text-xs text-violet-900 leading-relaxed">add / contains / remove: O(1) average. Space: O(n) &mdash; it stores up to n unique elements.</p>
+            </div>
+
+            <h3 class="font-bold text-slate-800 mb-2">Frequency Counting &mdash; the pattern behind half of this week's problems</h3>
+            <p class="text-sm text-slate-700 mb-2">"For each element, how many times does it appear?" This exact 3-line template is the foundation for Contains Duplicate, Valid Anagram, Group Anagrams, and Top K Frequent below. Once you recognize "I need to count occurrences," this should be muscle memory:</p>
+            <pre class="bg-gray-900 text-gray-100 text-xs md:text-sm rounded-lg p-4 overflow-x-auto mb-3"><code>Map&lt;Character, Integer&gt; freq = new HashMap&lt;&gt;();
+for (char c : input.toCharArray()) {
+    freq.put(c, freq.getOrDefault(c, 0) + 1);
+}
+// freq now holds the count of every distinct character, built in O(n)</code></pre>
+            <div class="bg-emerald-50 border-l-4 border-emerald-400 rounded-r-lg p-4 mb-2 text-sm text-emerald-900">
+                <p class="font-bold text-emerald-800 mb-1">💡 Key Insight</p>
+                This one template answers "duplicate?", "same letters?", "grouped by shape?", and "which appear most?" &mdash; the only thing that changes between problems is what you DO with the finished frequency map.
+            </div>
+            <div class="bg-violet-50 border border-violet-100 rounded-lg p-3">
+                <h4 class="font-bold text-violet-800 text-xs mb-1">⏱ Complexity</h4>
+                <p class="text-xs text-violet-900 leading-relaxed">Time: O(n) &mdash; one pass, each put/getOrDefault is O(1) average. Space: O(k) where k = number of distinct elements &mdash; worst case (all elements unique) k = n, so O(n).</p>
+            </div>
+        </section>
+
+        <section id="concepts-two-pointers" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6 scroll-mt-4">
+            <h2 class="text-xl font-bold text-slate-800 mb-3">👉👈 Concept 2: Two Pointers &mdash; Shrinking the Search Space</h2>
+            <p class="text-sm text-slate-700 mb-3">Two Pointers replaces a nested loop (checking every pair, O(n&sup2;)) with two indices that move toward each other &mdash; or in the same direction &mdash; based on a simple rule, finishing the whole job in one O(n) pass. It only works when the data has some exploitable order, usually because it's sorted or you're scanning inward from both ends.</p>
+
+            <div class="bg-amber-50 border-l-4 border-amber-400 rounded-r-lg p-4 mb-4 text-sm text-amber-900">
+                <p class="font-bold text-amber-800 mb-1">🔧 Real-World Analogy</p>
+                Picture two people searching a sorted shelf of books for two whose page counts add up to exactly 500. Instead of one person checking every possible pair (O(n&sup2;)), one starts at the thinnest book and the other at the thickest. If the two page counts add up to too much, the "thick" person steps inward; if too little, the "thin" person steps inward. They meet in the middle having checked every useful pair exactly once &mdash; O(n).
+            </div>
+
+            <h3 class="font-bold text-slate-800 mb-2">The general template</h3>
+            <pre class="bg-gray-900 text-gray-100 text-xs md:text-sm rounded-lg p-4 overflow-x-auto mb-3"><code>int left = 0, right = arr.length - 1;
+while (left &lt; right) {
+    // inspect arr[left] and arr[right], decide which pointer to move
+    if (/* some condition based on arr[left], arr[right] */) {
+        left++;
+    } else {
+        right--;
+    }
+}</code></pre>
+            <p class="text-sm text-slate-700 mb-3">You'll see this exact skeleton reused (with a different "condition") in Valid Palindrome, 3Sum, and Container With Most Water below.</p>
+
+            <div class="bg-violet-50 border border-violet-100 rounded-lg p-3">
+                <h4 class="font-bold text-violet-800 text-xs mb-1">⏱ Complexity</h4>
+                <p class="text-xs text-violet-900 leading-relaxed">Time: O(n) &mdash; between them, left and right each move at most n steps total, so the whole scan is linear, not quadratic. Space: O(1) &mdash; just two index variables, no matter how large the input is. (3Sum needs a sort first, which adds O(n log n) on top &mdash; still far better than the O(n&sup3;) brute force.)</p>
+            </div>
+        </section>
+
+        <h2 id="problems" class="text-xl font-bold text-slate-800 mb-3 scroll-mt-4">🧩 Now the Problems</h2>
+        <div id="cards-container" class="space-y-4 mb-6"></div>
+
+        <!-- ══════════════════════════════════════ -->
+        <!-- PATTERNS CHEAT SHEET                   -->
+        <!-- ══════════════════════════════════════ -->
+        <section id="cheat-sheet" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6 scroll-mt-4">
+            <h2 class="text-lg font-bold text-slate-800 mb-3">📋 Patterns Cheat Sheet &mdash; Week 1</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700">
+                            <th class="p-2 border border-slate-200">Pattern</th>
+                            <th class="p-2 border border-slate-200">Data Structure</th>
+                            <th class="p-2 border border-slate-200">When to Use</th>
+                            <th class="p-2 border border-slate-200">Problems</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-slate-700">
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Seen Set</td>
+                            <td class="p-2 border border-slate-200">HashSet</td>
+                            <td class="p-2 border border-slate-200">Deduplication, membership check</td>
+                            <td class="p-2 border border-slate-200">Contains Duplicate</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Frequency Map</td>
+                            <td class="p-2 border border-slate-200">HashMap&lt;T, Integer&gt;</td>
+                            <td class="p-2 border border-slate-200">Counting occurrences, anagrams</td>
+                            <td class="p-2 border border-slate-200">Valid Anagram, Group Anagrams, Top K Frequent</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Complement Lookup</td>
+                            <td class="p-2 border border-slate-200">HashMap&lt;T, Integer&gt;</td>
+                            <td class="p-2 border border-slate-200">"Find things that sum to X"</td>
+                            <td class="p-2 border border-slate-200">Two Sum</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Prefix / Suffix Products</td>
+                            <td class="p-2 border border-slate-200">Array (in-place)</td>
+                            <td class="p-2 border border-slate-200">"For each i, compute over all except i"</td>
+                            <td class="p-2 border border-slate-200">Product of Array Except Self</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Converging Two Pointers</td>
+                            <td class="p-2 border border-slate-200">Two int indices</td>
+                            <td class="p-2 border border-slate-200">Sorted/symmetric scans, avoiding O(n&sup2;)</td>
+                            <td class="p-2 border border-slate-200">Valid Palindrome, 3Sum, Container With Most Water</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Running Prefix Sum</td>
+                            <td class="p-2 border border-slate-200">Array</td>
+                            <td class="p-2 border border-slate-200">Many range-sum queries on static data</td>
+                            <td class="p-2 border border-slate-200">Prefix Sums</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="bg-emerald-50 border-l-4 border-emerald-400 rounded-r-lg p-4 mt-4 text-sm text-emerald-900">
+                <p class="font-bold text-emerald-800 mb-1">💡 Key Insight</p>
+                HashSet and HashMap aren't just data structures &mdash; they're a <em>way of thinking</em>. Whenever a problem makes you think "have I seen this?" or "count how often," or "give me O(1) lookup," reach for hashing. Two Pointers is the same kind of reflex for anything sorted or scanned from both ends. These two instincts alone solve a huge fraction of interview problems &mdash; and of real production bugs.
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const problems = [
+            {
+                checkboxId: "dsa-topic-0-0",
+                anchor: "two-sum",
+                title: "Two Sum",
+                badges: [{ text: "Easy", color: "emerald" }],
+                links: [{ label: "LeetCode: Two Sum", url: "https://leetcode.com/problems/two-sum/" }],
+                intuition: "You're given an array of numbers and a target. Find two numbers that add up to the target and return their indices. The brute-force way is to check every pair (two nested loops, O(n&sup2;)). The fast way: as you walk through the array once, keep a HashMap of every number you've already seen (value &rarr; its index). For each new number, ask \"have I already seen the number that would complete this pair?\" &mdash; that's just <code class=\"bg-slate-100 px-1 rounded\">target - currentNumber</code>. HashMap lookups are O(1), so this turns an O(n&sup2;) problem into O(n).",
+                approach: [
+                    "Create an empty HashMap&lt;Integer, Integer&gt; called <code class='bg-slate-100 px-1 rounded'>seen</code> (maps a number to its index).",
+                    "Loop through the array with index i.",
+                    "Compute <code class='bg-slate-100 px-1 rounded'>complement = target - nums[i]</code>.",
+                    "If <code class='bg-slate-100 px-1 rounded'>seen</code> already contains complement, you found your pair &mdash; return [seen.get(complement), i].",
+                    "Otherwise, store nums[i] &rarr; i in <code class='bg-slate-100 px-1 rounded'>seen</code> and keep going."
+                ],
+                code: `import java.util.*; // only needed if running outside LeetCode
+
+public int[] twoSum(int[] nums, int target) {
+    Map&lt;Integer, Integer&gt; seen = new HashMap&lt;&gt;(); // value -&gt; index
+    for (int i = 0; i &lt; nums.length; i++) {
+        int complement = target - nums[i];
+        if (seen.containsKey(complement)) {
+            return new int[] { seen.get(complement), i };
+        }
+        seen.put(nums[i], i);
+    }
+    return new int[] {}; // problem guarantees a solution exists
+}`,
+                time: "O(n) &mdash; you walk through the array exactly once, and each HashMap lookup/insert is O(1) on average.",
+                space: "O(n) &mdash; in the worst case (the answer is the last two elements), you store almost every number in the map before finding the match."
+            },
+            {
+                checkboxId: "dsa-topic-0-1",
+                anchor: "contains-duplicate-valid-anagram",
+                title: "Contains Duplicate &amp; Valid Anagram",
+                badges: [{ text: "Easy", color: "emerald" }, { text: "+ Unicode follow-up", color: "sky" }],
+                links: [
+                    { label: "LeetCode: Contains Duplicate", url: "https://leetcode.com/problems/contains-duplicate/" },
+                    { label: "LeetCode: Valid Anagram", url: "https://leetcode.com/problems/valid-anagram/" }
+                ],
+                intuition: "<strong>Contains Duplicate:</strong> does any value appear more than once? A HashSet only ever stores unique values, so if you try to add a number and the set's size doesn't grow, that number was already in there &mdash; instant duplicate detection.<br><br><strong>Valid Anagram:</strong> two strings are anagrams if they use exactly the same letters, the same number of times, just rearranged. Count how many times each letter appears in string s, then \"uncount\" using string t. If every count ends at exactly 0, they matched perfectly.<br><br><strong>Follow-up (LeetCode asks this directly on the problem page): what if the strings aren't restricted to lowercase English letters?</strong> The int[26] trick above only works because we assumed 'a'-'z'. If the input could contain uppercase letters, digits, symbols, or Unicode characters (emoji, non-English alphabets, etc.), indexing with <code class='bg-slate-100 px-1 rounded'>c - 'a'</code> breaks &mdash; the index could be negative or wildly out of bounds. The fix: swap the fixed array for a HashMap&lt;Character, Integer&gt;, which can count ANY character without needing to know the alphabet size ahead of time.",
+                approach: [
+                    "<strong>Contains Duplicate:</strong> create an empty HashSet. For each number, try to add it &mdash; if <code class='bg-slate-100 px-1 rounded'>add()</code> returns false (already present), return true immediately. If the loop finishes with no repeats, return false.",
+                    "<strong>Valid Anagram (lowercase only):</strong> if the two strings have different lengths, return false right away (can't be anagrams). Otherwise make an int[26] counter, add 1 for every letter in s, subtract 1 for every letter in t, then check every slot is exactly 0.",
+                    "<strong>Valid Anagram (Unicode-safe follow-up):</strong> same core idea, but swap the fixed int[26] array for a HashMap&lt;Character, Integer&gt;. First pass: count every character in s (<code class='bg-slate-100 px-1 rounded'>getOrDefault(c, 0) + 1</code>). Second pass: walk t, and for each character check its remaining count &mdash; if it's already 0 (character wasn't in s, or its supply is used up), return false immediately; otherwise decrement it. If you make it through both strings, they balanced out &mdash; return true."
+                ],
+                code: `import java.util.*; // only needed if running outside LeetCode
+
+// Contains Duplicate
+public boolean containsDuplicate(int[] nums) {
+    Set&lt;Integer&gt; seen = new HashSet&lt;&gt;();
+    for (int num : nums) {
+        if (!seen.add(num)) { // add() returns false if already present
+            return true;
+        }
+    }
+    return false;
+}
+
+// Valid Anagram (assumes lowercase a-z, per LeetCode's default constraints)
+public boolean isAnagram(String s, String t) {
+    if (s.length() != t.length()) return false;
+    int[] count = new int[26];
+    for (char c : s.toCharArray()) count[c - 'a']++;
+    for (char c : t.toCharArray()) count[c - 'a']--;
+    for (int c : count) {
+        if (c != 0) return false;
+    }
+    return true;
+}
+
+// Valid Anagram — Unicode-safe follow-up (no lowercase-only assumption)
+public boolean isAnagramMap(String s, String t) {
+    // Quick length check: anagrams MUST have identical lengths.
+    if (s.length() != t.length()) return false;
+
+    Map&lt;Character, Integer&gt; freq = new HashMap&lt;&gt;();
+
+    // Phase 1: Count characters in s (increment).
+    for (char c : s.toCharArray()) {
+        freq.put(c, freq.getOrDefault(c, 0) + 1);
+    }
+
+    // Phase 2: Decrement counts for characters in t.
+    // If any count goes negative, t has an extra char not in s.
+    for (char c : t.toCharArray()) {
+        int count = freq.getOrDefault(c, 0);
+        if (count == 0) return false; // char not in s, or exhausted
+        freq.put(c, count - 1);
+    }
+
+    // If we got here, all counts balanced to zero.
+    return true;
+}`,
+                time: "Both O(n) &mdash; Contains Duplicate makes one pass with O(1) set operations; Valid Anagram (either version) makes two passes over strings of length n, with O(1) average array/map operations. The Unicode-safe version can also return early the moment t has an extra or unmatched character, so it's often faster in practice on non-anagram inputs (still O(n) worst case).",
+                space: "Contains Duplicate: O(n) for the set. Valid Anagram (lowercase only): O(1) &mdash; the count array is always exactly 26 slots, it never grows with input size. Valid Anagram (Unicode-safe follow-up): O(n) in the worst case &mdash; unlike the fixed array, the HashMap can grow to hold as many distinct characters as actually appear (up to n entries if every character is unique). That's the trade-off for supporting any character set instead of just lowercase a-z."
+            },
+            {
+                checkboxId: "dsa-topic-0-2",
+                anchor: "group-anagrams",
+                title: "Group Anagrams",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [{ label: "LeetCode: Group Anagrams", url: "https://leetcode.com/problems/group-anagrams/" }],
+                intuition: "Given a list of words, group the ones that are anagrams of each other. The trick: if you sort the letters of any word, every anagram of it produces the exact same sorted string. So that sorted string becomes a natural \"bucket key\" &mdash; put every word into a HashMap under its sorted-letters key, and words that land in the same bucket are anagrams of each other.",
+                approach: [
+                    "Create a HashMap&lt;String, List&lt;String&gt;&gt; called <code class='bg-slate-100 px-1 rounded'>groups</code>.",
+                    "For each word, convert it to a char array, sort it, and turn it back into a String &mdash; this is the key.",
+                    "Add the original word to <code class='bg-slate-100 px-1 rounded'>groups.get(key)</code>, creating a new list first if that key hasn't been seen yet.",
+                    "After processing every word, return all the map's values as your final grouped lists."
+                ],
+                code: `import java.util.*; // only needed if running outside LeetCode
+
+public List&lt;List&lt;String&gt;&gt; groupAnagrams(String[] strs) {
+    Map&lt;String, List&lt;String&gt;&gt; groups = new HashMap&lt;&gt;();
+    for (String word : strs) {
+        char[] chars = word.toCharArray();
+        Arrays.sort(chars);
+        String key = new String(chars);
+        groups.computeIfAbsent(key, k -&gt; new ArrayList&lt;&gt;()).add(word);
+    }
+    return new ArrayList&lt;&gt;(groups.values());
+}`,
+                time: "O(n &middot; k log k) &mdash; n words, and sorting each word of length k costs O(k log k).",
+                space: "O(n &middot; k) &mdash; you're storing every input word (plus its sorted key) in the map."
+            },
+            {
+                checkboxId: "dsa-topic-0-3",
+                anchor: "top-k-frequent-elements",
+                title: "Top K Frequent Elements",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [{ label: "LeetCode: Top K Frequent Elements", url: "https://leetcode.com/problems/top-k-frequent-elements/" }],
+                intuition: "Find the k numbers that show up most often. Step 1 is easy: count every number's frequency with a HashMap. Step 2 is the interesting part &mdash; instead of sorting *all* the numbers by frequency (which costs O(n log n) and is overkill), keep a Min-Heap (PriorityQueue) that only ever holds the k best candidates seen so far. Whenever the heap grows past size k, kick out the smallest (least frequent) one. What's left at the end is exactly your top k.",
+                approach: [
+                    "Count each number's frequency into a HashMap&lt;Integer, Integer&gt;.",
+                    "Create a PriorityQueue&lt;Integer&gt; whose comparator orders by frequency (smallest frequency first &mdash; that makes it a min-heap).",
+                    "For every unique number, push it into the heap. If the heap's size exceeds k, poll() (remove) the smallest one.",
+                    "After processing everything, the heap holds exactly the k most frequent numbers &mdash; drain it into your result array."
+                ],
+                code: `import java.util.*; // only needed if running outside LeetCode
+
+public int[] topKFrequent(int[] nums, int k) {
+    Map&lt;Integer, Integer&gt; freq = new HashMap&lt;&gt;();
+    for (int num : nums) freq.merge(num, 1, Integer::sum);
+
+    PriorityQueue&lt;Integer&gt; heap = new PriorityQueue&lt;&gt;((a, b) -&gt; freq.get(a) - freq.get(b));
+    for (int num : freq.keySet()) {
+        heap.offer(num);
+        if (heap.size() &gt; k) heap.poll(); // remove the least frequent so far
+    }
+
+    int[] result = new int[k];
+    for (int i = k - 1; i &gt;= 0; i--) result[i] = heap.poll();
+    return result;
+}`,
+                time: "O(n log k) &mdash; n numbers processed, and each heap insert/removal costs O(log k) since the heap never grows past size k.",
+                space: "O(n) for the frequency map, plus O(k) for the heap."
+            },
+            {
+                checkboxId: "dsa-topic-0-4",
+                anchor: "product-of-array-except-self",
+                title: "Product of Array Except Self",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [{ label: "LeetCode: Product of Array Except Self", url: "https://leetcode.com/problems/product-of-array-except-self/" }],
+                intuition: "For every index, you need the product of every OTHER element &mdash; and you're not allowed to use division (otherwise you'd just divide the total product by nums[i]). The insight: result[i] = (product of everything to its LEFT) &times; (product of everything to its RIGHT). Compute the left-products in one left-to-right pass, then multiply in the right-products during a second right-to-left pass.",
+                approach: [
+                    "Create a result array of size n.",
+                    "Left-to-right pass: keep a running <code class='bg-slate-100 px-1 rounded'>prefix</code> starting at 1. For each i, set result[i] = prefix, THEN update prefix *= nums[i] (so result[i] only ever holds the product of everything before it).",
+                    "Right-to-left pass: keep a running <code class='bg-slate-100 px-1 rounded'>suffix</code> starting at 1. For each i from the end, multiply result[i] *= suffix, THEN update suffix *= nums[i].",
+                    "Return result &mdash; each slot now holds left-product &times; right-product."
+                ],
+                code: `// no imports needed — only plain arrays are used here
+public int[] productExceptSelf(int[] nums) {
+    int n = nums.length;
+    int[] result = new int[n];
+
+    int prefix = 1;
+    for (int i = 0; i &lt; n; i++) {
+        result[i] = prefix;
+        prefix *= nums[i];
+    }
+
+    int suffix = 1;
+    for (int i = n - 1; i &gt;= 0; i--) {
+        result[i] *= suffix;
+        suffix *= nums[i];
+    }
+
+    return result;
+}`,
+                time: "O(n) &mdash; exactly two linear passes over the array, no nested loops.",
+                space: "O(1) extra space &mdash; only two running variables (prefix, suffix); the output array doesn't count against the space limit since the problem requires you to return it."
+            },
+            {
+                checkboxId: "dsa-topic-0-5",
+                anchor: "valid-palindrome",
+                title: "Valid Palindrome",
+                badges: [{ text: "Easy", color: "emerald" }],
+                links: [{ label: "LeetCode: Valid Palindrome", url: "https://leetcode.com/problems/valid-palindrome/" }],
+                intuition: "Check whether a string reads the same forwards and backwards, ignoring case and skipping anything that isn't a letter or digit. This is the classic <strong>Two Pointers</strong> pattern: one pointer starts at the very left, one at the very right, and they walk toward each other. At each step, skip past any non-alphanumeric character, then compare the two letters (case-insensitively). If they ever mismatch, it's not a palindrome.",
+                approach: [
+                    "Set left = 0, right = s.length() - 1.",
+                    "While left &lt; right: skip left forward past any character that isn't a letter/digit.",
+                    "Skip right backward past any character that isn't a letter/digit.",
+                    "Compare the lowercase versions of s.charAt(left) and s.charAt(right) &mdash; if they differ, return false.",
+                    "Move left++, right--, and repeat. If the loop finishes without a mismatch, return true."
+                ],
+                code: `// no imports needed — Character is java.lang, always available
+public boolean isPalindrome(String s) {
+    int left = 0, right = s.length() - 1;
+    while (left &lt; right) {
+        while (left &lt; right && !Character.isLetterOrDigit(s.charAt(left))) left++;
+        while (left &lt; right && !Character.isLetterOrDigit(s.charAt(right))) right--;
+        if (Character.toLowerCase(s.charAt(left)) != Character.toLowerCase(s.charAt(right))) {
+            return false;
+        }
+        left++;
+        right--;
+    }
+    return true;
+}`,
+                time: "O(n) &mdash; the two pointers together cross the string once; total work is linear in the string's length.",
+                space: "O(1) &mdash; only two pointer variables, no extra arrays or strings created."
+            },
+            {
+                checkboxId: "dsa-topic-0-6",
+                anchor: "3sum-container-with-most-water",
+                title: "3Sum &amp; Container With Most Water",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [
+                    { label: "LeetCode: 3Sum", url: "https://leetcode.com/problems/3sum/" },
+                    { label: "LeetCode: Container With Most Water", url: "https://leetcode.com/problems/container-with-most-water/" }
+                ],
+                intuition: "<strong>3Sum:</strong> find every unique triplet of numbers that adds up to zero. Brute force checks every triplet (O(n&sup3;)). The trick: sort the array first, then fix one number and use Two Pointers on the remaining sorted portion to find pairs that cancel it out &mdash; this drops the inner search from O(n&sup2;) to O(n).<br><br><strong>Container With Most Water:</strong> given the heights of vertical lines, find two that trap the most water between them. Water held = width &times; the SHORTER of the two lines. Start with pointers at both ends (maximum possible width) and always move the pointer at the shorter line inward &mdash; moving the taller one can only shrink the width while the height stays capped by the short one, so it can never help.",
+                approach: [
+                    "<strong>3Sum:</strong> sort nums. For each index i, skip it if it's a duplicate of the previous fixed number. Set left = i+1, right = n-1.",
+                    "While left &lt; right: if nums[i]+nums[left]+nums[right] == 0, record the triplet, move both pointers inward while skipping duplicates. If the sum is negative, move left++ (need a bigger sum). If positive, move right-- (need a smaller sum).",
+                    "<strong>Container With Most Water:</strong> left = 0, right = n-1, maxArea = 0. While left &lt; right: compute area = (right-left) &times; min(height[left], height[right]), update maxArea. Move whichever pointer points at the shorter line."
+                ],
+                code: `import java.util.*; // only needed if running outside LeetCode
+
+// 3Sum
+public List&lt;List&lt;Integer&gt;&gt; threeSum(int[] nums) {
+    Arrays.sort(nums);
+    List&lt;List&lt;Integer&gt;&gt; result = new ArrayList&lt;&gt;();
+
+    for (int i = 0; i &lt; nums.length - 2; i++) {
+        if (i &gt; 0 && nums[i] == nums[i - 1]) continue; // skip duplicate fixed number
+
+        int left = i + 1, right = nums.length - 1;
+        while (left &lt; right) {
+            int sum = nums[i] + nums[left] + nums[right];
+            if (sum == 0) {
+                result.add(Arrays.asList(nums[i], nums[left], nums[right]));
+                left++;
+                right--;
+                while (left &lt; right && nums[left] == nums[left - 1]) left++;
+                while (left &lt; right && nums[right] == nums[right + 1]) right--;
+            } else if (sum &lt; 0) {
+                left++;
+            } else {
+                right--;
+            }
+        }
+    }
+    return result;
+}
+
+// Container With Most Water
+public int maxArea(int[] height) {
+    int left = 0, right = height.length - 1;
+    int maxArea = 0;
+    while (left &lt; right) {
+        int area = (right - left) * Math.min(height[left], height[right]);
+        maxArea = Math.max(maxArea, area);
+        if (height[left] &lt; height[right]) left++;
+        else right--;
+    }
+    return maxArea;
+}`,
+                time: "3Sum: O(n&sup2;) &mdash; sorting is O(n log n), then an O(n) two-pointer scan for each of n fixed elements. Container With Most Water: O(n) &mdash; a single pass, pointers only ever move inward.",
+                space: "3Sum: O(log n) to O(n) depending on the sort's internal memory (not counting the output). Container With Most Water: O(1)."
+            },
+            {
+                checkboxId: "dsa-topic-0-7",
+                anchor: "prefix-sums",
+                title: "Prefix Sums",
+                badges: [{ text: "Easy", color: "emerald" }],
+                links: [{ label: "LeetCode: Range Sum Query - Immutable", url: "https://leetcode.com/problems/range-sum-query-immutable/" }],
+                intuition: "Prefix Sums is a <em>technique</em>, not one specific problem &mdash; it's used whenever you need to answer many \"what's the sum of elements from index a to b?\" queries efficiently. Instead of re-adding the range every time (O(n) per query), precompute a running total once: prefix[i] = sum of everything before index i. Then any range sum is just one subtraction: sum(left, right) = prefix[right+1] - prefix[left].",
+                approach: [
+                    "Build a prefix array of size n+1, with prefix[0] = 0.",
+                    "For i from 0 to n-1: prefix[i+1] = prefix[i] + nums[i]. Now prefix[i] holds the sum of the first i elements.",
+                    "To answer sumRange(left, right): return prefix[right+1] - prefix[left] &mdash; this removes everything before `left` from the total up to `right`."
+                ],
+                code: `// no imports needed — only a plain array is used here
+class NumArray {
+    private int[] prefix;
+
+    public NumArray(int[] nums) {
+        prefix = new int[nums.length + 1];
+        for (int i = 0; i &lt; nums.length; i++) {
+            prefix[i + 1] = prefix[i] + nums[i];
+        }
+    }
+
+    public int sumRange(int left, int right) {
+        return prefix[right + 1] - prefix[left];
+    }
+}`,
+                time: "O(n) to build the prefix array once, then O(1) per query afterward &mdash; that's the whole point of the technique.",
+                space: "O(n) for the prefix array itself."
+            }
+        ];
+
+        const container = document.getElementById('cards-container');
+
+        problems.forEach((p, index) => {
+            const isFirst = index === 0;
+            const accId = `card-${p.anchor}`;
+
+            const badgesHtml = p.badges.map(b => `<span class="text-xs font-semibold px-2 py-1 rounded-full bg-${b.color}-100 text-${b.color}-800">${b.text}</span>`).join(' ');
+            const linksHtml = p.links.map(l => `<a href="${l.url}" target="_blank" class="text-xs underline decoration-dotted text-violet-700 hover:text-violet-900">${l.label} ↗</a>`).join(' &middot; ');
+            const approachHtml = p.approach.map(step => `<li class="mb-1">${step}</li>`).join('');
+
+            const html = `
+                <div id="${p.anchor}" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden scroll-mt-4">
+                    <button class="w-full flex justify-between items-center p-4 md:p-5 bg-white hover:bg-slate-50 transition focus:outline-none text-left" onclick="toggleAccordion('${accId}')">
+                        <div class="flex items-start md:items-center gap-3 flex-wrap">
+                            <label class="flex items-center" onclick="event.stopPropagation()">
+                                <input type="checkbox" id="${p.checkboxId}" class="h-5 w-5 text-violet-600 rounded border-slate-300 focus:ring-violet-500 topic-checkbox">
+                            </label>
+                            <span class="text-base md:text-lg font-bold text-slate-800">${p.title}</span>
+                            ${badgesHtml}
+                        </div>
+                        <svg id="icon-${accId}" class="w-6 h-6 text-gray-500 chevron ${isFirst ? 'rotate-180' : ''} shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div id="${accId}" class="accordion-content ${isFirst ? 'open' : ''}">
+                        <div class="p-4 md:p-5 pt-0 border-t border-slate-100 space-y-4">
+                            <div class="flex flex-wrap gap-3 mt-3">${linksHtml}</div>
+
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-sm mb-1">Intuition</h3>
+                                <p class="text-sm text-slate-700 leading-relaxed">${p.intuition}</p>
+                            </div>
+
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-sm mb-1">Approach</h3>
+                                <ol class="text-sm text-slate-700 list-decimal ml-5 leading-relaxed">${approachHtml}</ol>
+                            </div>
+
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-sm mb-1">Code (Java)</h3>
+                                <pre class="bg-gray-900 text-gray-100 text-xs md:text-sm rounded-lg p-4 overflow-x-auto"><code>${p.code}</code></pre>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div class="bg-violet-50 border border-violet-100 rounded-lg p-3">
+                                    <h3 class="font-bold text-violet-800 text-xs mb-1">⏱ Time Complexity</h3>
+                                    <p class="text-xs text-violet-900 leading-relaxed">${p.time}</p>
+                                </div>
+                                <div class="bg-fuchsia-50 border border-fuchsia-100 rounded-lg p-3">
+                                    <h3 class="font-bold text-fuchsia-800 text-xs mb-1">🧠 Space Complexity</h3>
+                                    <p class="text-xs text-fuchsia-900 leading-relaxed">${p.space}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', html);
+        });
+
+        function toggleAccordion(id) {
+            const content = document.getElementById(id);
+            const icon = document.getElementById('icon-' + id);
+            if (content.classList.contains('open')) {
+                content.classList.remove('open');
+                icon.classList.remove('rotate-180');
+            } else {
+                content.classList.add('open');
+                icon.classList.add('rotate-180');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const checkboxes = document.querySelectorAll('.topic-checkbox');
+            checkboxes.forEach(box => {
+                const savedState = localStorage.getItem(box.id);
+                if (savedState === 'true') box.checked = true;
+                box.addEventListener('change', (e) => {
+                    localStorage.setItem(e.target.id, e.target.checked);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

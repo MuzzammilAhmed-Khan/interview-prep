@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 5 DSA Solutions - Graphs (BFS, DFS, Union-Find & Topological Sort)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .accordion-content {
+            transition: max-height 0.3s ease-out, opacity 0.3s ease-out;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+        }
+        .accordion-content.open {
+            max-height: 4000px;
+            opacity: 1;
+        }
+        .chevron { transition: transform 0.3s ease; }
+        .rotate-180 { transform: rotate(180deg); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased p-4 md:p-8">
+
+    <div class="max-w-3xl mx-auto">
+
+        <header class="mb-6 text-center md:text-left border-b pb-4 border-slate-200">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-lime-700 mb-2">Week 5 DSA Solutions</h1>
+            <p class="text-slate-600">Graphs: BFS, DFS, Union-Find &amp; Topological Sort &mdash; written for someone brand new to DSA. Every checkbox here shares its saved state with <a href="dsa_topics.html" class="underline text-lime-700">dsa_topics.html</a>.</p>
+            <div class="flex flex-wrap gap-2 mt-3 text-xs font-semibold">
+                <a href="#concepts-traversal" class="px-2 py-1 rounded-full bg-lime-100 text-lime-800 hover:bg-lime-200">Jump to: Traversal Concepts</a>
+                <a href="#concepts-union-find" class="px-2 py-1 rounded-full bg-lime-100 text-lime-800 hover:bg-lime-200">Union-Find &amp; Topo Sort</a>
+                <a href="#problems" class="px-2 py-1 rounded-full bg-lime-100 text-lime-800 hover:bg-lime-200">Problems</a>
+                <a href="#cheat-sheet" class="px-2 py-1 rounded-full bg-lime-100 text-lime-800 hover:bg-lime-200">Cheat Sheet</a>
+            </div>
+        </header>
+
+        <!-- Beginner primer -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6">
+            <h2 class="text-lg font-bold text-slate-800 mb-2">Before you start: what is "Time/Space Complexity"?</h2>
+            <p class="text-sm text-slate-700 mb-3">It's just a way of describing how much slower or more memory-hungry your code gets as the input <code class="bg-slate-100 px-1 rounded">n</code> grows &mdash; without needing to know the exact hardware. From fastest to slowest growth:</p>
+            <ul class="text-sm text-slate-700 space-y-1 ml-4 list-disc">
+                <li><strong>O(1) constant</strong> &mdash; same speed no matter the input size (e.g. reading <code class="bg-slate-100 px-1 rounded">arr[3]</code>).</li>
+                <li><strong>O(log n) logarithmic</strong> &mdash; cuts the problem in half each step (e.g. binary search).</li>
+                <li><strong>O(n) linear</strong> &mdash; one pass through the input (e.g. a single loop).</li>
+                <li><strong>O(n log n)</strong> &mdash; roughly "n passes, each doing a log-time operation" (e.g. efficient sorting).</li>
+                <li><strong>O(n&sup2;) quadratic</strong> &mdash; nested loops over the input (e.g. comparing every pair) &mdash; usually the thing we're trying to avoid.</li>
+            </ul>
+            <p class="text-sm text-slate-700 mt-3">How to use each card below: try the problem yourself on LeetCode for 15&ndash;20 minutes first, <em>then</em> open the card and read Intuition &rarr; Approach &rarr; Code &rarr; Complexity in order. On LeetCode itself you never need to write imports &mdash; their Java template already has <code class="bg-slate-100 px-1 rounded">java.util.*</code> imported for you. Each code block below states explicitly whether an import is needed, in case you copy it into a local IDE instead.</p>
+        </section>
+
+        <!-- ══════════════════════════════════════ -->
+        <!-- CORE CONCEPTS & PATTERNS (read first)  -->
+        <!-- ══════════════════════════════════════ -->
+        <section id="concepts-traversal" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6 scroll-mt-4">
+            <h2 class="text-xl font-bold text-slate-800 mb-3">🕸️ Concept 1: Graph Traversal &mdash; BFS &amp; DFS</h2>
+            <p class="text-sm text-slate-700 mb-3">Most graph and grid problems boil down to "explore every reachable node from a starting point, without revisiting anything." DFS explores as deep as possible before backtracking; BFS explores everything at the current distance before going further. This is the same idea as Week 4's tree BFS, generalized to graphs &mdash; the key difference is graphs can have cycles, so you MUST track visited nodes, which trees never needed.</p>
+
+            <div class="bg-amber-50 border-l-4 border-amber-400 rounded-r-lg p-4 mb-4 text-sm text-amber-900">
+                <p class="font-bold text-amber-800 mb-1">🔧 Real-World Analogy</p>
+                Exploring a maze. DFS is always taking the first unexplored path you see and following it as far as you can, backtracking only at a dead end &mdash; the classic "always turn right" wall-following strategy. BFS is like a smoke alarm spreading through a building: it fills floor 0, then floor 1, then floor 2, guaranteeing that whichever room the smoke reaches first is genuinely the CLOSEST room. That's exactly why BFS is the go-to algorithm whenever you need a shortest path in an unweighted graph.
+            </div>
+
+            <h3 class="font-bold text-slate-800 mb-2">Grid DFS template (used heavily this week)</h3>
+            <pre class="bg-gray-900 text-gray-100 text-xs md:text-sm rounded-lg p-4 overflow-x-auto mb-3"><code>void dfs(int[][] grid, int row, int col, boolean[][] visited) {
+    if (row &lt; 0 || row &gt;= grid.length || col &lt; 0 || col &gt;= grid[0].length
+        || visited[row][col] /* or fails some other condition */) {
+        return; // out of bounds, already visited, or invalid — stop here
+    }
+    visited[row][col] = true;
+    // process this cell here
+
+    dfs(grid, row + 1, col, visited);
+    dfs(grid, row - 1, col, visited);
+    dfs(grid, row, col + 1, visited);
+    dfs(grid, row, col - 1, visited);
+}</code></pre>
+
+            <h3 class="font-bold text-slate-800 mb-2">Graph/Node BFS template</h3>
+            <pre class="bg-gray-900 text-gray-100 text-xs md:text-sm rounded-lg p-4 overflow-x-auto mb-3"><code>Queue&lt;Node&gt; queue = new LinkedList&lt;&gt;();
+Set&lt;Node&gt; visited = new HashSet&lt;&gt;();
+queue.offer(start);
+visited.add(start);
+
+while (!queue.isEmpty()) {
+    Node curr = queue.poll();
+    // process curr here
+
+    for (Node neighbor : curr.neighbors) {
+        if (!visited.contains(neighbor)) {
+            visited.add(neighbor);
+            queue.offer(neighbor);
+        }
+    }
+}</code></pre>
+            <p class="text-sm text-slate-700 mb-3">Used in: Number of Islands, Clone Graph, Pacific Atlantic Water Flow, Word Ladder.</p>
+
+            <div class="bg-violet-50 border border-violet-100 rounded-lg p-3">
+                <h4 class="font-bold text-violet-800 text-xs mb-1">⏱ Complexity</h4>
+                <p class="text-xs text-violet-900 leading-relaxed">Time: O(V + E) &mdash; every vertex and edge is visited a constant number of times. For an m&times;n grid, that's O(m&middot;n), since each cell has at most 4 edges. Space: O(V) for the visited-tracking structure, plus O(V) worst case for the DFS recursion stack or BFS queue.</p>
+            </div>
+        </section>
+
+        <section id="concepts-union-find" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6 scroll-mt-4">
+            <h2 class="text-xl font-bold text-slate-800 mb-3">🔀 Concept 2: Union-Find &amp; Topological Sort</h2>
+            <p class="text-sm text-slate-700 mb-3">Some graph questions aren't about exploring at all &mdash; they're about CONNECTIVITY ("are these two nodes in the same group?") or ORDERING ("is there a sequence that respects every dependency?"). Union-Find answers connectivity questions incrementally, without re-running a full traversal every time a new edge shows up. Topological Sort answers ordering questions by repeatedly peeling off whatever currently has no unsatisfied dependencies.</p>
+
+            <div class="bg-amber-50 border-l-4 border-amber-400 rounded-r-lg p-4 mb-4 text-sm text-amber-900">
+                <p class="font-bold text-amber-800 mb-1">🔧 Real-World Analogy</p>
+                Union-Find is like company teams merging: when Team A and Team B merge, everyone from both now reports to the same top-level manager, and asking "are these two people on the same team?" is just asking "do they share a top-level manager?" Topological Sort is like planning a build order for software modules with dependencies: you can only build a module once everything it needs has already been built, so you repeatedly build whatever's currently unblocked &mdash; which naturally produces one valid order.
+            </div>
+
+            <h3 class="font-bold text-slate-800 mb-2">Union-Find template (path compression + union by rank)</h3>
+            <pre class="bg-gray-900 text-gray-100 text-xs md:text-sm rounded-lg p-4 overflow-x-auto mb-3"><code>int[] parent, rank;
+
+void initialize(int n) {
+    parent = new int[n];
+    rank = new int[n];
+    for (int i = 0; i &lt; n; i++) parent[i] = i; // everyone starts as their own group
+}
+
+int find(int x) {
+    if (parent[x] != x) {
+        parent[x] = find(parent[x]); // path compression: point straight to the root
+    }
+    return parent[x];
+}
+
+boolean union(int a, int b) {
+    int rootA = find(a), rootB = find(b);
+    if (rootA == rootB) return false; // already in the same group — this edge creates a cycle
+    if (rank[rootA] &lt; rank[rootB]) { int t = rootA; rootA = rootB; rootB = t; }
+    parent[rootB] = rootA;
+    if (rank[rootA] == rank[rootB]) rank[rootA]++;
+    return true;
+}</code></pre>
+
+            <h3 class="font-bold text-slate-800 mb-2">Topological Sort template (Kahn's algorithm, BFS-based)</h3>
+            <pre class="bg-gray-900 text-gray-100 text-xs md:text-sm rounded-lg p-4 overflow-x-auto mb-3"><code>int[] inDegree = new int[n]; // count of unsatisfied dependencies per node
+// ... build inDegree and an adjacency list from the edges ...
+
+Queue&lt;Integer&gt; queue = new LinkedList&lt;&gt;();
+for (int i = 0; i &lt; n; i++) {
+    if (inDegree[i] == 0) queue.offer(i); // no dependencies — ready immediately
+}
+
+List&lt;Integer&gt; order = new ArrayList&lt;&gt;();
+while (!queue.isEmpty()) {
+    int node = queue.poll();
+    order.add(node);
+    for (int neighbor : adjacency.get(node)) {
+        if (--inDegree[neighbor] == 0) queue.offer(neighbor); // just became unblocked
+    }
+}
+// if order.size() &lt; n, some nodes never unblocked — there's a cycle</code></pre>
+            <p class="text-sm text-slate-700 mb-3">Used in: Course Schedule, Number of Connected Components, Graph Valid Tree, Redundant Connection.</p>
+
+            <div class="bg-violet-50 border border-violet-100 rounded-lg p-3">
+                <h4 class="font-bold text-violet-800 text-xs mb-1">⏱ Complexity</h4>
+                <p class="text-xs text-violet-900 leading-relaxed">Union-Find: find/union run in O(&alpha;(n)) amortized with both optimizations &mdash; &alpha; is the inverse Ackermann function, effectively constant (&le;4) for any input size you'd ever encounter in practice. Topological Sort: O(V + E), same as any graph traversal &mdash; every node and edge processed once.</p>
+            </div>
+        </section>
+
+        <h2 id="problems" class="text-xl font-bold text-slate-800 mb-3 scroll-mt-4">🧩 Now the Problems</h2>
+        <div id="cards-container" class="space-y-4 mb-6"></div>
+
+        <!-- ══════════════════════════════════════ -->
+        <!-- PATTERNS CHEAT SHEET                   -->
+        <!-- ══════════════════════════════════════ -->
+        <section id="cheat-sheet" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6 scroll-mt-4">
+            <h2 class="text-lg font-bold text-slate-800 mb-3">📋 Patterns Cheat Sheet &mdash; Week 5</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700">
+                            <th class="p-2 border border-slate-200">Pattern</th>
+                            <th class="p-2 border border-slate-200">Data Structure</th>
+                            <th class="p-2 border border-slate-200">When to Use</th>
+                            <th class="p-2 border border-slate-200">Problems</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-slate-700">
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Grid Flood-Fill (DFS)</td>
+                            <td class="p-2 border border-slate-200">Visited grid + recursion</td>
+                            <td class="p-2 border border-slate-200">Count/mark connected regions in a 2D grid</td>
+                            <td class="p-2 border border-slate-200">Number of Islands</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">HashMap-Guarded DFS</td>
+                            <td class="p-2 border border-slate-200">HashMap&lt;Node, Node&gt;</td>
+                            <td class="p-2 border border-slate-200">Deep-copy a structure that may contain cycles</td>
+                            <td class="p-2 border border-slate-200">Clone Graph</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Reverse Multi-Source DFS</td>
+                            <td class="p-2 border border-slate-200">Two visited grids + intersection</td>
+                            <td class="p-2 border border-slate-200">"Can reach X" from many starting points at once</td>
+                            <td class="p-2 border border-slate-200">Pacific Atlantic Water Flow</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Topological Sort (Kahn's)</td>
+                            <td class="p-2 border border-slate-200">inDegree array + Queue</td>
+                            <td class="p-2 border border-slate-200">Detect cycles / find a valid dependency order</td>
+                            <td class="p-2 border border-slate-200">Course Schedule</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Union-Find (component counting)</td>
+                            <td class="p-2 border border-slate-200">parent[] array</td>
+                            <td class="p-2 border border-slate-200">Track/count connectivity as edges are added incrementally</td>
+                            <td class="p-2 border border-slate-200">Number of Connected Components, Graph Valid Tree, Redundant Connection</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">BFS Shortest Path</td>
+                            <td class="p-2 border border-slate-200">Queue + HashSet</td>
+                            <td class="p-2 border border-slate-200">Fewest steps in an unweighted graph</td>
+                            <td class="p-2 border border-slate-200">Word Ladder</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="bg-emerald-50 border-l-4 border-emerald-400 rounded-r-lg p-4 mt-4 text-sm text-emerald-900">
+                <p class="font-bold text-emerald-800 mb-1">💡 Key Insight</p>
+                Ask yourself one question first: "do I need to actually walk the graph (BFS/DFS), or just track which things are connected (Union-Find), or figure out a valid order (Topological Sort)?" Traversal answers "can I get there and what does it look like along the way." Union-Find and Topological Sort both skip the walking entirely and answer a narrower, cheaper question directly.
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const problems = [
+            {
+                checkboxId: "dsa-topic-4-0",
+                anchor: "number-of-islands-grid-bfs-dfs",
+                title: "Number of Islands (Grid BFS/DFS)",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [{ label: "LeetCode: Number of Islands", url: "https://leetcode.com/problems/number-of-islands/" }],
+                intuition: "An \"island\" is a connected group of '1's (land), where connected means reachable via up/down/left/right moves. Scan every cell; whenever you find an unvisited '1', that's the start of a brand-new island &mdash; increment the count, then flood-fill (DFS or BFS) to mark every connected '1' as visited so it's never counted again.",
+                approach: [
+                    "islandCount = 0.",
+                    "For every cell (row, col): if grid[row][col] == '1' and it's not yet visited, increment islandCount, then run DFS from (row, col) to mark the entire connected island as visited.",
+                    "DFS(row, col): return immediately if out of bounds, already visited, or water ('0'). Otherwise mark visited, then recurse into all 4 neighbors.",
+                    "Return islandCount once the whole grid has been scanned."
+                ],
+                code: `// no imports needed — only primitive arrays are used here
+public int numIslands(char[][] grid) {
+    int rows = grid.length, cols = grid[0].length;
+    boolean[][] visited = new boolean[rows][cols];
+    int islandCount = 0;
+
+    for (int r = 0; r &lt; rows; r++) {
+        for (int c = 0; c &lt; cols; c++) {
+            if (grid[r][c] == '1' && !visited[r][c]) {
+                islandCount++;
+                dfs(grid, r, c, visited);
+            }
+        }
+    }
+    return islandCount;
+}
+
+private void dfs(char[][] grid, int r, int c, boolean[][] visited) {
+    if (r &lt; 0 || r &gt;= grid.length || c &lt; 0 || c &gt;= grid[0].length
+        || visited[r][c] || grid[r][c] == '0') {
+        return;
+    }
+    visited[r][c] = true;
+    dfs(grid, r + 1, c, visited);
+    dfs(grid, r - 1, c, visited);
+    dfs(grid, r, c + 1, visited);
+    dfs(grid, r, c - 1, visited);
+}`,
+                time: "O(m &middot; n) &mdash; every cell is visited at most a constant number of times: once as the trigger for a new island, plus a constant number of DFS calls per cell during flood-fill.",
+                space: "O(m &middot; n) &mdash; the visited array, plus O(m &middot; n) worst-case recursion depth if the entire grid is one giant island."
+            },
+            {
+                checkboxId: "dsa-topic-4-1",
+                anchor: "clone-graph",
+                title: "Clone Graph",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [{ label: "LeetCode: Clone Graph", url: "https://leetcode.com/problems/clone-graph/" }],
+                intuition: "Deep-copy a graph given a reference to one of its nodes. The tricky part is cycles and shared references: naively cloning node A, then its neighbor B, then B's neighbor A again would infinite-loop. Fix: keep a HashMap&lt;original node, cloned node&gt; &mdash; before cloning a node, check whether you've already started cloning it; if so, reuse that existing clone instead of recursing again.",
+                approach: [
+                    "HashMap&lt;Node, Node&gt; cloned, mapping each original node to its clone.",
+                    "Recursive helper: if the node is null, return null.",
+                    "If this node is already in `cloned`, return its existing clone immediately — this is what breaks cycles.",
+                    "Otherwise create a new clone with the same value, and store it in `cloned` IMMEDIATELY, before recursing into any neighbors — that ordering is the key step that prevents infinite recursion.",
+                    "For every neighbor of the original node, recursively clone it and add the result to the new clone's neighbor list. Return the clone."
+                ],
+                code: `import java.util.*; // only needed if running outside LeetCode
+
+public Node cloneGraph(Node node) {
+    return clone(node, new HashMap&lt;&gt;());
+}
+
+private Node clone(Node node, Map&lt;Node, Node&gt; cloned) {
+    if (node == null) return null;
+    if (cloned.containsKey(node)) {
+        return cloned.get(node); // already cloned (or in progress) — reuse it, breaks cycles
+    }
+
+    Node copy = new Node(node.val);
+    cloned.put(node, copy); // store BEFORE recursing, so cycles don't infinite-loop
+
+    for (Node neighbor : node.neighbors) {
+        copy.neighbors.add(clone(neighbor, cloned));
+    }
+
+    return copy;
+}`,
+                time: "O(V + E) &mdash; every node is cloned exactly once, every edge processed exactly once.",
+                space: "O(V) &mdash; the HashMap holds one entry per original node, plus O(V) recursion stack worst case."
+            },
+            {
+                checkboxId: "dsa-topic-4-2",
+                anchor: "pacific-atlantic-water-flow",
+                title: "Pacific Atlantic Water Flow",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [{ label: "LeetCode: Pacific Atlantic Water Flow", url: "https://leetcode.com/problems/pacific-atlantic-water-flow/" }],
+                intuition: "Water flows from a cell to a neighbor only if the neighbor's height is &le; the current cell's (downhill or flat). Find every cell that can reach BOTH oceans. Running a flow-simulation FROM every single cell would be expensive. The trick: reverse the question &mdash; instead of \"can water flow from this cell to the ocean,\" ask \"can water flow (uphill, in reverse) from the ocean's border to this cell?\" Run DFS from every Pacific-border cell simultaneously to get the set of cells that can reach the Pacific, do the same for the Atlantic border separately, and the answer is the INTERSECTION of those two sets.",
+                approach: [
+                    "Run DFS from every cell on the Pacific border (entire top row + entire left column), moving to a neighbor only if its height is &ge; the current cell's height (the reversed flow direction) and it isn't visited yet — mark reachable cells in a `pacific` grid.",
+                    "Do the exact same thing from the Atlantic border (bottom row + right column) into a separate `atlantic` grid.",
+                    "The answer is every cell that's true in BOTH grids."
+                ],
+                code: `import java.util.*; // only needed if running outside LeetCode
+
+public List&lt;List&lt;Integer&gt;&gt; pacificAtlantic(int[][] heights) {
+    int rows = heights.length, cols = heights[0].length;
+    boolean[][] pacific = new boolean[rows][cols];
+    boolean[][] atlantic = new boolean[rows][cols];
+
+    for (int c = 0; c &lt; cols; c++) {
+        dfs(heights, 0, c, pacific);          // top row — Pacific border
+        dfs(heights, rows - 1, c, atlantic);   // bottom row — Atlantic border
+    }
+    for (int r = 0; r &lt; rows; r++) {
+        dfs(heights, r, 0, pacific);           // left column — Pacific border
+        dfs(heights, r, cols - 1, atlantic);   // right column — Atlantic border
+    }
+
+    List&lt;List&lt;Integer&gt;&gt; result = new ArrayList&lt;&gt;();
+    for (int r = 0; r &lt; rows; r++) {
+        for (int c = 0; c &lt; cols; c++) {
+            if (pacific[r][c] && atlantic[r][c]) {
+                result.add(Arrays.asList(r, c));
+            }
+        }
+    }
+    return result;
+}
+
+private void dfs(int[][] heights, int r, int c, boolean[][] reachable) {
+    reachable[r][c] = true;
+    int[][] dirs = {{1,0},{-1,0},{0,1},{0,-1}};
+    for (int[] dir : dirs) {
+        int nr = r + dir[0], nc = c + dir[1];
+        if (nr &gt;= 0 && nr &lt; heights.length && nc &gt;= 0 && nc &lt; heights[0].length
+            && !reachable[nr][nc] && heights[nr][nc] &gt;= heights[r][c]) {
+            dfs(heights, nr, nc, reachable);
+        }
+    }
+}`,
+                time: "O(m &middot; n) &mdash; each ocean's DFS visits every cell at most once, so two full sweeps total, still linear in grid size — far better than the O((m&middot;n)&sup2;) brute force of simulating flow from every individual cell.",
+                space: "O(m &middot; n) &mdash; the two boolean grids, plus O(m &middot; n) worst-case recursion depth."
+            },
+            {
+                checkboxId: "dsa-topic-4-3",
+                anchor: "course-schedule-topological-sort-cycle-detection",
+                title: "Course Schedule (Topological Sort / Cycle Detection)",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [{ label: "LeetCode: Course Schedule", url: "https://leetcode.com/problems/course-schedule/" }],
+                intuition: "Courses with prerequisites form a directed graph &mdash; an edge from B to A means \"B must be taken before A.\" All courses can be finished if and only if this graph has NO CYCLE (a cycle would mean course X eventually requires itself again — impossible). Use Kahn's algorithm from the concept section: repeatedly \"take\" any course with zero remaining prerequisites, which unblocks whatever depends on it. If every course eventually gets taken, there's no cycle; if some are left permanently stuck, a cycle exists.",
+                approach: [
+                    "Build an adjacency list (course &rarr; list of courses that depend on it) and an inDegree array (remaining prerequisite count per course) from the input pairs.",
+                    "Queue every course with inDegree 0 — these have no prerequisites and can be taken immediately.",
+                    "Poll a course, count it as taken, and decrement the inDegree of everything that depends on it; if any drop to 0, they just became available and get queued.",
+                    "After the queue empties, compare the number of courses taken to the total course count — equal means no cycle (return true), fewer means a cycle blocked the rest (return false)."
+                ],
+                code: `import java.util.*; // only needed if running outside LeetCode
+
+public boolean canFinish(int numCourses, int[][] prerequisites) {
+    List&lt;List&lt;Integer&gt;&gt; graph = new ArrayList&lt;&gt;();
+    for (int i = 0; i &lt; numCourses; i++) graph.add(new ArrayList&lt;&gt;());
+
+    int[] inDegree = new int[numCourses];
+    for (int[] pair : prerequisites) {
+        int course = pair[0], prereq = pair[1];
+        graph.get(prereq).add(course); // prereq -> course (prereq unlocks course)
+        inDegree[course]++;
+    }
+
+    Queue&lt;Integer&gt; queue = new LinkedList&lt;&gt;();
+    for (int i = 0; i &lt; numCourses; i++) {
+        if (inDegree[i] == 0) queue.offer(i); // no prerequisites — ready now
+    }
+
+    int taken = 0;
+    while (!queue.isEmpty()) {
+        int course = queue.poll();
+        taken++;
+        for (int next : graph.get(course)) {
+            if (--inDegree[next] == 0) queue.offer(next); // just became unblocked
+        }
+    }
+
+    return taken == numCourses; // if fewer were taken, a cycle blocked the rest
+}`,
+                time: "O(V + E) &mdash; V = numCourses, E = number of prerequisite pairs; building the graph is O(E), and each node/edge is processed once during the BFS.",
+                space: "O(V + E) &mdash; the adjacency list stores all edges; the inDegree array and queue are O(V)."
+            },
+            {
+                checkboxId: "dsa-topic-4-4",
+                anchor: "number-of-connected-components-union-find",
+                title: "Number of Connected Components (Union-Find)",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [{ label: "LeetCode: Number of Connected Components in an Undirected Graph", url: "https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/" }],
+                intuition: "Given n nodes and a list of undirected edges, count how many separate connected groups exist. Union-Find fits perfectly: start with n separate groups (every node its own group), then for every edge, union the two endpoints' groups. Each union that actually merges two DIFFERENT groups reduces the total group count by exactly 1 — track that count directly instead of recomputing it from scratch at the end.",
+                approach: [
+                    "Initialize Union-Find with n nodes, each its own parent; set componentCount = n.",
+                    "For each edge (a, b): call union(a, b). If it reports the two nodes were actually in different groups before (not already connected), decrement componentCount.",
+                    "Return componentCount after processing every edge."
+                ],
+                code: `// no imports needed — only a plain int[] array is used here
+public int countComponents(int n, int[][] edges) {
+    int[] parent = new int[n];
+    for (int i = 0; i &lt; n; i++) parent[i] = i;
+
+    int componentCount = n;
+    for (int[] edge : edges) {
+        if (union(parent, edge[0], edge[1])) {
+            componentCount--; // two previously-separate groups just merged
+        }
+    }
+    return componentCount;
+}
+
+private int find(int[] parent, int x) {
+    if (parent[x] != x) {
+        parent[x] = find(parent, parent[x]); // path compression
+    }
+    return parent[x];
+}
+
+private boolean union(int[] parent, int a, int b) {
+    int rootA = find(parent, a), rootB = find(parent, b);
+    if (rootA == rootB) return false; // already in the same group
+    parent[rootA] = rootB;
+    return true;
+}`,
+                time: "O(V + E &middot; &alpha;(V)) &mdash; &alpha; is the inverse Ackermann function, effectively a small constant for any realistic input, so this is essentially O(V + E).",
+                space: "O(V) for the parent array."
+            },
+            {
+                checkboxId: "dsa-topic-4-5",
+                anchor: "graph-valid-tree",
+                title: "Graph Valid Tree",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [{ label: "LeetCode: Graph Valid Tree", url: "https://leetcode.com/problems/graph-valid-tree/" }],
+                intuition: "A graph with n nodes is a valid tree if and only if it satisfies TWO conditions at once: (1) it has exactly n-1 edges (a tree's defining edge count), AND (2) it's fully connected (only one connected component). Condition 1 is an O(1) check up front; condition 2 is exactly the \"count connected components\" technique from the previous card, just verifying the final count is 1. Checking the edge count first is also a cheap way to guarantee no cycle: exactly n-1 edges plus full connectivity makes a cycle mathematically impossible.",
+                approach: [
+                    "If edges.length != n - 1, return false immediately (too many edges implies a cycle; too few means it can't possibly be connected).",
+                    "Otherwise run Union-Find exactly like the previous problem, unioning every edge's endpoints.",
+                    "If any single union() call fails (its two nodes were already in the same group), that edge just created a cycle — return false immediately.",
+                    "If every union succeeded, the graph has exactly n-1 edges and is fully connected — return true."
+                ],
+                code: `// no imports needed — only a plain int[] array is used here
+public boolean validTree(int n, int[][] edges) {
+    if (edges.length != n - 1) return false; // wrong edge count — can't be a tree
+
+    int[] parent = new int[n];
+    for (int i = 0; i &lt; n; i++) parent[i] = i;
+
+    for (int[] edge : edges) {
+        if (!union(parent, edge[0], edge[1])) {
+            return false; // this edge reconnects an already-connected pair — a cycle
+        }
+    }
+
+    return true; // exactly n-1 edges, and every union succeeded — connected, no cycle
+}
+
+private int find(int[] parent, int x) {
+    if (parent[x] != x) {
+        parent[x] = find(parent, parent[x]);
+    }
+    return parent[x];
+}
+
+private boolean union(int[] parent, int a, int b) {
+    int rootA = find(parent, a), rootB = find(parent, b);
+    if (rootA == rootB) return false;
+    parent[rootA] = rootB;
+    return true;
+}`,
+                time: "O(V + E &middot; &alpha;(V)) &mdash; effectively O(V + E).",
+                space: "O(V) for the parent array."
+            },
+            {
+                checkboxId: "dsa-topic-4-6",
+                anchor: "word-ladder-bfs-shortest-path",
+                title: "Word Ladder (BFS shortest path)",
+                badges: [{ text: "Hard", color: "rose" }],
+                links: [{ label: "LeetCode: Word Ladder", url: "https://leetcode.com/problems/word-ladder/" }],
+                intuition: "Find the shortest transformation sequence from beginWord to endWord, changing one letter at a time, where every intermediate word must exist in a given word list. \"Shortest sequence\" in an unweighted graph is exactly what BFS guarantees (from the concept section): treat every word as a graph node, with an edge between two words that differ by exactly one letter, and BFS from beginWord until endWord is reached, tracking the number of steps taken.",
+                approach: [
+                    "Put all words from wordList into a HashSet, for O(1) existence checks (and so visited words can be removed, preventing revisits).",
+                    "If endWord isn't in the set, no valid transformation is possible — return 0 immediately.",
+                    "Queue beginWord with a step count of 1, and remove it from the set (mark visited).",
+                    "While the queue isn't empty: poll a word. If it equals endWord, return the current step count.",
+                    "Otherwise, for every position in the word, try substituting every letter a-z; if the resulting word exists in the set, remove it (mark visited) and enqueue it for the next step.",
+                    "If the queue empties without ever reaching endWord, return 0 — no path exists."
+                ],
+                code: `import java.util.*; // only needed if running outside LeetCode
+
+public int ladderLength(String beginWord, String endWord, List&lt;String&gt; wordList) {
+    Set&lt;String&gt; wordSet = new HashSet&lt;&gt;(wordList);
+    if (!wordSet.contains(endWord)) return 0;
+
+    Queue&lt;String&gt; queue = new LinkedList&lt;&gt;();
+    queue.offer(beginWord);
+    wordSet.remove(beginWord);
+    int steps = 1;
+
+    while (!queue.isEmpty()) {
+        int levelSize = queue.size();
+        for (int i = 0; i &lt; levelSize; i++) {
+            String word = queue.poll();
+            if (word.equals(endWord)) return steps;
+
+            char[] chars = word.toCharArray();
+            for (int pos = 0; pos &lt; chars.length; pos++) {
+                char original = chars[pos];
+                for (char c = 'a'; c &lt;= 'z'; c++) {
+                    chars[pos] = c;
+                    String candidate = new String(chars);
+                    if (wordSet.contains(candidate)) {
+                        wordSet.remove(candidate); // mark visited — never revisit
+                        queue.offer(candidate);
+                    }
+                }
+                chars[pos] = original; // restore before trying the next position
+            }
+        }
+        steps++;
+    }
+    return 0; // endWord was never reached
+}`,
+                time: "O(N &middot; L &middot; 26) where N = number of words in wordList and L = word length &mdash; for each word processed, all 26 letters are tried at each of its L positions.",
+                space: "O(N &middot; L) &mdash; the word set and queue can hold up to N words of length L each."
+            },
+            {
+                checkboxId: "dsa-topic-4-7",
+                anchor: "redundant-connection-union-find",
+                title: "Redundant Connection (Union-Find)",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [{ label: "LeetCode: Redundant Connection", url: "https://leetcode.com/problems/redundant-connection/" }],
+                intuition: "The input describes a graph that started as a valid tree (n nodes, n-1 edges) and had exactly ONE extra edge added. Find that extra edge &mdash; the one that, when added, first created a cycle. Process edges in order and union() each pair; the very first edge whose two endpoints are ALREADY in the same group (union() fails) is the redundant one, since that means a path between those two nodes already existed before this edge was added.",
+                approach: [
+                    "Initialize Union-Find with n nodes (n = edges.length, since a tree with one extra edge has exactly that many nodes).",
+                    "For each edge (a, b) in order, attempt union(a, b).",
+                    "The moment a union() call fails (a and b already share the same root), that edge is the answer — return it immediately.",
+                    "The problem guarantees exactly one such edge exists, so this always triggers before running out of edges."
+                ],
+                code: `// no imports needed — only a plain int[] array is used here
+public int[] findRedundantConnection(int[][] edges) {
+    int n = edges.length;
+    int[] parent = new int[n + 1]; // nodes are 1-indexed in this problem
+    for (int i = 0; i &lt;= n; i++) parent[i] = i;
+
+    for (int[] edge : edges) {
+        int a = edge[0], b = edge[1];
+        if (!union(parent, a, b)) {
+            return edge; // a and b were already connected — this edge is redundant
+        }
+    }
+    return new int[0]; // unreachable given the problem's guarantees
+}
+
+private int find(int[] parent, int x) {
+    if (parent[x] != x) {
+        parent[x] = find(parent, parent[x]);
+    }
+    return parent[x];
+}
+
+private boolean union(int[] parent, int a, int b) {
+    int rootA = find(parent, a), rootB = find(parent, b);
+    if (rootA == rootB) return false;
+    parent[rootA] = rootB;
+    return true;
+}`,
+                time: "O(n &middot; &alpha;(n)) &mdash; effectively O(n), processing each edge once with near-constant-time union/find.",
+                space: "O(n) for the parent array."
+            }
+        ];
+
+        const container = document.getElementById('cards-container');
+
+        problems.forEach((p, index) => {
+            const isFirst = index === 0;
+            const accId = `card-${p.anchor}`;
+
+            const badgesHtml = p.badges.map(b => `<span class="text-xs font-semibold px-2 py-1 rounded-full bg-${b.color}-100 text-${b.color}-800">${b.text}</span>`).join(' ');
+            const linksHtml = p.links.map(l => `<a href="${l.url}" target="_blank" class="text-xs underline decoration-dotted text-lime-700 hover:text-lime-900">${l.label} ↗</a>`).join(' &middot; ');
+            const approachHtml = p.approach.map(step => `<li class="mb-1">${step}</li>`).join('');
+
+            const html = `
+                <div id="${p.anchor}" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden scroll-mt-4">
+                    <button class="w-full flex justify-between items-center p-4 md:p-5 bg-white hover:bg-slate-50 transition focus:outline-none text-left" onclick="toggleAccordion('${accId}')">
+                        <div class="flex items-start md:items-center gap-3 flex-wrap">
+                            <label class="flex items-center" onclick="event.stopPropagation()">
+                                <input type="checkbox" id="${p.checkboxId}" class="h-5 w-5 text-lime-600 rounded border-slate-300 focus:ring-lime-500 topic-checkbox">
+                            </label>
+                            <span class="text-base md:text-lg font-bold text-slate-800">${p.title}</span>
+                            ${badgesHtml}
+                        </div>
+                        <svg id="icon-${accId}" class="w-6 h-6 text-gray-500 chevron ${isFirst ? 'rotate-180' : ''} shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div id="${accId}" class="accordion-content ${isFirst ? 'open' : ''}">
+                        <div class="p-4 md:p-5 pt-0 border-t border-slate-100 space-y-4">
+                            <div class="flex flex-wrap gap-3 mt-3">${linksHtml}</div>
+
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-sm mb-1">Intuition</h3>
+                                <p class="text-sm text-slate-700 leading-relaxed">${p.intuition}</p>
+                            </div>
+
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-sm mb-1">Approach</h3>
+                                <ol class="text-sm text-slate-700 list-decimal ml-5 leading-relaxed">${approachHtml}</ol>
+                            </div>
+
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-sm mb-1">Code (Java)</h3>
+                                <pre class="bg-gray-900 text-gray-100 text-xs md:text-sm rounded-lg p-4 overflow-x-auto"><code>${p.code}</code></pre>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div class="bg-lime-50 border border-lime-100 rounded-lg p-3">
+                                    <h3 class="font-bold text-lime-800 text-xs mb-1">⏱ Time Complexity</h3>
+                                    <p class="text-xs text-lime-900 leading-relaxed">${p.time}</p>
+                                </div>
+                                <div class="bg-green-50 border border-green-100 rounded-lg p-3">
+                                    <h3 class="font-bold text-green-800 text-xs mb-1">🧠 Space Complexity</h3>
+                                    <p class="text-xs text-green-900 leading-relaxed">${p.space}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', html);
+        });
+
+        function toggleAccordion(id) {
+            const content = document.getElementById(id);
+            const icon = document.getElementById('icon-' + id);
+            if (content.classList.contains('open')) {
+                content.classList.remove('open');
+                icon.classList.remove('rotate-180');
+            } else {
+                content.classList.add('open');
+                icon.classList.add('rotate-180');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const checkboxes = document.querySelectorAll('.topic-checkbox');
+            checkboxes.forEach(box => {
+                const savedState = localStorage.getItem(box.id);
+                if (savedState === 'true') box.checked = true;
+                box.addEventListener('change', (e) => {
+                    localStorage.setItem(e.target.id, e.target.checked);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

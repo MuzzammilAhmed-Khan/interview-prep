@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DSA Interview Topics Checklist</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto">
+
+        <header class="mb-8 text-center md:text-left border-b pb-4 border-slate-200">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-violet-700 mb-2">DSA Interview Deep-Dive</h1>
+            <p class="text-slate-600">Blind 75 / NeetCode-style pattern coverage. Categories 1-6 are the core patterns; 7-8 are extension (post-core-plan) topics.</p>
+        </header>
+
+        <div id="topics-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Content will be injected by JS -->
+        </div>
+
+    </div>
+
+    <script>
+        const dsaTopics = [
+            {
+                category: "1. Arrays, Hashing & Two Pointers",
+                color: "violet",
+                topics: [
+                    "Two Sum (Hash Map lookup pattern)<br><a href='https://leetcode.com/problems/two-sum/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-violet-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week1_solutions.html#two-sum' target='_blank' onclick='event.stopPropagation()' class='text-xs text-violet-600 underline'>Walkthrough ↗</a>",
+                    "Contains Duplicate / Valid Anagram<br><a href='https://leetcode.com/problems/contains-duplicate/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-violet-600 underline'>LeetCode: Duplicate ↗</a> &middot; <a href='https://leetcode.com/problems/valid-anagram/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-violet-600 underline'>LeetCode: Anagram ↗</a> &middot; <a href='dsa_week1_solutions.html#contains-duplicate-valid-anagram' target='_blank' onclick='event.stopPropagation()' class='text-xs text-violet-600 underline'>Walkthrough ↗</a>",
+                    "Group Anagrams<br><a href='https://leetcode.com/problems/group-anagrams/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-violet-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week1_solutions.html#group-anagrams' target='_blank' onclick='event.stopPropagation()' class='text-xs text-violet-600 underline'>Walkthrough ↗</a>",
+                    "Top K Frequent Elements<br><a href='https://leetcode.com/problems/top-k-frequent-elements/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-violet-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week1_solutions.html#top-k-frequent-elements' target='_blank' onclick='event.stopPropagation()' class='text-xs text-violet-600 underline'>Walkthrough ↗</a>",
+                    "Product of Array Except Self<br><a href='https://leetcode.com/problems/product-of-array-except-self/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-violet-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week1_solutions.html#product-of-array-except-self' target='_blank' onclick='event.stopPropagation()' class='text-xs text-violet-600 underline'>Walkthrough ↗</a>",
+                    "Valid Palindrome (Two Pointers)<br><a href='https://leetcode.com/problems/valid-palindrome/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-violet-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week1_solutions.html#valid-palindrome' target='_blank' onclick='event.stopPropagation()' class='text-xs text-violet-600 underline'>Walkthrough ↗</a>",
+                    "3Sum / Container With Most Water<br><a href='https://leetcode.com/problems/3sum/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-violet-600 underline'>LeetCode: 3Sum ↗</a> &middot; <a href='https://leetcode.com/problems/container-with-most-water/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-violet-600 underline'>LeetCode: Container ↗</a> &middot; <a href='dsa_week1_solutions.html#3sum-container-with-most-water' target='_blank' onclick='event.stopPropagation()' class='text-xs text-violet-600 underline'>Walkthrough ↗</a>",
+                    "Prefix Sums<br><a href='https://leetcode.com/problems/range-sum-query-immutable/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-violet-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week1_solutions.html#prefix-sums' target='_blank' onclick='event.stopPropagation()' class='text-xs text-violet-600 underline'>Walkthrough ↗</a>"
+                ]
+            },
+            {
+                category: "2. Sliding Window & Stacks",
+                color: "fuchsia",
+                topics: [
+                    "Best Time to Buy and Sell Stock<br><a href='https://leetcode.com/problems/best-time-to-buy-and-sell-stock/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-fuchsia-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week2_solutions.html#best-time-to-buy-and-sell-stock' target='_blank' onclick='event.stopPropagation()' class='text-xs text-fuchsia-600 underline'>Walkthrough ↗</a>",
+                    "Longest Substring Without Repeating Characters<br><a href='https://leetcode.com/problems/longest-substring-without-repeating-characters/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-fuchsia-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week2_solutions.html#longest-substring-without-repeating-characters' target='_blank' onclick='event.stopPropagation()' class='text-xs text-fuchsia-600 underline'>Walkthrough ↗</a>",
+                    "Longest Repeating Character Replacement<br><a href='https://leetcode.com/problems/longest-repeating-character-replacement/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-fuchsia-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week2_solutions.html#longest-repeating-character-replacement' target='_blank' onclick='event.stopPropagation()' class='text-xs text-fuchsia-600 underline'>Walkthrough ↗</a>",
+                    "Minimum Window Substring<br><a href='https://leetcode.com/problems/minimum-window-substring/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-fuchsia-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week2_solutions.html#minimum-window-substring' target='_blank' onclick='event.stopPropagation()' class='text-xs text-fuchsia-600 underline'>Walkthrough ↗</a>",
+                    "Valid Parentheses<br><a href='https://leetcode.com/problems/valid-parentheses/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-fuchsia-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week2_solutions.html#valid-parentheses' target='_blank' onclick='event.stopPropagation()' class='text-xs text-fuchsia-600 underline'>Walkthrough ↗</a>",
+                    "Min Stack / Evaluate Reverse Polish Notation<br><a href='https://leetcode.com/problems/min-stack/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-fuchsia-600 underline'>LeetCode: Min Stack ↗</a> &middot; <a href='https://leetcode.com/problems/evaluate-reverse-polish-notation/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-fuchsia-600 underline'>LeetCode: RPN ↗</a> &middot; <a href='dsa_week2_solutions.html#min-stack-evaluate-reverse-polish-notation' target='_blank' onclick='event.stopPropagation()' class='text-xs text-fuchsia-600 underline'>Walkthrough ↗</a>",
+                    "Monotonic Stack Pattern (Daily Temperatures)<br><a href='https://leetcode.com/problems/daily-temperatures/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-fuchsia-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week2_solutions.html#monotonic-stack-pattern-daily-temperatures' target='_blank' onclick='event.stopPropagation()' class='text-xs text-fuchsia-600 underline'>Walkthrough ↗</a>",
+                    "Sliding Window Maximum (Deque)<br><a href='https://leetcode.com/problems/sliding-window-maximum/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-fuchsia-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week2_solutions.html#sliding-window-maximum-deque' target='_blank' onclick='event.stopPropagation()' class='text-xs text-fuchsia-600 underline'>Walkthrough ↗</a>"
+                ]
+            },
+            {
+                category: "3. Binary Search & Linked Lists",
+                color: "pink",
+                topics: [
+                    "Classic Binary Search & Search in Rotated Sorted Array<br><a href='https://leetcode.com/problems/binary-search/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-pink-600 underline'>LeetCode: Binary Search ↗</a> &middot; <a href='https://leetcode.com/problems/search-in-rotated-sorted-array/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-pink-600 underline'>LeetCode: Rotated Search ↗</a> &middot; <a href='dsa_week3_solutions.html#classic-binary-search-search-in-rotated-sorted-array' target='_blank' onclick='event.stopPropagation()' class='text-xs text-pink-600 underline'>Walkthrough ↗</a>",
+                    "Find Minimum in Rotated Sorted Array<br><a href='https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-pink-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week3_solutions.html#find-minimum-in-rotated-sorted-array' target='_blank' onclick='event.stopPropagation()' class='text-xs text-pink-600 underline'>Walkthrough ↗</a>",
+                    "Binary Search on Answer Space (Koko Eating Bananas)<br><a href='https://leetcode.com/problems/koko-eating-bananas/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-pink-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week3_solutions.html#binary-search-on-answer-space-koko-eating-bananas' target='_blank' onclick='event.stopPropagation()' class='text-xs text-pink-600 underline'>Walkthrough ↗</a>",
+                    "Reverse Linked List (Iterative & Recursive)<br><a href='https://leetcode.com/problems/reverse-linked-list/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-pink-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week3_solutions.html#reverse-linked-list-iterative-recursive' target='_blank' onclick='event.stopPropagation()' class='text-xs text-pink-600 underline'>Walkthrough ↗</a>",
+                    "Merge Two Sorted Lists<br><a href='https://leetcode.com/problems/merge-two-sorted-lists/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-pink-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week3_solutions.html#merge-two-sorted-lists' target='_blank' onclick='event.stopPropagation()' class='text-xs text-pink-600 underline'>Walkthrough ↗</a>",
+                    "Fast & Slow Pointers (Cycle Detection, Middle of List)<br><a href='https://leetcode.com/problems/linked-list-cycle/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-pink-600 underline'>LeetCode: Cycle ↗</a> &middot; <a href='https://leetcode.com/problems/middle-of-the-linked-list/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-pink-600 underline'>LeetCode: Middle ↗</a> &middot; <a href='dsa_week3_solutions.html#fast-slow-pointers-cycle-detection-middle-of-list' target='_blank' onclick='event.stopPropagation()' class='text-xs text-pink-600 underline'>Walkthrough ↗</a>",
+                    "Reorder List / Remove Nth Node From End<br><a href='https://leetcode.com/problems/reorder-list/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-pink-600 underline'>LeetCode: Reorder ↗</a> &middot; <a href='https://leetcode.com/problems/remove-nth-node-from-end-of-list/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-pink-600 underline'>LeetCode: Remove Nth ↗</a> &middot; <a href='dsa_week3_solutions.html#reorder-list-remove-nth-node-from-end' target='_blank' onclick='event.stopPropagation()' class='text-xs text-pink-600 underline'>Walkthrough ↗</a>",
+                    "LRU Cache (Doubly Linked List + HashMap)<br><a href='https://leetcode.com/problems/lru-cache/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-pink-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week3_solutions.html#lru-cache-doubly-linked-list-hashmap' target='_blank' onclick='event.stopPropagation()' class='text-xs text-pink-600 underline'>Walkthrough ↗</a>"
+                ]
+            },
+            {
+                category: "4. Trees & Binary Search Trees",
+                color: "amber",
+                topics: [
+                    "Invert Binary Tree<br><a href='https://leetcode.com/problems/invert-binary-tree/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-amber-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week4_solutions.html#invert-binary-tree' target='_blank' onclick='event.stopPropagation()' class='text-xs text-amber-600 underline'>Walkthrough ↗</a>",
+                    "Maximum Depth / Diameter of Binary Tree<br><a href='https://leetcode.com/problems/maximum-depth-of-binary-tree/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-amber-600 underline'>LeetCode: Max Depth ↗</a> &middot; <a href='https://leetcode.com/problems/diameter-of-binary-tree/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-amber-600 underline'>LeetCode: Diameter ↗</a> &middot; <a href='dsa_week4_solutions.html#maximum-depth-diameter-of-binary-tree' target='_blank' onclick='event.stopPropagation()' class='text-xs text-amber-600 underline'>Walkthrough ↗</a>",
+                    "Balanced Binary Tree / Same Tree / Subtree of Another Tree<br><a href='https://leetcode.com/problems/balanced-binary-tree/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-amber-600 underline'>LeetCode: Balanced ↗</a> &middot; <a href='https://leetcode.com/problems/same-tree/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-amber-600 underline'>LeetCode: Same Tree ↗</a> &middot; <a href='https://leetcode.com/problems/subtree-of-another-tree/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-amber-600 underline'>LeetCode: Subtree ↗</a> &middot; <a href='dsa_week4_solutions.html#balanced-binary-tree-same-tree-subtree-of-another-tree' target='_blank' onclick='event.stopPropagation()' class='text-xs text-amber-600 underline'>Walkthrough ↗</a>",
+                    "Lowest Common Ancestor (BST & Binary Tree)<br><a href='https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-amber-600 underline'>LeetCode: BST ↗</a> &middot; <a href='https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-amber-600 underline'>LeetCode: Binary Tree ↗</a> &middot; <a href='dsa_week4_solutions.html#lowest-common-ancestor-bst-binary-tree' target='_blank' onclick='event.stopPropagation()' class='text-xs text-amber-600 underline'>Walkthrough ↗</a>",
+                    "Binary Tree Level Order Traversal (BFS)<br><a href='https://leetcode.com/problems/binary-tree-level-order-traversal/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-amber-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week4_solutions.html#binary-tree-level-order-traversal-bfs' target='_blank' onclick='event.stopPropagation()' class='text-xs text-amber-600 underline'>Walkthrough ↗</a>",
+                    "Validate Binary Search Tree<br><a href='https://leetcode.com/problems/validate-binary-search-tree/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-amber-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week4_solutions.html#validate-binary-search-tree' target='_blank' onclick='event.stopPropagation()' class='text-xs text-amber-600 underline'>Walkthrough ↗</a>",
+                    "Kth Smallest Element in a BST<br><a href='https://leetcode.com/problems/kth-smallest-element-in-a-bst/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-amber-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week4_solutions.html#kth-smallest-element-in-a-bst' target='_blank' onclick='event.stopPropagation()' class='text-xs text-amber-600 underline'>Walkthrough ↗</a>",
+                    "Construct Tree from Preorder & Inorder Traversal<br><a href='https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-amber-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week4_solutions.html#construct-tree-from-preorder-inorder-traversal' target='_blank' onclick='event.stopPropagation()' class='text-xs text-amber-600 underline'>Walkthrough ↗</a>"
+                ]
+            },
+            {
+                category: "5. Graphs (BFS, DFS, Union-Find & Topological Sort)",
+                color: "lime",
+                topics: [
+                    "Number of Islands (Grid BFS/DFS)<br><a href='https://leetcode.com/problems/number-of-islands/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-lime-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week5_solutions.html#number-of-islands-grid-bfs-dfs' target='_blank' onclick='event.stopPropagation()' class='text-xs text-lime-600 underline'>Walkthrough ↗</a>",
+                    "Clone Graph<br><a href='https://leetcode.com/problems/clone-graph/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-lime-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week5_solutions.html#clone-graph' target='_blank' onclick='event.stopPropagation()' class='text-xs text-lime-600 underline'>Walkthrough ↗</a>",
+                    "Pacific Atlantic Water Flow<br><a href='https://leetcode.com/problems/pacific-atlantic-water-flow/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-lime-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week5_solutions.html#pacific-atlantic-water-flow' target='_blank' onclick='event.stopPropagation()' class='text-xs text-lime-600 underline'>Walkthrough ↗</a>",
+                    "Course Schedule (Topological Sort / Cycle Detection)<br><a href='https://leetcode.com/problems/course-schedule/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-lime-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week5_solutions.html#course-schedule-topological-sort-cycle-detection' target='_blank' onclick='event.stopPropagation()' class='text-xs text-lime-600 underline'>Walkthrough ↗</a>",
+                    "Number of Connected Components (Union-Find)<br><a href='https://leetcode.com/problems/number-of-connected-components-in-an-undirected-graph/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-lime-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week5_solutions.html#number-of-connected-components-union-find' target='_blank' onclick='event.stopPropagation()' class='text-xs text-lime-600 underline'>Walkthrough ↗</a>",
+                    "Graph Valid Tree<br><a href='https://leetcode.com/problems/graph-valid-tree/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-lime-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week5_solutions.html#graph-valid-tree' target='_blank' onclick='event.stopPropagation()' class='text-xs text-lime-600 underline'>Walkthrough ↗</a>",
+                    "Word Ladder (BFS shortest path)<br><a href='https://leetcode.com/problems/word-ladder/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-lime-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week5_solutions.html#word-ladder-bfs-shortest-path' target='_blank' onclick='event.stopPropagation()' class='text-xs text-lime-600 underline'>Walkthrough ↗</a>",
+                    "Redundant Connection (Union-Find)<br><a href='https://leetcode.com/problems/redundant-connection/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-lime-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week5_solutions.html#redundant-connection-union-find' target='_blank' onclick='event.stopPropagation()' class='text-xs text-lime-600 underline'>Walkthrough ↗</a>"
+                ]
+            },
+            {
+                category: "6. Tries, Heaps & Backtracking",
+                color: "cyan",
+                topics: [
+                    "Implement Trie (Prefix Tree)<br><a href='https://leetcode.com/problems/implement-trie-prefix-tree/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-cyan-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week6_solutions.html#implement-trie-prefix-tree' target='_blank' onclick='event.stopPropagation()' class='text-xs text-cyan-600 underline'>Walkthrough ↗</a>",
+                    "Design Add and Search Words Data Structure<br><a href='https://leetcode.com/problems/design-add-and-search-words-data-structure/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-cyan-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week6_solutions.html#design-add-and-search-words-data-structure' target='_blank' onclick='event.stopPropagation()' class='text-xs text-cyan-600 underline'>Walkthrough ↗</a>",
+                    "Kth Largest Element in a Stream / Array<br><a href='https://leetcode.com/problems/kth-largest-element-in-a-stream/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-cyan-600 underline'>LeetCode: Stream ↗</a> &middot; <a href='https://leetcode.com/problems/kth-largest-element-in-an-array/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-cyan-600 underline'>LeetCode: Array ↗</a> &middot; <a href='dsa_week6_solutions.html#kth-largest-element-in-a-stream-array' target='_blank' onclick='event.stopPropagation()' class='text-xs text-cyan-600 underline'>Walkthrough ↗</a>",
+                    "Find Median from Data Stream (Two Heaps)<br><a href='https://leetcode.com/problems/find-median-from-data-stream/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-cyan-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week6_solutions.html#find-median-from-data-stream-two-heaps' target='_blank' onclick='event.stopPropagation()' class='text-xs text-cyan-600 underline'>Walkthrough ↗</a>",
+                    "Task Scheduler (Heap + Greedy)<br><a href='https://leetcode.com/problems/task-scheduler/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-cyan-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week6_solutions.html#task-scheduler-heap-greedy' target='_blank' onclick='event.stopPropagation()' class='text-xs text-cyan-600 underline'>Walkthrough ↗</a>",
+                    "Subsets / Permutations / Combination Sum (Backtracking)<br><a href='https://leetcode.com/problems/subsets/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-cyan-600 underline'>LeetCode: Subsets ↗</a> &middot; <a href='https://leetcode.com/problems/permutations/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-cyan-600 underline'>LeetCode: Permutations ↗</a> &middot; <a href='https://leetcode.com/problems/combination-sum/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-cyan-600 underline'>LeetCode: Combo Sum ↗</a> &middot; <a href='dsa_week6_solutions.html#subsets-permutations-combination-sum' target='_blank' onclick='event.stopPropagation()' class='text-xs text-cyan-600 underline'>Walkthrough ↗</a>",
+                    "Word Search (Backtracking on Grid)<br><a href='https://leetcode.com/problems/word-search/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-cyan-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week6_solutions.html#word-search-backtracking-on-grid' target='_blank' onclick='event.stopPropagation()' class='text-xs text-cyan-600 underline'>Walkthrough ↗</a>",
+                    "N-Queens<br><a href='https://leetcode.com/problems/n-queens/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-cyan-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week6_solutions.html#n-queens' target='_blank' onclick='event.stopPropagation()' class='text-xs text-cyan-600 underline'>Walkthrough ↗</a>"
+                ]
+            },
+            {
+                category: "7. Dynamic Programming (1-D & 2-D)",
+                color: "rose",
+                topics: [
+                    "Climbing Stairs / House Robber (1-D DP)<br><a href='https://leetcode.com/problems/climbing-stairs/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-rose-600 underline'>LeetCode: Climbing Stairs ↗</a> &middot; <a href='https://leetcode.com/problems/house-robber/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-rose-600 underline'>LeetCode: House Robber ↗</a> &middot; <a href='dsa_week7_solutions.html#climbing-stairs-house-robber-1-d-dp' target='_blank' onclick='event.stopPropagation()' class='text-xs text-rose-600 underline'>Walkthrough ↗</a>",
+                    "Longest Increasing Subsequence<br><a href='https://leetcode.com/problems/longest-increasing-subsequence/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-rose-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week7_solutions.html#longest-increasing-subsequence' target='_blank' onclick='event.stopPropagation()' class='text-xs text-rose-600 underline'>Walkthrough ↗</a>",
+                    "Coin Change<br><a href='https://leetcode.com/problems/coin-change/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-rose-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week7_solutions.html#coin-change' target='_blank' onclick='event.stopPropagation()' class='text-xs text-rose-600 underline'>Walkthrough ↗</a>",
+                    "Word Break<br><a href='https://leetcode.com/problems/word-break/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-rose-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week7_solutions.html#word-break' target='_blank' onclick='event.stopPropagation()' class='text-xs text-rose-600 underline'>Walkthrough ↗</a>",
+                    "Longest Common Subsequence (2-D DP)<br><a href='https://leetcode.com/problems/longest-common-subsequence/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-rose-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week7_solutions.html#longest-common-subsequence-2-d-dp' target='_blank' onclick='event.stopPropagation()' class='text-xs text-rose-600 underline'>Walkthrough ↗</a>",
+                    "Unique Paths / Edit Distance<br><a href='https://leetcode.com/problems/unique-paths/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-rose-600 underline'>LeetCode: Unique Paths ↗</a> &middot; <a href='https://leetcode.com/problems/edit-distance/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-rose-600 underline'>LeetCode: Edit Distance ↗</a> &middot; <a href='dsa_week7_solutions.html#unique-paths-edit-distance' target='_blank' onclick='event.stopPropagation()' class='text-xs text-rose-600 underline'>Walkthrough ↗</a>",
+                    "0/1 Knapsack Pattern<br><a href='https://leetcode.com/problems/target-sum/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-rose-600 underline'>LeetCode: Target Sum ↗</a> &middot; <a href='dsa_week7_solutions.html#0-1-knapsack-pattern' target='_blank' onclick='event.stopPropagation()' class='text-xs text-rose-600 underline'>Walkthrough ↗</a>",
+                    "Partition Equal Subset Sum<br><a href='https://leetcode.com/problems/partition-equal-subset-sum/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-rose-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week7_solutions.html#partition-equal-subset-sum' target='_blank' onclick='event.stopPropagation()' class='text-xs text-rose-600 underline'>Walkthrough ↗</a>"
+                ]
+            },
+            {
+                category: "8. Greedy, Intervals, Advanced Graphs & Bit Manipulation",
+                color: "orange",
+                topics: [
+                    "Merge Intervals / Insert Interval<br><a href='https://leetcode.com/problems/merge-intervals/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-orange-600 underline'>LeetCode: Merge ↗</a> &middot; <a href='https://leetcode.com/problems/insert-interval/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-orange-600 underline'>LeetCode: Insert ↗</a> &middot; <a href='dsa_week8_solutions.html#merge-intervals-insert-interval' target='_blank' onclick='event.stopPropagation()' class='text-xs text-orange-600 underline'>Walkthrough ↗</a>",
+                    "Non-overlapping Intervals (Greedy)<br><a href='https://leetcode.com/problems/non-overlapping-intervals/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-orange-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week8_solutions.html#non-overlapping-intervals-greedy' target='_blank' onclick='event.stopPropagation()' class='text-xs text-orange-600 underline'>Walkthrough ↗</a>",
+                    "Meeting Rooms I & II<br><a href='https://leetcode.com/problems/meeting-rooms/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-orange-600 underline'>LeetCode: Rooms I ↗</a> &middot; <a href='https://leetcode.com/problems/meeting-rooms-ii/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-orange-600 underline'>LeetCode: Rooms II ↗</a> &middot; <a href='dsa_week8_solutions.html#meeting-rooms-i-ii' target='_blank' onclick='event.stopPropagation()' class='text-xs text-orange-600 underline'>Walkthrough ↗</a>",
+                    "Jump Game (Greedy)<br><a href='https://leetcode.com/problems/jump-game/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-orange-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week8_solutions.html#jump-game-greedy' target='_blank' onclick='event.stopPropagation()' class='text-xs text-orange-600 underline'>Walkthrough ↗</a>",
+                    "Dijkstra's Algorithm (Network Delay Time)<br><a href='https://leetcode.com/problems/network-delay-time/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-orange-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week8_solutions.html#dijkstras-algorithm-network-delay-time' target='_blank' onclick='event.stopPropagation()' class='text-xs text-orange-600 underline'>Walkthrough ↗</a>",
+                    "Minimum Spanning Tree (Prim's / Kruskal's)<br><a href='https://leetcode.com/problems/min-cost-to-connect-all-points/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-orange-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week8_solutions.html#minimum-spanning-tree-prims-kruskals' target='_blank' onclick='event.stopPropagation()' class='text-xs text-orange-600 underline'>Walkthrough ↗</a>",
+                    "Single Number / Counting Bits (Bit Manipulation)<br><a href='https://leetcode.com/problems/single-number/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-orange-600 underline'>LeetCode: Single Number ↗</a> &middot; <a href='https://leetcode.com/problems/counting-bits/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-orange-600 underline'>LeetCode: Counting Bits ↗</a> &middot; <a href='dsa_week8_solutions.html#single-number-counting-bits-bit-manipulation' target='_blank' onclick='event.stopPropagation()' class='text-xs text-orange-600 underline'>Walkthrough ↗</a>",
+                    "Sum of Two Integers (Bitwise Addition)<br><a href='https://leetcode.com/problems/sum-of-two-integers/' target='_blank' onclick='event.stopPropagation()' class='text-xs text-orange-600 underline'>LeetCode ↗</a> &middot; <a href='dsa_week8_solutions.html#sum-of-two-integers-bitwise-addition' target='_blank' onclick='event.stopPropagation()' class='text-xs text-orange-600 underline'>Walkthrough ↗</a>"
+                ]
+            }
+        ];
+
+        const container = document.getElementById('topics-container');
+
+        function slugify(text) {
+            return text.replace(/^\d+\.\s*/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+        }
+
+        dsaTopics.forEach((section, sIndex) => {
+            const topicsHtml = section.topics.map((topic, tIndex) => {
+                const id = `dsa-topic-${sIndex}-${tIndex}`;
+                return `
+                    <label class="flex items-start space-x-3 p-2 rounded hover:bg-${section.color}-50 cursor-pointer transition-colors group">
+                        <input type="checkbox" id="${id}" class="mt-1 h-5 w-5 text-${section.color}-600 rounded border-slate-300 focus:ring-${section.color}-500 topic-checkbox">
+                        <span class="text-slate-700 text-sm md:text-base group-hover:text-slate-900">${topic}</span>
+                    </label>
+                `;
+            }).join('');
+
+            const html = `
+                <div id="${slugify(section.category)}" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col h-full scroll-mt-4">
+                    <h2 class="text-lg font-bold text-${section.color}-800 mb-4 border-b border-slate-100 pb-2">${section.category}</h2>
+                    <div class="space-y-1 flex-grow">
+                        ${topicsHtml}
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', html);
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const checkboxes = document.querySelectorAll('.topic-checkbox');
+
+            checkboxes.forEach(box => {
+                const savedState = localStorage.getItem(box.id);
+                if (savedState === 'true') {
+                    box.checked = true;
+                }
+
+                box.addEventListener('change', (e) => {
+                    localStorage.setItem(e.target.id, e.target.checked);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>React Interview Topics: Legacy to Latest</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto">
+        
+        <header class="mb-8 text-center md:text-left border-b pb-4 border-slate-200">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-blue-600 mb-2">React Interview Deep-Dive</h1>
+            <p class="text-slate-600">From legacy Class Components to React 18/19 paradigms. For 4 YOE.</p>
+        </header>
+
+        <div id="topics-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Content will be injected by JS -->
+        </div>
+
+    </div>
+
+    <script>
+        const reactTopics = [
+            {
+                category: "1. Modern React (v18 & v19 Latest)",
+                color: "blue",
+                topics: [
+                    "React Server Components (RSC) vs Client Components",
+                    "React Actions & useActionState (Data mutations)",
+                    "The 'use' API (Handling Promises & Context directly)",
+                    "useFormStatus & useOptimistic (UI responsiveness)",
+                    "Concurrent Rendering (Transitions)",
+                    "useTransition & useDeferredValue",
+                    "Automatic Batching (v18+ behavior vs older versions)"
+                ]
+            },
+            {
+                category: "2. The Under the Hood Mechanics",
+                color: "indigo",
+                topics: [
+                    "Virtual DOM vs Real DOM",
+                    "React Fiber Architecture",
+                    "Reconciliation & The Diffing Algorithm",
+                    "Why 'Keys' matter (Internal list rendering)",
+                    "Synthetic Events vs Native DOM Events",
+                    "JSX Compilation (React.createElement vs new JSX transform)"
+                ]
+            },
+            {
+                category: "3. Core Hooks & State (v16.8+)",
+                color: "emerald",
+                topics: [
+                    "useState (Lazy initialization, functional updates)",
+                    "useEffect (Dependency array deep dive, cleanup, strict mode)",
+                    "useLayoutEffect vs useEffect (Visual repaints)",
+                    "useRef (Mutable references without re-renders, DOM access)",
+                    "useReducer (State machines, complex state logic)",
+                    "Custom Hooks (Rules of Hooks, composition)"
+                ]
+            },
+            {
+                category: "4. Performance & Optimization",
+                color: "orange",
+                topics: [
+                    "React.memo (Shallow comparisons & custom comparison functions)",
+                    "useMemo (Caching expensive calculations)",
+                    "useCallback (Referential equality for functions)",
+                    "Code Splitting (React.lazy & Suspense boundaries)",
+                    "Identifying and preventing unnecessary re-renders",
+                    "Windowing / Virtualization (Rendering massive datasets)"
+                ]
+            },
+            {
+                category: "5. Component Patterns (New & Legacy)",
+                color: "purple",
+                topics: [
+                    "Controlled vs Uncontrolled Components",
+                    "Error Boundaries (Still require Class Components/componentDidCatch)",
+                    "React Portals (Modals, z-index escapes)",
+                    "Higher-Order Components (HOCs) (Legacy pattern)",
+                    "Render Props Pattern (Legacy pattern)",
+                    "Class Component Lifecycles (componentDidMount, shouldComponentUpdate, etc.)"
+                ]
+            },
+            {
+                category: "6. Ecosystem, Data & Routing",
+                color: "rose",
+                topics: [
+                    "Client-Side (CSR) vs Server-Side (SSR) vs Static (SSG)",
+                    "Prop Drilling vs Context API vs Redux/Zustand",
+                    "Server State Management (React Query / RTK Query concepts)",
+                    "React Router v6+ (Data routers, loaders, actions)",
+                    "Testing: Jest & React Testing Library (RTL)",
+                    "Mocking API calls & component behavior in tests"
+                ]
+            }
+        ];
+
+        const container = document.getElementById('topics-container');
+
+        function slugify(text) {
+            return text.replace(/^\d+\.\s*/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+        }
+
+        reactTopics.forEach((section, sIndex) => {
+            const topicsHtml = section.topics.map((topic, tIndex) => {
+                const id = `react-v2-topic-${sIndex}-${tIndex}`;
+                return `
+                    <label class="flex items-start space-x-3 p-2 rounded hover:bg-${section.color}-50 cursor-pointer transition-colors group">
+                        <input type="checkbox" id="${id}" class="mt-1 h-5 w-5 text-${section.color}-600 rounded border-slate-300 focus:ring-${section.color}-500 topic-checkbox">
+                        <span class="text-slate-700 text-sm md:text-base group-hover:text-slate-900">${topic}</span>
+                    </label>
+                `;
+            }).join('');
+
+            const html = `
+                <div id="${slugify(section.category)}" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col h-full scroll-mt-4">
+                    <h2 class="text-lg font-bold text-${section.color}-800 mb-4 border-b border-slate-100 pb-2">${section.category}</h2>
+                    <div class="space-y-1 flex-grow">
+                        ${topicsHtml}
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', html);
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const checkboxes = document.querySelectorAll('.topic-checkbox');
+            
+            checkboxes.forEach(box => {
+                const savedState = localStorage.getItem(box.id);
+                if (savedState === 'true') {
+                    box.checked = true;
+                }
+                
+                box.addEventListener('change', (e) => {
+                    localStorage.setItem(e.target.id, e.target.checked);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

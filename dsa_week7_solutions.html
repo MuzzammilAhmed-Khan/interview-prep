@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 7 DSA Solutions - Dynamic Programming (1-D & 2-D)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .accordion-content {
+            transition: max-height 0.3s ease-out, opacity 0.3s ease-out;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+        }
+        .accordion-content.open {
+            max-height: 4000px;
+            opacity: 1;
+        }
+        .chevron { transition: transform 0.3s ease; }
+        .rotate-180 { transform: rotate(180deg); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased p-4 md:p-8">
+
+    <div class="max-w-3xl mx-auto">
+
+        <header class="mb-6 text-center md:text-left border-b pb-4 border-slate-200">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-rose-700 mb-2">Week 7 DSA Solutions</h1>
+            <p class="text-slate-600">Dynamic Programming (1-D &amp; 2-D) &mdash; written for someone brand new to DSA. Every checkbox here shares its saved state with <a href="dsa_topics.html" class="underline text-rose-700">dsa_topics.html</a>.</p>
+            <div class="flex flex-wrap gap-2 mt-3 text-xs font-semibold">
+                <a href="#concepts-1d" class="px-2 py-1 rounded-full bg-rose-100 text-rose-800 hover:bg-rose-200">Jump to: 1-D DP Concepts</a>
+                <a href="#concepts-2d" class="px-2 py-1 rounded-full bg-rose-100 text-rose-800 hover:bg-rose-200">2-D DP Concepts</a>
+                <a href="#problems" class="px-2 py-1 rounded-full bg-rose-100 text-rose-800 hover:bg-rose-200">Problems</a>
+                <a href="#cheat-sheet" class="px-2 py-1 rounded-full bg-rose-100 text-rose-800 hover:bg-rose-200">Cheat Sheet</a>
+            </div>
+        </header>
+
+        <!-- Beginner primer -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6">
+            <h2 class="text-lg font-bold text-slate-800 mb-2">Before you start: what is "Time/Space Complexity"?</h2>
+            <p class="text-sm text-slate-700 mb-3">It's just a way of describing how much slower or more memory-hungry your code gets as the input <code class="bg-slate-100 px-1 rounded">n</code> grows &mdash; without needing to know the exact hardware. From fastest to slowest growth:</p>
+            <ul class="text-sm text-slate-700 space-y-1 ml-4 list-disc">
+                <li><strong>O(1) constant</strong> &mdash; same speed no matter the input size (e.g. reading <code class="bg-slate-100 px-1 rounded">arr[3]</code>).</li>
+                <li><strong>O(log n) logarithmic</strong> &mdash; cuts the problem in half each step (e.g. binary search).</li>
+                <li><strong>O(n) linear</strong> &mdash; one pass through the input (e.g. a single loop).</li>
+                <li><strong>O(n log n)</strong> &mdash; roughly "n passes, each doing a log-time operation" (e.g. efficient sorting).</li>
+                <li><strong>O(n&sup2;) quadratic</strong> &mdash; nested loops over the input (e.g. comparing every pair) &mdash; common in DP when the table has two dimensions.</li>
+            </ul>
+            <p class="text-sm text-slate-700 mt-3">How to use each card below: try the problem yourself on LeetCode for 15&ndash;20 minutes first, <em>then</em> open the card and read Intuition &rarr; Approach &rarr; Code &rarr; Complexity in order. On LeetCode itself you never need to write imports &mdash; their Java template already has <code class="bg-slate-100 px-1 rounded">java.util.*</code> imported for you. Each code block below states explicitly whether an import is needed, in case you copy it into a local IDE instead.</p>
+        </section>
+
+        <!-- ══════════════════════════════════════ -->
+        <!-- CORE CONCEPTS & PATTERNS (read first)  -->
+        <!-- ══════════════════════════════════════ -->
+        <section id="concepts-1d" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6 scroll-mt-4">
+            <h2 class="text-xl font-bold text-slate-800 mb-3">📈 Concept 1: 1-D Dynamic Programming &mdash; Build the Answer From Smaller Answers</h2>
+            <p class="text-sm text-slate-700 mb-3">Many problems ask for an optimal value (min cost, max value, or a count of ways) where the brute-force approach re-solves the exact same smaller subproblems over and over, leading to exponential time. DP recognizes when subproblems overlap and solves each one exactly once, caching the result &mdash; the same idea behind the classic Fibonacci "avoid recomputation" trick, generalized to any recurrence relation.</p>
+
+            <div class="bg-amber-50 border-l-4 border-amber-400 rounded-r-lg p-4 mb-4 text-sm text-amber-900">
+                <p class="font-bold text-amber-800 mb-1">🔧 Real-World Analogy</p>
+                Calculating compound interest year by year. To know your balance in year 10, you don't need to replay every possible history of deposits and withdrawals from year 0 &mdash; you just need last year's balance (year 9) and this year's interest rate. That's DP's core idea: dp[i] only depends on a small number of PREVIOUS dp values, never on recomputing the whole history from scratch.
+            </div>
+
+            <h3 class="font-bold text-slate-800 mb-2">Two ways to implement the same idea</h3>
+            <ul class="text-sm text-slate-700 space-y-1 ml-4 list-disc mb-3">
+                <li><strong>Top-down (memoization):</strong> write the natural recursive solution, but cache results in a HashMap/array so each subproblem is computed only once.</li>
+                <li><strong>Bottom-up (tabulation):</strong> build an array iteratively from the base case upward, avoiding recursion entirely &mdash; usually more space-efficient and never risks a stack overflow.</li>
+            </ul>
+
+            <h3 class="font-bold text-slate-800 mb-2">The general template (bottom-up, 1-D)</h3>
+            <pre class="bg-gray-900 text-gray-100 text-xs md:text-sm rounded-lg p-4 overflow-x-auto mb-3"><code>int[] dp = new int[n + 1];
+dp[0] = baseCase0; // and any other needed base cases, e.g. dp[1]
+
+for (int i = 2; i &lt;= n; i++) {
+    dp[i] = combine(dp[i - 1], dp[i - 2] /* , ... */); // recurrence relation
+}
+return dp[n];</code></pre>
+            <p class="text-sm text-slate-700 mb-3">Used in: Climbing Stairs, House Robber, Longest Increasing Subsequence, Coin Change, Word Break, and (as an application of the general Knapsack template below) Target Sum / Partition Equal Subset Sum.</p>
+
+            <div class="bg-violet-50 border border-violet-100 rounded-lg p-3">
+                <h4 class="font-bold text-violet-800 text-xs mb-1">⏱ Complexity</h4>
+                <p class="text-xs text-violet-900 leading-relaxed">O(n) time and O(n) space for the array version &mdash; often improvable to O(1) space if the recurrence only ever looks back a constant number of steps (you only need the last 1&ndash;2 values, not the whole array).</p>
+            </div>
+        </section>
+
+        <section id="concepts-2d" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6 scroll-mt-4">
+            <h2 class="text-xl font-bold text-slate-800 mb-3">🗂️ Concept 2: 2-D Dynamic Programming &mdash; When the State Needs Two Dimensions</h2>
+            <p class="text-sm text-slate-700 mb-3">Some problems can't be described by a single index &mdash; comparing two strings needs a position in EACH string; navigating a grid needs a row AND a column. The DP table becomes 2-D: dp[i][j] represents the answer for "the first i characters of string A combined with the first j characters of string B" (or "reaching cell (i,j) of the grid"), and the recurrence looks at neighboring cells &mdash; usually directly above, directly to the left, or diagonally above-left.</p>
+
+            <div class="bg-amber-50 border-l-4 border-amber-400 rounded-r-lg p-4 mb-4 text-sm text-amber-900">
+                <p class="font-bold text-amber-800 mb-1">🔧 Real-World Analogy</p>
+                A spreadsheet where each cell's formula only references a few nearby cells (like "=A1+B1"), filled in top-left to bottom-right. Once cell (i-1, j) and (i, j-1) are filled in, cell (i, j) becomes a trivial calculation &mdash; you never need to "look ahead" to cells you haven't computed yet.
+            </div>
+
+            <h3 class="font-bold text-slate-800 mb-2">The general template (bottom-up, 2-D)</h3>
+            <pre class="bg-gray-900 text-gray-100 text-xs md:text-sm rounded-lg p-4 overflow-x-auto mb-3"><code>int[][] dp = new int[m + 1][n + 1];
+// initialize dp[0][*] and dp[*][0] — the base cases (empty prefix of either dimension)
+
+for (int i = 1; i &lt;= m; i++) {
+    for (int j = 1; j &lt;= n; j++) {
+        dp[i][j] = combine(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1] /* , current elements */);
+    }
+}
+return dp[m][n];</code></pre>
+            <p class="text-sm text-slate-700 mb-3">Used in: Longest Common Subsequence, Unique Paths, Edit Distance.</p>
+
+            <div class="bg-violet-50 border border-violet-100 rounded-lg p-3">
+                <h4 class="font-bold text-violet-800 text-xs mb-1">⏱ Complexity</h4>
+                <p class="text-xs text-violet-900 leading-relaxed">O(m&middot;n) time and O(m&middot;n) space &mdash; often improvable to O(min(m,n)) space, since most 2-D DP recurrences only ever need the immediately previous row (the table can be "rolled" down to just two 1-D arrays, or sometimes one).</p>
+            </div>
+        </section>
+
+        <h2 id="problems" class="text-xl font-bold text-slate-800 mb-3 scroll-mt-4">🧩 Now the Problems</h2>
+        <div id="cards-container" class="space-y-4 mb-6"></div>
+
+        <!-- ══════════════════════════════════════ -->
+        <!-- PATTERNS CHEAT SHEET                   -->
+        <!-- ══════════════════════════════════════ -->
+        <section id="cheat-sheet" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6 scroll-mt-4">
+            <h2 class="text-lg font-bold text-slate-800 mb-3">📋 Patterns Cheat Sheet &mdash; Week 7</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700">
+                            <th class="p-2 border border-slate-200">Pattern</th>
+                            <th class="p-2 border border-slate-200">Data Structure</th>
+                            <th class="p-2 border border-slate-200">When to Use</th>
+                            <th class="p-2 border border-slate-200">Problems</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-slate-700">
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Rolling 1-D Recurrence</td>
+                            <td class="p-2 border border-slate-200">1-D array (or 2 rolling vars)</td>
+                            <td class="p-2 border border-slate-200">Answer at step i depends on a fixed few previous steps</td>
+                            <td class="p-2 border border-slate-200">Climbing Stairs, House Robber</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">"Ends at i" DP</td>
+                            <td class="p-2 border border-slate-200">1-D array + nested scan</td>
+                            <td class="p-2 border border-slate-200">Best subsequence/subarray ending at each position</td>
+                            <td class="p-2 border border-slate-200">Longest Increasing Subsequence</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Unbounded Knapsack</td>
+                            <td class="p-2 border border-slate-200">1-D array, items reusable</td>
+                            <td class="p-2 border border-slate-200">Min/max/count using unlimited copies of each item</td>
+                            <td class="p-2 border border-slate-200">Coin Change</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">String Segmentation DP</td>
+                            <td class="p-2 border border-slate-200">1-D boolean array + HashSet</td>
+                            <td class="p-2 border border-slate-200">Can a string be built from dictionary pieces?</td>
+                            <td class="p-2 border border-slate-200">Word Break</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Two-String 2-D DP</td>
+                            <td class="p-2 border border-slate-200">2-D table (string A &times; string B)</td>
+                            <td class="p-2 border border-slate-200">Compare/align two sequences</td>
+                            <td class="p-2 border border-slate-200">Longest Common Subsequence, Edit Distance</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Grid Path Counting DP</td>
+                            <td class="p-2 border border-slate-200">2-D table (row &times; col)</td>
+                            <td class="p-2 border border-slate-200">Count/optimize paths through a grid</td>
+                            <td class="p-2 border border-slate-200">Unique Paths</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">0/1 Knapsack</td>
+                            <td class="p-2 border border-slate-200">1-D array, downward iteration</td>
+                            <td class="p-2 border border-slate-200">Each item used at most once, subject to a capacity</td>
+                            <td class="p-2 border border-slate-200">0/1 Knapsack Pattern (Target Sum), Partition Equal Subset Sum</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="bg-emerald-50 border-l-4 border-emerald-400 rounded-r-lg p-4 mt-4 text-sm text-emerald-900">
+                <p class="font-bold text-emerald-800 mb-1">💡 Key Insight</p>
+                Every DP problem starts with the same question: "what does dp[i] (or dp[i][j]) actually MEAN in plain English?" Once you can state that in one sentence, the recurrence relation almost writes itself &mdash; it's just "how do I build this state from slightly smaller states I've already solved?" The dimension count (1-D vs 2-D) is really just "how many things do I need to track to describe a subproblem?"
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const problems = [
+            {
+                checkboxId: "dsa-topic-6-0",
+                anchor: "climbing-stairs-house-robber-1-d-dp",
+                title: "Climbing Stairs &amp; House Robber (1-D DP)",
+                badges: [{ text: "Easy/Medium", color: "amber" }],
+                links: [
+                    { label: "LeetCode: Climbing Stairs", url: "https://leetcode.com/problems/climbing-stairs/" },
+                    { label: "LeetCode: House Robber", url: "https://leetcode.com/problems/house-robber/" }
+                ],
+                intuition: "<strong>Climbing Stairs:</strong> to reach step n, your last move was either a 1-step from step n-1, or a 2-step from step n-2 &mdash; so the number of ways to reach step n is simply ways(n-1) + ways(n-2). That's the Fibonacci recurrence in disguise.<br><br><strong>House Robber:</strong> at each house, you either rob it (adding its value to whatever you had 2 houses back, since adjacent houses can't both be robbed) or skip it (keeping whatever you had at the previous house). Take the better of those two choices at every step.",
+                approach: [
+                    "<strong>Climbing Stairs:</strong> dp[1]=1, dp[2]=2 (base cases). For i from 3 to n: dp[i] = dp[i-1] + dp[i-2]. Return dp[n] (only the last 2 values are ever needed, so this rolls down to O(1) space).",
+                    "<strong>House Robber:</strong> dp[i] = the max money robable considering houses 0..i. At each house: dp[i] = max(dp[i-1] (skip this house), dp[i-2] + nums[i] (rob it)). Return the final value (again, only the last 2 values are needed at any time)."
+                ],
+                code: `// no imports needed — only primitives are used here
+
+// Climbing Stairs
+public int climbStairs(int n) {
+    if (n &lt;= 2) return n;
+    int prev2 = 1, prev1 = 2; // ways to reach step 1, step 2
+    for (int i = 3; i &lt;= n; i++) {
+        int curr = prev1 + prev2;
+        prev2 = prev1;
+        prev1 = curr;
+    }
+    return prev1;
+}
+
+// House Robber
+public int rob(int[] nums) {
+    int prev2 = 0, prev1 = 0; // best result 2 houses back, 1 house back
+    for (int num : nums) {
+        int curr = Math.max(prev1, prev2 + num); // skip this house, or rob it
+        prev2 = prev1;
+        prev1 = curr;
+    }
+    return prev1;
+}`,
+                time: "Both O(n) — a single pass through the input.",
+                space: "Both O(1) — rolling variables replace a full dp array, since each step only ever needs the previous 1-2 values."
+            },
+            {
+                checkboxId: "dsa-topic-6-1",
+                anchor: "longest-increasing-subsequence",
+                title: "Longest Increasing Subsequence",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [{ label: "LeetCode: Longest Increasing Subsequence", url: "https://leetcode.com/problems/longest-increasing-subsequence/" }],
+                intuition: "Find the length of the longest subsequence (not necessarily contiguous) where every element is strictly greater than the one before it. dp[i] = \"the length of the longest increasing subsequence that ENDS exactly at index i.\" To compute dp[i], look at every earlier index j &lt; i: if nums[j] &lt; nums[i], this element could extend that subsequence, giving a candidate length of dp[j] + 1. The final answer is the maximum across the WHOLE dp array, since the longest subsequence overall could end anywhere, not necessarily at the last index.",
+                approach: [
+                    "Create a dp array, every entry initialized to 1 (every single element is trivially an increasing subsequence of length 1 by itself).",
+                    "For each i from 1 to n-1: for each j from 0 to i-1, if nums[j] &lt; nums[i], set dp[i] = max(dp[i], dp[j] + 1).",
+                    "Track the running maximum across all dp[i] values as you go, and return it at the end."
+                ],
+                code: `import java.util.*; // only needed if running outside LeetCode
+
+public int lengthOfLIS(int[] nums) {
+    int n = nums.length;
+    int[] dp = new int[n];
+    Arrays.fill(dp, 1); // every element is an increasing subsequence of length 1 on its own
+
+    int maxLen = 1;
+    for (int i = 1; i &lt; n; i++) {
+        for (int j = 0; j &lt; i; j++) {
+            if (nums[j] &lt; nums[i]) {
+                dp[i] = Math.max(dp[i], dp[j] + 1);
+            }
+        }
+        maxLen = Math.max(maxLen, dp[i]);
+    }
+    return maxLen;
+}`,
+                time: "O(n&sup2;) — for every index, scan every earlier index. (A more advanced O(n log n) solution exists using binary search over a \"tails\" array, but this O(n&sup2;) DP version is the one to know cold first.)",
+                space: "O(n) for the dp array."
+            },
+            {
+                checkboxId: "dsa-topic-6-2",
+                anchor: "coin-change",
+                title: "Coin Change",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [{ label: "LeetCode: Coin Change", url: "https://leetcode.com/problems/coin-change/" }],
+                intuition: "Find the FEWEST coins needed to make up a target amount, given an unlimited supply of each denomination (or -1 if it's impossible). dp[amount] = \"the minimum number of coins needed to make exactly this amount.\" Build it up from dp[0] = 0: for every amount from 1 upward, try using each coin denomination as the LAST coin used — dp[amount] = 1 + dp[amount - coin], minimized over every coin that's &le; amount.",
+                approach: [
+                    "Create a dp array of size amount+1, every entry initialized to an \"impossible\" sentinel (amount+1, safely larger than any real answer).",
+                    "dp[0] = 0 (base case: zero coins needed for zero amount).",
+                    "For each amount from 1 to target: for each coin denomination that's &le; the current amount, dp[amount] = min(dp[amount], dp[amount - coin] + 1).",
+                    "Return dp[target] if it's still &le; target (a real answer was found), otherwise return -1."
+                ],
+                code: `import java.util.*; // only needed if running outside LeetCode
+
+public int coinChange(int[] coins, int amount) {
+    int[] dp = new int[amount + 1];
+    Arrays.fill(dp, amount + 1); // sentinel for "not yet reachable" — safely larger than any real answer
+    dp[0] = 0;
+
+    for (int a = 1; a &lt;= amount; a++) {
+        for (int coin : coins) {
+            if (coin &lt;= a) {
+                dp[a] = Math.min(dp[a], dp[a - coin] + 1);
+            }
+        }
+    }
+
+    return dp[amount] &gt; amount ? -1 : dp[amount];
+}`,
+                time: "O(amount &middot; coins.length) — for every amount, try every coin denomination.",
+                space: "O(amount) for the dp array."
+            },
+            {
+                checkboxId: "dsa-topic-6-3",
+                anchor: "word-break",
+                title: "Word Break",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [{ label: "LeetCode: Word Break", url: "https://leetcode.com/problems/word-break/" }],
+                intuition: "Determine if a string can be fully segmented into a sequence of words from a given dictionary. dp[i] = \"can the first i characters of the string be fully segmented?\" dp[0] = true (an empty prefix is trivially segmentable). For each position i, check every earlier position j: if dp[j] is true AND the substring from j to i is a dictionary word, then dp[i] is also true — you can reach position i by segmenting up to j, then adding that one word.",
+                approach: [
+                    "Put the dictionary words into a HashSet for O(1) lookups.",
+                    "Create a dp array of size n+1, dp[0] = true (everything else defaults to false).",
+                    "For each i from 1 to n: for each j from 0 to i-1, if dp[j] is true AND s.substring(j, i) is in the word set, set dp[i] = true and stop checking further j (one valid segmentation is enough).",
+                    "Return dp[n]."
+                ],
+                code: `import java.util.*; // only needed if running outside LeetCode
+
+public boolean wordBreak(String s, List&lt;String&gt; wordDict) {
+    Set&lt;String&gt; wordSet = new HashSet&lt;&gt;(wordDict);
+    int n = s.length();
+    boolean[] dp = new boolean[n + 1];
+    dp[0] = true; // empty prefix is trivially segmentable
+
+    for (int i = 1; i &lt;= n; i++) {
+        for (int j = 0; j &lt; i; j++) {
+            if (dp[j] && wordSet.contains(s.substring(j, i))) {
+                dp[i] = true;
+                break; // found one valid segmentation up to i — no need to check further
+            }
+        }
+    }
+
+    return dp[n];
+}`,
+                time: "O(n&sup2; &middot; k) worst case, where n = string length and k = average word length (from the substring extraction cost) — for every pair (i, j), extracting and checking a substring costs up to O(k).",
+                space: "O(n) for the dp array, plus O(total dictionary characters) for the word set."
+            },
+            {
+                checkboxId: "dsa-topic-6-4",
+                anchor: "longest-common-subsequence-2-d-dp",
+                title: "Longest Common Subsequence (2-D DP)",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [{ label: "LeetCode: Longest Common Subsequence", url: "https://leetcode.com/problems/longest-common-subsequence/" }],
+                intuition: "Find the length of the longest subsequence common to two strings (characters don't need to be contiguous, but must stay in relative order). This needs 2 dimensions since you're tracking a position in EACH string. dp[i][j] = \"the LCS length using the first i characters of text1 and the first j characters of text2.\" If the characters at positions i-1 and j-1 match, they can both extend the common subsequence: dp[i][j] = dp[i-1][j-1] + 1. If they don't match, take the best of skipping a character from either string: dp[i][j] = max(dp[i-1][j], dp[i][j-1]).",
+                approach: [
+                    "Create a (m+1) &times; (n+1) dp table, all initialized to 0 (an empty prefix of either string has LCS length 0).",
+                    "For i from 1 to m, for j from 1 to n: if text1.charAt(i-1) == text2.charAt(j-1), dp[i][j] = dp[i-1][j-1] + 1.",
+                    "Otherwise, dp[i][j] = max(dp[i-1][j], dp[i][j-1]) — skip a character from one string or the other, whichever leaves the longer result.",
+                    "Return dp[m][n]."
+                ],
+                code: `// no imports needed — only a plain 2-D int array is used here
+public int longestCommonSubsequence(String text1, String text2) {
+    int m = text1.length(), n = text2.length();
+    int[][] dp = new int[m + 1][n + 1];
+
+    for (int i = 1; i &lt;= m; i++) {
+        for (int j = 1; j &lt;= n; j++) {
+            if (text1.charAt(i - 1) == text2.charAt(j - 1)) {
+                dp[i][j] = dp[i - 1][j - 1] + 1; // characters match — extend the common subsequence
+            } else {
+                dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]); // skip a char from one string or the other
+            }
+        }
+    }
+
+    return dp[m][n];
+}`,
+                time: "O(m &middot; n) — every cell of the table is computed once.",
+                space: "O(m &middot; n) for the table (can be optimized to O(min(m,n)) by only keeping the previous row, since each cell only needs the row directly above)."
+            },
+            {
+                checkboxId: "dsa-topic-6-5",
+                anchor: "unique-paths-edit-distance",
+                title: "Unique Paths &amp; Edit Distance",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [
+                    { label: "LeetCode: Unique Paths", url: "https://leetcode.com/problems/unique-paths/" },
+                    { label: "LeetCode: Edit Distance", url: "https://leetcode.com/problems/edit-distance/" }
+                ],
+                intuition: "<strong>Unique Paths:</strong> count the distinct paths from the top-left to the bottom-right of a grid, moving only right or down. Since you can only ARRIVE at cell (i,j) from directly above (i-1,j) or directly to the left (i,j-1), the number of ways to reach (i,j) is just the sum of the ways to reach those two cells: dp[i][j] = dp[i-1][j] + dp[i][j-1].<br><br><strong>Edit Distance:</strong> find the minimum insert/delete/replace operations to turn one string into another. dp[i][j] = \"min operations to convert the first i characters of word1 into the first j characters of word2.\" If the current characters already match, no operation is needed: dp[i][j] = dp[i-1][j-1]. Otherwise, try all three possible operations and take the cheapest: insert, delete, or replace.",
+                approach: [
+                    "<strong>Unique Paths:</strong> dp table of size m &times; n. First row and first column are all 1 (only one way to reach any cell along those edges — keep moving in the one available direction). For every other cell: dp[i][j] = dp[i-1][j] + dp[i][j-1]. Return dp[m-1][n-1].",
+                    "<strong>Edit Distance:</strong> dp table of size (m+1) &times; (n+1). dp[i][0] = i (delete all i characters); dp[0][j] = j (insert all j characters). For every other cell: if characters match, dp[i][j] = dp[i-1][j-1]. Otherwise dp[i][j] = 1 + min(insert = dp[i][j-1], delete = dp[i-1][j], replace = dp[i-1][j-1]). Return dp[m][n]."
+                ],
+                code: `// no imports needed — only plain 2-D int arrays are used here
+
+// Unique Paths
+public int uniquePaths(int m, int n) {
+    int[][] dp = new int[m][n];
+    for (int i = 0; i &lt; m; i++) dp[i][0] = 1; // only one way along the left edge
+    for (int j = 0; j &lt; n; j++) dp[0][j] = 1; // only one way along the top edge
+
+    for (int i = 1; i &lt; m; i++) {
+        for (int j = 1; j &lt; n; j++) {
+            dp[i][j] = dp[i - 1][j] + dp[i][j - 1]; // arrived from above, or from the left
+        }
+    }
+    return dp[m - 1][n - 1];
+}
+
+// Edit Distance
+public int minDistance(String word1, String word2) {
+    int m = word1.length(), n = word2.length();
+    int[][] dp = new int[m + 1][n + 1];
+
+    for (int i = 0; i &lt;= m; i++) dp[i][0] = i; // delete all i characters
+    for (int j = 0; j &lt;= n; j++) dp[0][j] = j; // insert all j characters
+
+    for (int i = 1; i &lt;= m; i++) {
+        for (int j = 1; j &lt;= n; j++) {
+            if (word1.charAt(i - 1) == word2.charAt(j - 1)) {
+                dp[i][j] = dp[i - 1][j - 1]; // characters already match — no operation needed
+            } else {
+                dp[i][j] = 1 + Math.min(dp[i][j - 1],        // insert
+                                Math.min(dp[i - 1][j],        // delete
+                                         dp[i - 1][j - 1]));  // replace
+            }
+        }
+    }
+    return dp[m][n];
+}`,
+                time: "Both O(m &middot; n) — every cell of the table is computed once.",
+                space: "Both O(m &middot; n) for the table (Unique Paths can be optimized to O(n) with a single rolling row; Edit Distance similarly to O(min(m,n)))."
+            },
+            {
+                checkboxId: "dsa-topic-6-6",
+                anchor: "0-1-knapsack-pattern",
+                title: "0/1 Knapsack Pattern",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [{ label: "LeetCode: Target Sum (representative problem)", url: "https://leetcode.com/problems/target-sum/" }],
+                intuition: "0/1 Knapsack is a foundational DP PATTERN, not tied to one specific LeetCode problem: given a set of items, each either taken entirely or left out entirely (never partially, never reused — hence \"0/1\"), maximize/count something subject to a capacity constraint. dp[capacity] = the best result achievable with that much capacity. <strong>Target Sum</strong> is a knapsack in disguise: assigning '+' or '-' to each number is exactly an \"include or exclude\" decision. With some algebra (if P = sum of positive-assigned numbers and N = sum of negative-assigned numbers, then P - N = target and P + N = total, so P = (target + total) / 2), it becomes \"count subsets that sum to exactly P\" — a classic knapsack counting problem.",
+                approach: [
+                    "Compute targetSum = (total sum of nums + target) / 2. If this isn't a valid non-negative integer &le; total, return 0 immediately — no assignment can work.",
+                    "Now the problem is \"count subsets of nums that sum to exactly targetSum.\"",
+                    "dp array of size targetSum+1, dp[0] = 1 (one way to make sum 0: pick nothing).",
+                    "For each num: iterate the sum DOWNWARD from targetSum to num (this backward iteration is the key 0/1 knapsack trick — it guarantees each item is only used once per capacity value during this pass). dp[sum] += dp[sum - num].",
+                    "Return dp[targetSum]."
+                ],
+                code: `// no imports needed — only a plain int[] array is used here
+public int findTargetSumWays(int[] nums, int target) {
+    int total = 0;
+    for (int num : nums) total += num;
+
+    // P - N = target, P + N = total  =>  P = (target + total) / 2
+    if (Math.abs(target) &gt; total || (target + total) % 2 != 0) return 0;
+    int targetSum = (target + total) / 2;
+    if (targetSum &lt; 0) return 0;
+
+    int[] dp = new int[targetSum + 1];
+    dp[0] = 1; // one way to make sum 0 — pick nothing
+
+    for (int num : nums) {
+        for (int sum = targetSum; sum &gt;= num; sum--) { // iterate DOWNWARD — 0/1 knapsack's key trick
+            dp[sum] += dp[sum - num];
+        }
+    }
+
+    return dp[targetSum];
+}`,
+                time: "O(n &middot; targetSum) — for every number, update every reachable sum value.",
+                space: "O(targetSum) for the dp array."
+            },
+            {
+                checkboxId: "dsa-topic-6-7",
+                anchor: "partition-equal-subset-sum",
+                title: "Partition Equal Subset Sum",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [{ label: "LeetCode: Partition Equal Subset Sum", url: "https://leetcode.com/problems/partition-equal-subset-sum/" }],
+                intuition: "Determine if an array can be split into two subsets with EQUAL sums. If the total sum is odd, it's immediately impossible — return false right away (an odd number can't split into two equal integer halves). Otherwise, this becomes \"can some subset sum to exactly half the total?\" — another direct 0/1 knapsack application, but asking a yes/no reachability question instead of counting ways.",
+                approach: [
+                    "Compute the total sum; if it's odd, return false immediately.",
+                    "targetSum = total / 2.",
+                    "dp is a boolean array of size targetSum+1; dp[0] = true (sum 0 is always reachable by picking nothing).",
+                    "For each num: iterate sum DOWNWARD from targetSum to num (the same 0/1 knapsack trick as the previous card): dp[sum] = dp[sum] || dp[sum - num].",
+                    "Return dp[targetSum]."
+                ],
+                code: `// no imports needed — only a plain boolean[] array is used here
+public boolean canPartition(int[] nums) {
+    int total = 0;
+    for (int num : nums) total += num;
+    if (total % 2 != 0) return false; // odd total can't split into two equal halves
+
+    int targetSum = total / 2;
+    boolean[] dp = new boolean[targetSum + 1];
+    dp[0] = true; // sum 0 is always reachable — pick nothing
+
+    for (int num : nums) {
+        for (int sum = targetSum; sum &gt;= num; sum--) { // iterate DOWNWARD — 0/1 knapsack's key trick
+            dp[sum] = dp[sum] || dp[sum - num];
+        }
+    }
+
+    return dp[targetSum];
+}`,
+                time: "O(n &middot; targetSum) — for every number, update every reachable sum value.",
+                space: "O(targetSum) for the dp array."
+            }
+        ];
+
+        const container = document.getElementById('cards-container');
+
+        problems.forEach((p, index) => {
+            const isFirst = index === 0;
+            const accId = `card-${p.anchor}`;
+
+            const badgesHtml = p.badges.map(b => `<span class="text-xs font-semibold px-2 py-1 rounded-full bg-${b.color}-100 text-${b.color}-800">${b.text}</span>`).join(' ');
+            const linksHtml = p.links.map(l => `<a href="${l.url}" target="_blank" class="text-xs underline decoration-dotted text-rose-700 hover:text-rose-900">${l.label} ↗</a>`).join(' &middot; ');
+            const approachHtml = p.approach.map(step => `<li class="mb-1">${step}</li>`).join('');
+
+            const html = `
+                <div id="${p.anchor}" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden scroll-mt-4">
+                    <button class="w-full flex justify-between items-center p-4 md:p-5 bg-white hover:bg-slate-50 transition focus:outline-none text-left" onclick="toggleAccordion('${accId}')">
+                        <div class="flex items-start md:items-center gap-3 flex-wrap">
+                            <label class="flex items-center" onclick="event.stopPropagation()">
+                                <input type="checkbox" id="${p.checkboxId}" class="h-5 w-5 text-rose-600 rounded border-slate-300 focus:ring-rose-500 topic-checkbox">
+                            </label>
+                            <span class="text-base md:text-lg font-bold text-slate-800">${p.title}</span>
+                            ${badgesHtml}
+                        </div>
+                        <svg id="icon-${accId}" class="w-6 h-6 text-gray-500 chevron ${isFirst ? 'rotate-180' : ''} shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div id="${accId}" class="accordion-content ${isFirst ? 'open' : ''}">
+                        <div class="p-4 md:p-5 pt-0 border-t border-slate-100 space-y-4">
+                            <div class="flex flex-wrap gap-3 mt-3">${linksHtml}</div>
+
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-sm mb-1">Intuition</h3>
+                                <p class="text-sm text-slate-700 leading-relaxed">${p.intuition}</p>
+                            </div>
+
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-sm mb-1">Approach</h3>
+                                <ol class="text-sm text-slate-700 list-decimal ml-5 leading-relaxed">${approachHtml}</ol>
+                            </div>
+
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-sm mb-1">Code (Java)</h3>
+                                <pre class="bg-gray-900 text-gray-100 text-xs md:text-sm rounded-lg p-4 overflow-x-auto"><code>${p.code}</code></pre>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div class="bg-rose-50 border border-rose-100 rounded-lg p-3">
+                                    <h3 class="font-bold text-rose-800 text-xs mb-1">⏱ Time Complexity</h3>
+                                    <p class="text-xs text-rose-900 leading-relaxed">${p.time}</p>
+                                </div>
+                                <div class="bg-pink-50 border border-pink-100 rounded-lg p-3">
+                                    <h3 class="font-bold text-pink-800 text-xs mb-1">🧠 Space Complexity</h3>
+                                    <p class="text-xs text-pink-900 leading-relaxed">${p.space}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', html);
+        });
+
+        function toggleAccordion(id) {
+            const content = document.getElementById(id);
+            const icon = document.getElementById('icon-' + id);
+            if (content.classList.contains('open')) {
+                content.classList.remove('open');
+                icon.classList.remove('rotate-180');
+            } else {
+                content.classList.add('open');
+                icon.classList.add('rotate-180');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const checkboxes = document.querySelectorAll('.topic-checkbox');
+            checkboxes.forEach(box => {
+                const savedState = localStorage.getItem(box.id);
+                if (savedState === 'true') box.checked = true;
+                box.addEventListener('change', (e) => {
+                    localStorage.setItem(e.target.id, e.target.checked);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

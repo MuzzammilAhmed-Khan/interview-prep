@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Docker Interview Topics Checklist</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto">
+
+        <header class="mb-8 text-center md:text-left border-b pb-4 border-slate-200">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-sky-600 mb-2">Docker Interview Deep-Dive</h1>
+            <p class="text-slate-600">For 4 YOE. Covers core concepts through Compose, networking, and production concerns.</p>
+        </header>
+
+        <div id="topics-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Content will be injected by JS -->
+        </div>
+
+    </div>
+
+    <script>
+        const dockerTopics = [
+            {
+                category: "1. Core Concepts",
+                color: "sky",
+                topics: [
+                    "Images vs Containers vs Registries",
+                    "Union File System & Image Layers (Caching behavior)",
+                    "Containers vs Virtual Machines",
+                    "Docker Engine Architecture (Daemon, CLI, containerd, runc)",
+                    "Container Lifecycle (create, start, stop, pause, remove)",
+                    "Namespaces & cgroups (Isolation and resource limits)"
+                ]
+            },
+            {
+                category: "2. Dockerfile & Image Building",
+                color: "blue",
+                topics: [
+                    "Dockerfile Instructions (FROM, RUN, COPY vs ADD, CMD vs ENTRYPOINT)",
+                    "Multi-Stage Builds (Reducing final image size)",
+                    "Layer Caching Best Practices (Ordering instructions)",
+                    "Choosing Base Images (Alpine vs Slim vs Distroless)",
+                    "Build Context & .dockerignore",
+                    "Image Tagging & Versioning Strategies",
+                    "BuildKit & Build Cache Mounts"
+                ]
+            },
+            {
+                category: "3. Networking",
+                color: "indigo",
+                topics: [
+                    "Network Drivers (Bridge, Host, None, Overlay, Macvlan)",
+                    "Default Bridge vs User-Defined Bridge Networks",
+                    "Container-to-Container Communication (DNS resolution by name)",
+                    "Port Publishing (-p vs -P, host vs container ports)",
+                    "Exposing vs Publishing Ports"
+                ]
+            },
+            {
+                category: "4. Volumes & Storage",
+                color: "teal",
+                topics: [
+                    "Volumes vs Bind Mounts vs tmpfs",
+                    "Named Volumes (Lifecycle and management)",
+                    "Data Persistence Across Container Restarts",
+                    "Sharing Data Between Containers",
+                    "Volume Drivers for Cloud Storage"
+                ]
+            },
+            {
+                category: "5. Docker Compose & Multi-Container Apps",
+                color: "emerald",
+                topics: [
+                    "docker-compose.yml Structure (services, networks, volumes)",
+                    "Service Dependencies (depends_on, healthchecks)",
+                    "Environment Variables & .env Files",
+                    "Scaling Services Locally (docker compose up --scale)",
+                    "Compose Profiles (Dev vs Prod configurations)",
+                    "Spinning up an App + Database Stack (e.g. Spring Boot + MySQL)"
+                ]
+            },
+            {
+                category: "6. Orchestration & Production",
+                color: "orange",
+                topics: [
+                    "Docker Swarm Basics (vs Kubernetes)",
+                    "Container Health Checks (HEALTHCHECK instruction)",
+                    "Resource Limits (CPU, Memory constraints)",
+                    "Logging Drivers & Centralized Logging",
+                    "Image Security (Scanning, minimizing attack surface, non-root users)",
+                    "Container Registries (Docker Hub, ECR, private registries)",
+                    "CI/CD Integration (Build, tag, push pipelines)"
+                ]
+            }
+        ];
+
+        const container = document.getElementById('topics-container');
+
+        function slugify(text) {
+            return text.replace(/^\d+\.\s*/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+        }
+
+        dockerTopics.forEach((section, sIndex) => {
+            const topicsHtml = section.topics.map((topic, tIndex) => {
+                const id = `docker-topic-${sIndex}-${tIndex}`;
+                return `
+                    <label class="flex items-start space-x-3 p-2 rounded hover:bg-${section.color}-50 cursor-pointer transition-colors group">
+                        <input type="checkbox" id="${id}" class="mt-1 h-5 w-5 text-${section.color}-600 rounded border-slate-300 focus:ring-${section.color}-500 topic-checkbox">
+                        <span class="text-slate-700 text-sm md:text-base group-hover:text-slate-900">${topic}</span>
+                    </label>
+                `;
+            }).join('');
+
+            const html = `
+                <div id="${slugify(section.category)}" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col h-full scroll-mt-4">
+                    <h2 class="text-lg font-bold text-${section.color}-800 mb-4 border-b border-slate-100 pb-2">${section.category}</h2>
+                    <div class="space-y-1 flex-grow">
+                        ${topicsHtml}
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', html);
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const checkboxes = document.querySelectorAll('.topic-checkbox');
+
+            checkboxes.forEach(box => {
+                const savedState = localStorage.getItem(box.id);
+                if (savedState === 'true') {
+                    box.checked = true;
+                }
+
+                box.addEventListener('change', (e) => {
+                    localStorage.setItem(e.target.id, e.target.checked);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

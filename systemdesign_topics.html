@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Design Interview Topics Checklist</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto">
+
+        <header class="mb-8 text-center md:text-left border-b pb-4 border-slate-200">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-indigo-700 mb-2">System Design Interview Deep-Dive</h1>
+            <p class="text-slate-600">For 4 YOE. Categories 1-6 are core concepts; 7 is an extension set of advanced case studies.</p>
+        </header>
+
+        <div id="topics-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Content will be injected by JS -->
+        </div>
+
+    </div>
+
+    <script>
+        const systemDesignTopics = [
+            {
+                category: "1. Fundamentals & Networking",
+                color: "indigo",
+                topics: [
+                    "Scalability (Vertical vs Horizontal Scaling)",
+                    "Load Balancers (Algorithms: Round Robin, Least Connections, Consistent Hashing)",
+                    "Forward Proxy vs Reverse Proxy",
+                    "CAP Theorem (Consistency, Availability, Partition Tolerance)",
+                    "Consistent Hashing (Ring, Virtual Nodes)",
+                    "DNS & CDN Basics",
+                    "Latency vs Throughput"
+                ]
+            },
+            {
+                category: "2. Databases & Storage",
+                color: "violet",
+                topics: [
+                    "SQL vs NoSQL (When to choose which)",
+                    "Database Partitioning / Sharding Strategies",
+                    "Replication (Leader-Follower, Multi-Leader, Leaderless)",
+                    "Read Replicas & Write Scaling",
+                    "Indexing Trade-offs at Scale",
+                    "Data Modeling for Wide-Column / Document Stores",
+                    "Blob Storage (S3-style Object Storage)"
+                ]
+            },
+            {
+                category: "3. Caching & Messaging",
+                color: "fuchsia",
+                topics: [
+                    "Caching Strategies (Cache-Aside, Write-Through, Write-Behind)",
+                    "Cache Eviction Policies (LRU, LFU)",
+                    "Redis / Memcached Use Cases",
+                    "CDNs for Static Asset Delivery",
+                    "Message Queues (Kafka, RabbitMQ, SQS)",
+                    "Pub/Sub vs Point-to-Point Messaging",
+                    "Backpressure & Dead Letter Queues"
+                ]
+            },
+            {
+                category: "4. Microservices & APIs",
+                color: "rose",
+                topics: [
+                    "Monolith vs Microservices Trade-offs",
+                    "API Gateway (Routing, Auth, Rate Limiting)",
+                    "Rate Limiting Algorithms (Token Bucket, Sliding Window)",
+                    "Service Discovery (Client-side vs Server-side)",
+                    "Circuit Breakers & Bulkheads (Resilience Patterns)",
+                    "Synchronous (REST/gRPC) vs Asynchronous Communication",
+                    "API Versioning Strategies"
+                ]
+            },
+            {
+                category: "5. Distributed Systems Concepts",
+                color: "amber",
+                topics: [
+                    "Idempotency (Why it matters for retries)",
+                    "Distributed Transactions & the Saga Pattern",
+                    "Two-Phase Commit vs Eventual Consistency",
+                    "Consensus Algorithms (Raft, Paxos - conceptual level)",
+                    "Leader Election",
+                    "Distributed Locking",
+                    "Heartbeats & Failure Detection"
+                ]
+            },
+            {
+                category: "6. Design Patterns, Case Studies & Interview Framework",
+                color: "slate",
+                topics: [
+                    "Answering Framework (Requirements -> Estimation -> High-Level Design -> Deep Dive -> Trade-offs)",
+                    "Back-of-the-Envelope Estimation (QPS, Storage, Bandwidth)",
+                    "Design a URL Shortener",
+                    "Design a Rate Limiter",
+                    "Design a Chat / Notification System",
+                    "Design a News Feed",
+                    "Design a Distributed Cache"
+                ]
+            },
+            {
+                category: "7. Advanced Case Studies & Scale (Extension)",
+                color: "teal",
+                topics: [
+                    "Design a Ride-Sharing / Location-based Service (Uber-style)",
+                    "Design a Video Streaming Platform (YouTube/Netflix-style)",
+                    "Design a Distributed Unique ID Generator (Snowflake)",
+                    "Design a Web Crawler",
+                    "Multi-Region / Global Deployment Considerations",
+                    "Handling Hot Keys & Hot Partitions at Scale",
+                    "Trade-offs in Real Production Incidents (Postmortem-style thinking)"
+                ]
+            }
+        ];
+
+        const container = document.getElementById('topics-container');
+
+        function slugify(text) {
+            return text.replace(/^\d+\.\s*/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+        }
+
+        systemDesignTopics.forEach((section, sIndex) => {
+            const topicsHtml = section.topics.map((topic, tIndex) => {
+                const id = `sysdesign-topic-${sIndex}-${tIndex}`;
+                return `
+                    <label class="flex items-start space-x-3 p-2 rounded hover:bg-${section.color}-50 cursor-pointer transition-colors group">
+                        <input type="checkbox" id="${id}" class="mt-1 h-5 w-5 text-${section.color}-600 rounded border-slate-300 focus:ring-${section.color}-500 topic-checkbox">
+                        <span class="text-slate-700 text-sm md:text-base group-hover:text-slate-900">${topic}</span>
+                    </label>
+                `;
+            }).join('');
+
+            const html = `
+                <div id="${slugify(section.category)}" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col h-full scroll-mt-4">
+                    <h2 class="text-lg font-bold text-${section.color}-800 mb-4 border-b border-slate-100 pb-2">${section.category}</h2>
+                    <div class="space-y-1 flex-grow">
+                        ${topicsHtml}
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', html);
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const checkboxes = document.querySelectorAll('.topic-checkbox');
+
+            checkboxes.forEach(box => {
+                const savedState = localStorage.getItem(box.id);
+                if (savedState === 'true') {
+                    box.checked = true;
+                }
+
+                box.addEventListener('change', (e) => {
+                    localStorage.setItem(e.target.id, e.target.checked);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

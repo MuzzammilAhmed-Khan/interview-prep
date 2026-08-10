@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 2 DSA Solutions - Sliding Window & Stacks</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .accordion-content {
+            transition: max-height 0.3s ease-out, opacity 0.3s ease-out;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+        }
+        .accordion-content.open {
+            max-height: 4000px;
+            opacity: 1;
+        }
+        .chevron { transition: transform 0.3s ease; }
+        .rotate-180 { transform: rotate(180deg); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased p-4 md:p-8">
+
+    <div class="max-w-3xl mx-auto">
+
+        <header class="mb-6 text-center md:text-left border-b pb-4 border-slate-200">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-fuchsia-700 mb-2">Week 2 DSA Solutions</h1>
+            <p class="text-slate-600">Sliding Window &amp; Stacks &mdash; written for someone brand new to DSA. Every checkbox here shares its saved state with <a href="dsa_topics.html" class="underline text-fuchsia-700">dsa_topics.html</a>.</p>
+            <div class="flex flex-wrap gap-2 mt-3 text-xs font-semibold">
+                <a href="#concepts-sliding-window" class="px-2 py-1 rounded-full bg-fuchsia-100 text-fuchsia-800 hover:bg-fuchsia-200">Jump to: Sliding Window Concepts</a>
+                <a href="#concepts-stacks" class="px-2 py-1 rounded-full bg-fuchsia-100 text-fuchsia-800 hover:bg-fuchsia-200">Stack Concepts</a>
+                <a href="#problems" class="px-2 py-1 rounded-full bg-fuchsia-100 text-fuchsia-800 hover:bg-fuchsia-200">Problems</a>
+                <a href="#cheat-sheet" class="px-2 py-1 rounded-full bg-fuchsia-100 text-fuchsia-800 hover:bg-fuchsia-200">Cheat Sheet</a>
+            </div>
+        </header>
+
+        <!-- Beginner primer -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6">
+            <h2 class="text-lg font-bold text-slate-800 mb-2">Before you start: what is "Time/Space Complexity"?</h2>
+            <p class="text-sm text-slate-700 mb-3">It's just a way of describing how much slower or more memory-hungry your code gets as the input <code class="bg-slate-100 px-1 rounded">n</code> grows &mdash; without needing to know the exact hardware. From fastest to slowest growth:</p>
+            <ul class="text-sm text-slate-700 space-y-1 ml-4 list-disc">
+                <li><strong>O(1) constant</strong> &mdash; same speed no matter the input size (e.g. reading <code class="bg-slate-100 px-1 rounded">arr[3]</code>).</li>
+                <li><strong>O(log n) logarithmic</strong> &mdash; cuts the problem in half each step (e.g. binary search).</li>
+                <li><strong>O(n) linear</strong> &mdash; one pass through the input (e.g. a single loop).</li>
+                <li><strong>O(n log n)</strong> &mdash; roughly "n passes, each doing a log-time operation" (e.g. efficient sorting).</li>
+                <li><strong>O(n&sup2;) quadratic</strong> &mdash; nested loops over the input (e.g. comparing every pair) &mdash; usually the thing we're trying to avoid.</li>
+            </ul>
+            <p class="text-sm text-slate-700 mt-3">How to use each card below: try the problem yourself on LeetCode for 15&ndash;20 minutes first, <em>then</em> open the card and read Intuition &rarr; Approach &rarr; Code &rarr; Complexity in order. On LeetCode itself you never need to write imports &mdash; their Java template already has <code class="bg-slate-100 px-1 rounded">java.util.*</code> imported for you. Each code block below states explicitly whether an import is needed, in case you copy it into a local IDE instead.</p>
+        </section>
+
+        <!-- ══════════════════════════════════════ -->
+        <!-- CORE CONCEPTS & PATTERNS (read first)  -->
+        <!-- ══════════════════════════════════════ -->
+        <section id="concepts-sliding-window" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6 scroll-mt-4">
+            <h2 class="text-xl font-bold text-slate-800 mb-3">🪟 Concept 1: Sliding Window &mdash; One Pass Instead of Every Sub-range</h2>
+            <p class="text-sm text-slate-700 mb-3">Many "find the longest/shortest/best contiguous sub-array or substring satisfying some condition" problems have an obvious O(n&sup2;) or worse brute force: check every possible start/end pair. Sliding Window turns this into O(n) by keeping a window <code class="bg-slate-100 px-1 rounded">[left, right]</code> that only ever grows or shrinks one step at a time, based on a simple validity rule &mdash; instead of restarting the check from scratch for every candidate window.</p>
+
+            <div class="bg-amber-50 border-l-4 border-amber-400 rounded-r-lg p-4 mb-4 text-sm text-amber-900">
+                <p class="font-bold text-amber-800 mb-1">🔧 Real-World Analogy</p>
+                Think of a monitoring dashboard reporting "max concurrent connections in any 5-minute window." Instead of recomputing the count from scratch for every possible 5-minute slice of the day, you maintain a running count: add a connection as time moves forward (expanding the window's right edge), and remove ones that fall outside the 5-minute mark (shrinking the window's left edge). Every event is counted once each, not once per window it happens to fall inside.
+            </div>
+
+            <h3 class="font-bold text-slate-800 mb-2">The general template (variable-size window)</h3>
+            <p class="text-sm text-slate-700 mb-2">This is the flavor used by most of this week's problems: grow the window while it's valid, shrink it the moment it isn't.</p>
+            <pre class="bg-gray-900 text-gray-100 text-xs md:text-sm rounded-lg p-4 overflow-x-auto mb-3"><code>int left = 0;
+for (int right = 0; right &lt; arr.length; right++) {
+    // include arr[right] in the window (update running state)
+
+    while (/* window is currently invalid */) {
+        // remove arr[left] from the window (update running state)
+        left++;
+    }
+
+    // window [left, right] is valid here — update your answer
+}</code></pre>
+            <p class="text-sm text-slate-700 mb-3">Used in: Longest Substring Without Repeating Characters, Longest Repeating Character Replacement, Minimum Window Substring (grow-then-greedily-shrink), and a specialized Deque-based version in Sliding Window Maximum. Best Time to Buy and Sell Stock is a simpler, one-sided cousin of this idea (just a running minimum instead of a full window).</p>
+
+            <div class="bg-violet-50 border border-violet-100 rounded-lg p-3">
+                <h4 class="font-bold text-violet-800 text-xs mb-1">⏱ Complexity</h4>
+                <p class="text-xs text-violet-900 leading-relaxed">Time: O(n) &mdash; it looks nested, but <code class="bg-slate-100 px-1 rounded">right</code> moves n times and <code class="bg-slate-100 px-1 rounded">left</code> only ever moves forward too, so total pointer movement across the entire run is bounded by 2n. Space: depends what you track inside the window &mdash; O(1) for a fixed-size counter (e.g. 26 letters), O(n) for a HashMap/HashSet-based window.</p>
+            </div>
+        </section>
+
+        <section id="concepts-stacks" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6 scroll-mt-4">
+            <h2 class="text-xl font-bold text-slate-800 mb-3">🥞 Concept 2: Stack (incl. Monotonic Stack) &mdash; Last In, First Out</h2>
+            <p class="text-sm text-slate-700 mb-3">A Stack is the natural structure whenever <em>"the most recent unresolved thing"</em> matters &mdash; matching brackets, undoing the last action, evaluating an expression where order determines meaning, or finding the next bigger/smaller value relative to each position.</p>
+
+            <div class="bg-amber-50 border-l-4 border-amber-400 rounded-r-lg p-4 mb-4 text-sm text-amber-900">
+                <p class="font-bold text-amber-800 mb-1">🔧 Real-World Analogy</p>
+                You already use a stack every day: your program's <strong>call stack</strong>. When function A calls B, which calls C, the runtime pushes each call on top of the last. When C returns, it's popped first &mdash; execution resumes in B, not back in A. The most recently started (and not yet finished) thing always finishes first. Matching brackets works the exact same way: a closing <code class="bg-slate-100 px-1 rounded">}</code> always closes the most recently opened unclosed <code class="bg-slate-100 px-1 rounded">{</code>, never an older one.
+            </div>
+
+            <h3 class="font-bold text-slate-800 mb-2">The general template</h3>
+            <pre class="bg-gray-900 text-gray-100 text-xs md:text-sm rounded-lg p-4 overflow-x-auto mb-3"><code>Deque&lt;Integer&gt; stack = new ArrayDeque&lt;&gt;(); // Java's recommended Stack
+
+stack.push(x);        // add to the top — O(1)
+int top = stack.pop(); // remove & return the top — O(1)
+int peek = stack.peek(); // look at the top without removing — O(1)
+boolean empty = stack.isEmpty();</code></pre>
+
+            <h3 class="font-bold text-slate-800 mb-2">Monotonic Stack &mdash; a special case worth knowing by name</h3>
+            <p class="text-sm text-slate-700 mb-3">A <em>monotonic</em> stack is kept always increasing or always decreasing, top to bottom, by popping off anything that would break that order before pushing a new value. That's the whole trick behind "next greater/smaller element" problems: when you pop something because a bigger value just showed up, that bigger value <em>is</em> the answer for whatever you just popped.</p>
+
+            <div class="bg-emerald-50 border-l-4 border-emerald-400 rounded-r-lg p-4 mb-4 text-sm text-emerald-900">
+                <p class="font-bold text-emerald-800 mb-1">💡 Key Insight</p>
+                A monotonic stack turns "for every element, scan forward until you find something bigger" (O(n&sup2;) brute force) into "each element gets pushed once and popped at most once" (O(n) total) &mdash; even though the code has a while loop inside a for loop.
+            </div>
+            <p class="text-sm text-slate-700 mb-3">Used in: Valid Parentheses (plain stack, matching), Min Stack (two parallel stacks for O(1) min-tracking), Evaluate Reverse Polish Notation (plain stack, postfix evaluation), and Monotonic Stack Pattern / Daily Temperatures (the "next warmer day" trick above).</p>
+
+            <div class="bg-violet-50 border border-violet-100 rounded-lg p-3">
+                <h4 class="font-bold text-violet-800 text-xs mb-1">⏱ Complexity</h4>
+                <p class="text-xs text-violet-900 leading-relaxed">push / pop / peek: O(1) each. Monotonic stack problems still total O(n) overall despite the nested-looking loop, because every element is pushed exactly once and popped at most once across the whole run. Space: O(n) worst case (e.g. strictly decreasing input never triggers a pop, so everything stays on the stack at once).</p>
+            </div>
+        </section>
+
+        <h2 id="problems" class="text-xl font-bold text-slate-800 mb-3 scroll-mt-4">🧩 Now the Problems</h2>
+        <div id="cards-container" class="space-y-4 mb-6"></div>
+
+        <!-- ══════════════════════════════════════ -->
+        <!-- PATTERNS CHEAT SHEET                   -->
+        <!-- ══════════════════════════════════════ -->
+        <section id="cheat-sheet" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6 scroll-mt-4">
+            <h2 class="text-lg font-bold text-slate-800 mb-3">📋 Patterns Cheat Sheet &mdash; Week 2</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700">
+                            <th class="p-2 border border-slate-200">Pattern</th>
+                            <th class="p-2 border border-slate-200">Data Structure</th>
+                            <th class="p-2 border border-slate-200">When to Use</th>
+                            <th class="p-2 border border-slate-200">Problems</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-slate-700">
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Running Min/Max Tracker</td>
+                            <td class="p-2 border border-slate-200">Two variables</td>
+                            <td class="p-2 border border-slate-200">Best single transaction over a scan</td>
+                            <td class="p-2 border border-slate-200">Best Time to Buy and Sell Stock</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Variable Sliding Window</td>
+                            <td class="p-2 border border-slate-200">left/right pointers + HashSet/HashMap/array</td>
+                            <td class="p-2 border border-slate-200">Longest/shortest substring or subarray satisfying X</td>
+                            <td class="p-2 border border-slate-200">Longest Substring w/o Repeat, Longest Repeating Char Replacement, Minimum Window Substring</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Matching / LIFO</td>
+                            <td class="p-2 border border-slate-200">Stack (Deque)</td>
+                            <td class="p-2 border border-slate-200">"Most recent unmatched thing" matters</td>
+                            <td class="p-2 border border-slate-200">Valid Parentheses</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Auxiliary Stack</td>
+                            <td class="p-2 border border-slate-200">Two parallel stacks</td>
+                            <td class="p-2 border border-slate-200">O(1) min/max alongside normal push/pop</td>
+                            <td class="p-2 border border-slate-200">Min Stack</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Postfix Evaluation</td>
+                            <td class="p-2 border border-slate-200">Stack</td>
+                            <td class="p-2 border border-slate-200">Evaluate an expression without parsing precedence</td>
+                            <td class="p-2 border border-slate-200">Evaluate Reverse Polish Notation</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Monotonic Stack</td>
+                            <td class="p-2 border border-slate-200">Stack of indices</td>
+                            <td class="p-2 border border-slate-200">"Next greater/smaller element" for every position</td>
+                            <td class="p-2 border border-slate-200">Daily Temperatures</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Monotonic Deque</td>
+                            <td class="p-2 border border-slate-200">Deque of indices</td>
+                            <td class="p-2 border border-slate-200">Max/min in every fixed-size sliding window</td>
+                            <td class="p-2 border border-slate-200">Sliding Window Maximum</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="bg-emerald-50 border-l-4 border-emerald-400 rounded-r-lg p-4 mt-4 text-sm text-emerald-900">
+                <p class="font-bold text-emerald-800 mb-1">💡 Key Insight</p>
+                Sliding Window and Stack are both "keep only what you still need" tricks. Sliding Window discards elements that fell out of range; a Stack (monotonic or not) discards elements that can never be part of a future answer. Recognizing which one applies is 80% of solving these problems &mdash; the code itself is usually short.
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const problems = [
+            {
+                checkboxId: "dsa-topic-1-0",
+                anchor: "best-time-to-buy-and-sell-stock",
+                title: "Best Time to Buy and Sell Stock",
+                badges: [{ text: "Easy", color: "emerald" }],
+                links: [{ label: "LeetCode: Best Time to Buy and Sell Stock", url: "https://leetcode.com/problems/best-time-to-buy-and-sell-stock/" }],
+                intuition: "You want to buy low and sell high, but you can only sell AFTER you buy (no time travel). Brute force checks every buy-day/sell-day pair, O(n&sup2;). The fast way: walk through the prices once, keeping track of the lowest price you've seen so far (the best day you could have bought). At every day, ask \"if I sold today, having bought at the lowest price so far, what's my profit?\" and keep the best one seen.",
+                approach: [
+                    "Initialize <code class='bg-slate-100 px-1 rounded'>minPrice</code> to a very large number, and <code class='bg-slate-100 px-1 rounded'>maxProfit</code> to 0.",
+                    "For each price in the array: if it's lower than minPrice, update minPrice (found a better day to have bought).",
+                    "Otherwise, check if selling today (price - minPrice) beats the best profit found so far, and update maxProfit if so.",
+                    "Return maxProfit after the single pass."
+                ],
+                code: `// no imports needed — only int primitives are used here
+public int maxProfit(int[] prices) {
+    int minPrice = Integer.MAX_VALUE;
+    int maxProfit = 0;
+    for (int price : prices) {
+        if (price &lt; minPrice) {
+            minPrice = price;
+        } else if (price - minPrice &gt; maxProfit) {
+            maxProfit = price - minPrice;
+        }
+    }
+    return maxProfit;
+}`,
+                time: "O(n) &mdash; a single pass through the prices array.",
+                space: "O(1) &mdash; only two running variables, no matter how large the input is."
+            },
+            {
+                checkboxId: "dsa-topic-1-1",
+                anchor: "longest-substring-without-repeating-characters",
+                title: "Longest Substring Without Repeating Characters",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [{ label: "LeetCode: Longest Substring Without Repeating Characters", url: "https://leetcode.com/problems/longest-substring-without-repeating-characters/" }],
+                intuition: "Classic Sliding Window. Grow a window [left, right] one character at a time by moving right. If the new character is already inside the window, that's a duplicate &mdash; shrink the window from the left (removing characters) until the duplicate is gone. A HashSet lets you check \"is this character already in my window?\" in O(1). Track the largest window size seen along the way.",
+                approach: [
+                    "Create an empty HashSet&lt;Character&gt; called <code class='bg-slate-100 px-1 rounded'>window</code>, and left = 0, maxLen = 0.",
+                    "For each right from 0 to s.length()-1: while the character at `right` is already in `window`, remove the character at `left` from the set and move left forward (shrinking until the duplicate is gone).",
+                    "Add the character at `right` to the set.",
+                    "Update maxLen = max(maxLen, right - left + 1) (current window size).",
+                    "Return maxLen after scanning the whole string."
+                ],
+                code: `import java.util.*; // only needed if running outside LeetCode
+
+public int lengthOfLongestSubstring(String s) {
+    Set&lt;Character&gt; window = new HashSet&lt;&gt;();
+    int left = 0, maxLen = 0;
+    for (int right = 0; right &lt; s.length(); right++) {
+        char c = s.charAt(right);
+        while (window.contains(c)) {
+            window.remove(s.charAt(left));
+            left++;
+        }
+        window.add(c);
+        maxLen = Math.max(maxLen, right - left + 1);
+    }
+    return maxLen;
+}`,
+                time: "O(n) &mdash; it looks nested, but each character is added to the set once and removed at most once across the whole run, so left and right together only ever move forward n steps each. Total work is linear, not quadratic.",
+                space: "O(min(n, charset size)) &mdash; the set only ever holds the unique characters currently inside the window."
+            },
+            {
+                checkboxId: "dsa-topic-1-2",
+                anchor: "longest-repeating-character-replacement",
+                title: "Longest Repeating Character Replacement",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [{ label: "LeetCode: Longest Repeating Character Replacement", url: "https://leetcode.com/problems/longest-repeating-character-replacement/" }],
+                intuition: "You can replace up to k characters in a window to make every character the same. A window of length L is achievable if (L - count of the MOST common character in it) &le; k &mdash; that difference is exactly how many characters you'd need to swap out. Slide a window, tracking character counts and the highest single-character count seen (maxCount); whenever the window needs more than k replacements, shrink from the left.",
+                approach: [
+                    "Create an int[26] <code class='bg-slate-100 px-1 rounded'>count</code> array, left = 0, maxCount = 0, maxLen = 0.",
+                    "For each right: increment count for that character, and update maxCount if this is now the most frequent character seen in any window so far.",
+                    "While (window size - maxCount) &gt; k: the window needs too many replacements, so decrement the count for the character at `left` and move left forward.",
+                    "Update maxLen with the current window size (right - left + 1).",
+                    "Return maxLen. (Note: maxCount is allowed to go stale/not shrink back down &mdash; it doesn't affect correctness, since the window only ever grows past its previous best when a genuinely larger valid window is found.)"
+                ],
+                code: `// no imports needed — only a fixed-size int[26] array is used here
+public int characterReplacement(String s, int k) {
+    int[] count = new int[26];
+    int left = 0, maxCount = 0, maxLen = 0;
+    for (int right = 0; right &lt; s.length(); right++) {
+        count[s.charAt(right) - 'A']++;
+        maxCount = Math.max(maxCount, count[s.charAt(right) - 'A']);
+        while ((right - left + 1) - maxCount &gt; k) {
+            count[s.charAt(left) - 'A']--;
+            left++;
+        }
+        maxLen = Math.max(maxLen, right - left + 1);
+    }
+    return maxLen;
+}`,
+                time: "O(n) &mdash; right moves n times, and left only ever moves forward, never backward, so total pointer movement is bounded by 2n.",
+                space: "O(1) &mdash; the count array is always exactly 26 slots (uppercase A-Z), regardless of input size."
+            },
+            {
+                checkboxId: "dsa-topic-1-3",
+                anchor: "minimum-window-substring",
+                title: "Minimum Window Substring",
+                badges: [{ text: "Hard", color: "rose" }],
+                links: [{ label: "LeetCode: Minimum Window Substring", url: "https://leetcode.com/problems/minimum-window-substring/" }],
+                intuition: "Find the smallest window in s that contains every character of t (with the same or greater counts, including duplicates). This is Sliding Window + a HashMap \"checklist\": count what you NEED (from t) and what you HAVE (in your current window). Grow the window until everything needed is satisfied, then greedily shrink from the left to find the smallest window that still works, before continuing to grow again.",
+                approach: [
+                    "Build a HashMap&lt;Character, Integer&gt; <code class='bg-slate-100 px-1 rounded'>need</code> counting each character in t. <code class='bg-slate-100 px-1 rounded'>required</code> = number of distinct characters in `need`.",
+                    "Use a second HashMap <code class='bg-slate-100 px-1 rounded'>window</code> to count characters currently inside your window, and a counter <code class='bg-slate-100 px-1 rounded'>formed</code> tracking how many distinct characters currently meet their required count.",
+                    "Expand right: add the character to `window`; if it now exactly matches the count needed for that character, increment `formed`.",
+                    "While formed == required (window is fully valid): record it if it's the smallest window so far, then shrink from the left (removing s.charAt(left) from `window`, decrementing `formed` if that character drops below its required count), moving left forward.",
+                    "Return the smallest window recorded, or empty string if none was ever found."
+                ],
+                code: `import java.util.*; // only needed if running outside LeetCode
+
+public String minWindow(String s, String t) {
+    Map&lt;Character, Integer&gt; need = new HashMap&lt;&gt;();
+    for (char c : t.toCharArray()) need.merge(c, 1, Integer::sum);
+
+    Map&lt;Character, Integer&gt; window = new HashMap&lt;&gt;();
+    int required = need.size(), formed = 0;
+    int left = 0, bestLen = Integer.MAX_VALUE, bestStart = 0;
+
+    for (int right = 0; right &lt; s.length(); right++) {
+        char c = s.charAt(right);
+        window.merge(c, 1, Integer::sum);
+        if (need.containsKey(c) && window.get(c).intValue() == need.get(c).intValue()) {
+            formed++;
+        }
+
+        while (formed == required) {
+            if (right - left + 1 &lt; bestLen) {
+                bestLen = right - left + 1;
+                bestStart = left;
+            }
+            char leftChar = s.charAt(left);
+            window.put(leftChar, window.get(leftChar) - 1);
+            if (need.containsKey(leftChar) && window.get(leftChar) &lt; need.get(leftChar)) {
+                formed--;
+            }
+            left++;
+        }
+    }
+    return bestLen == Integer.MAX_VALUE ? "" : s.substring(bestStart, bestStart + bestLen);
+}`,
+                time: "O(|s| + |t|) &mdash; building `need` from t costs O(|t|); right moves across s once and left moves forward at most as many times total, so the sliding window itself costs O(|s|).",
+                space: "O(|s| + |t|) worst case &mdash; `window` can hold as many distinct characters as appear in s, and `need` holds the distinct characters of t."
+            },
+            {
+                checkboxId: "dsa-topic-1-4",
+                anchor: "valid-parentheses",
+                title: "Valid Parentheses",
+                badges: [{ text: "Easy", color: "emerald" }],
+                links: [{ label: "LeetCode: Valid Parentheses", url: "https://leetcode.com/problems/valid-parentheses/" }],
+                intuition: "Every closing bracket must close the MOST RECENTLY opened bracket that isn't closed yet &mdash; that's exactly what a Stack (Last-In-First-Out) gives you for free. Push every opening bracket you see. When you hit a closing bracket, pop the stack and check it's the matching opener; if it isn't (or there's nothing to pop), the string is invalid. If you finish with anything still left on the stack, some bracket never got closed.",
+                approach: [
+                    "Create an empty Deque&lt;Character&gt; used as a stack.",
+                    "For each character: if it's an opening bracket ( ( [ { ), push it.",
+                    "If it's a closing bracket: if the stack is empty, return false immediately (nothing to match against). Otherwise pop the top and check it's the correct matching opener; if not, return false.",
+                    "After processing every character, return true only if the stack ended up empty (every opener got matched)."
+                ],
+                code: `import java.util.*; // only needed if running outside LeetCode
+
+public boolean isValid(String s) {
+    Deque&lt;Character&gt; stack = new ArrayDeque&lt;&gt;();
+    for (char c : s.toCharArray()) {
+        if (c == '(' || c == '[' || c == '{') {
+            stack.push(c);
+        } else {
+            if (stack.isEmpty()) return false;
+            char top = stack.pop();
+            if ((c == ')' && top != '(') ||
+                (c == ']' && top != '[') ||
+                (c == '}' && top != '{')) {
+                return false;
+            }
+        }
+    }
+    return stack.isEmpty();
+}`,
+                time: "O(n) &mdash; each character is pushed and popped at most once.",
+                space: "O(n) &mdash; worst case (e.g. all opening brackets), the stack holds every character."
+            },
+            {
+                checkboxId: "dsa-topic-1-5",
+                anchor: "min-stack-evaluate-reverse-polish-notation",
+                title: "Min Stack &amp; Evaluate Reverse Polish Notation",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [
+                    { label: "LeetCode: Min Stack", url: "https://leetcode.com/problems/min-stack/" },
+                    { label: "LeetCode: Evaluate Reverse Polish Notation", url: "https://leetcode.com/problems/evaluate-reverse-polish-notation/" }
+                ],
+                intuition: "<strong>Min Stack:</strong> design a stack that can report its minimum value in O(1), even after pushes and pops. The trick: keep a SECOND stack alongside the main one, where the top of the min-stack always holds \"the minimum of everything currently in the main stack.\" Push onto both together (pushing min(newValue, currentMin) onto the min-stack), and pop from both together &mdash; they always stay in sync.<br><br><strong>Evaluate RPN:</strong> Reverse Polish Notation has no parentheses or precedence to worry about &mdash; process tokens left to right, pushing numbers onto a stack. When you hit an operator, pop the two most recent numbers, apply the operator, and push the result back. At the very end, exactly one number remains on the stack: the answer.",
+                approach: [
+                    "<strong>Min Stack:</strong> maintain `stack` (actual values) and `minStack` (running minimum). On push(val): push val onto `stack`, and push min(val, minStack.peek()) onto `minStack` (or just val if minStack is empty). On pop(): pop both stacks together. getMin() is just minStack.peek().",
+                    "<strong>Evaluate RPN:</strong> for each token, if it's a number, push it (parsed as an int). If it's an operator, pop the top two values (`b` then `a` &mdash; note the order, since `a` was pushed first and sits below `b`), compute `a OP b`, and push the result. Return the single value left on the stack at the end."
+                ],
+                code: `import java.util.*; // only needed if running outside LeetCode
+
+// Min Stack
+class MinStack {
+    private Deque&lt;Integer&gt; stack = new ArrayDeque&lt;&gt;();
+    private Deque&lt;Integer&gt; minStack = new ArrayDeque&lt;&gt;();
+
+    public void push(int val) {
+        stack.push(val);
+        minStack.push(minStack.isEmpty() ? val : Math.min(val, minStack.peek()));
+    }
+
+    public void pop() {
+        stack.pop();
+        minStack.pop();
+    }
+
+    public int top() {
+        return stack.peek();
+    }
+
+    public int getMin() {
+        return minStack.peek();
+    }
+}
+
+// Evaluate Reverse Polish Notation
+public int evalRPN(String[] tokens) {
+    Deque&lt;Integer&gt; stack = new ArrayDeque&lt;&gt;();
+    for (String token : tokens) {
+        switch (token) {
+            case "+": { int b = stack.pop(), a = stack.pop(); stack.push(a + b); break; }
+            case "-": { int b = stack.pop(), a = stack.pop(); stack.push(a - b); break; }
+            case "*": { int b = stack.pop(), a = stack.pop(); stack.push(a * b); break; }
+            case "/": { int b = stack.pop(), a = stack.pop(); stack.push(a / b); break; }
+            default: stack.push(Integer.parseInt(token));
+        }
+    }
+    return stack.pop();
+}`,
+                time: "Min Stack: every operation (push, pop, top, getMin) is O(1). Evaluate RPN: O(n) &mdash; one pass through the tokens, each stack operation is O(1).",
+                space: "Min Stack: O(n) for n pushes, since two parallel stacks grow together. Evaluate RPN: O(n) worst case &mdash; if every token is a number before any operator appears, the stack holds up to roughly n/2 values."
+            },
+            {
+                checkboxId: "dsa-topic-1-6",
+                anchor: "monotonic-stack-pattern-daily-temperatures",
+                title: "Monotonic Stack Pattern (Daily Temperatures)",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [{ label: "LeetCode: Daily Temperatures", url: "https://leetcode.com/problems/daily-temperatures/" }],
+                intuition: "For every day, find how many days until a warmer one. Brute force scans forward from every day, O(n&sup2;). The fast way uses a <strong>monotonic decreasing stack</strong> of indices &mdash; indices whose \"warmer day\" answer we haven't found yet, kept so their temperatures are always decreasing from bottom to top. As you scan forward, whenever today's temperature beats the temperature at the index on top of the stack, that index just found its answer (today minus that index) &mdash; pop it and repeat, then push today's own index.",
+                approach: [
+                    "Create int[] <code class='bg-slate-100 px-1 rounded'>answer</code> (defaults to 0) and an empty Deque&lt;Integer&gt; stack that will hold indices.",
+                    "For each index i: while the stack isn't empty AND today's temperature is higher than the temperature at the index on top of the stack, pop that index and set answer[poppedIndex] = i - poppedIndex.",
+                    "Push the current index i onto the stack.",
+                    "Any indices still on the stack when the loop ends never found a warmer day, so their answer correctly stays 0.",
+                    "Return answer."
+                ],
+                code: `import java.util.*; // only needed if running outside LeetCode
+
+public int[] dailyTemperatures(int[] temperatures) {
+    int n = temperatures.length;
+    int[] answer = new int[n];
+    Deque&lt;Integer&gt; stack = new ArrayDeque&lt;&gt;(); // holds indices, decreasing temps
+
+    for (int i = 0; i &lt; n; i++) {
+        while (!stack.isEmpty() && temperatures[i] &gt; temperatures[stack.peek()]) {
+            int idx = stack.pop();
+            answer[idx] = i - idx;
+        }
+        stack.push(i);
+    }
+    return answer;
+}`,
+                time: "O(n) &mdash; each index is pushed exactly once and popped at most once, so total stack operations are bounded by 2n, even though there's a while loop inside the for loop.",
+                space: "O(n) &mdash; worst case (strictly decreasing temperatures every day), every index ends up sitting on the stack at once."
+            },
+            {
+                checkboxId: "dsa-topic-1-7",
+                anchor: "sliding-window-maximum-deque",
+                title: "Sliding Window Maximum (Deque)",
+                badges: [{ text: "Hard", color: "rose" }],
+                links: [{ label: "LeetCode: Sliding Window Maximum", url: "https://leetcode.com/problems/sliding-window-maximum/" }],
+                intuition: "Find the maximum value in every window of size k as it slides across the array. Brute force re-scans each window, O(n&middot;k). The fast way: keep a Deque of INDICES where the corresponding values are always decreasing front-to-back &mdash; so the front of the deque is always the max of the current window. As the window slides right: throw away indices from the back whose values are smaller than the new value (they can never be the max of any future window either), add the new index, and drop the front index once it falls outside the window.",
+                approach: [
+                    "Create an empty Deque&lt;Integer&gt; (indices, values decreasing) and a result array of size n-k+1.",
+                    "For each index i: while the deque isn't empty and the value at its back index is &le; nums[i], remove from the back (those values are now useless, something bigger just showed up).",
+                    "Add index i to the back of the deque.",
+                    "If the index at the front of the deque has fallen outside the current window (front &le; i - k), remove it from the front.",
+                    "Once i &ge; k-1 (the window is fully formed), the front of the deque is the max of the current window &mdash; record it in the result."
+                ],
+                code: `import java.util.*; // only needed if running outside LeetCode
+
+public int[] maxSlidingWindow(int[] nums, int k) {
+    int n = nums.length;
+    int[] result = new int[n - k + 1];
+    Deque&lt;Integer&gt; deque = new ArrayDeque&lt;&gt;(); // indices, values decreasing
+
+    for (int i = 0; i &lt; n; i++) {
+        while (!deque.isEmpty() && nums[deque.peekLast()] &lt;= nums[i]) {
+            deque.pollLast();
+        }
+        deque.offerLast(i);
+
+        if (deque.peekFirst() &lt;= i - k) {
+            deque.pollFirst();
+        }
+
+        if (i &gt;= k - 1) {
+            result[i - k + 1] = nums[deque.peekFirst()];
+        }
+    }
+    return result;
+}`,
+                time: "O(n) &mdash; it looks like a nested loop, but each index is added to the deque exactly once and removed at most once across the entire run, so total deque operations are bounded by 2n.",
+                space: "O(k) &mdash; the deque holds at most k indices at any moment, one per window position."
+            }
+        ];
+
+        const container = document.getElementById('cards-container');
+
+        problems.forEach((p, index) => {
+            const isFirst = index === 0;
+            const accId = `card-${p.anchor}`;
+
+            const badgesHtml = p.badges.map(b => `<span class="text-xs font-semibold px-2 py-1 rounded-full bg-${b.color}-100 text-${b.color}-800">${b.text}</span>`).join(' ');
+            const linksHtml = p.links.map(l => `<a href="${l.url}" target="_blank" class="text-xs underline decoration-dotted text-fuchsia-700 hover:text-fuchsia-900">${l.label} ↗</a>`).join(' &middot; ');
+            const approachHtml = p.approach.map(step => `<li class="mb-1">${step}</li>`).join('');
+
+            const html = `
+                <div id="${p.anchor}" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden scroll-mt-4">
+                    <button class="w-full flex justify-between items-center p-4 md:p-5 bg-white hover:bg-slate-50 transition focus:outline-none text-left" onclick="toggleAccordion('${accId}')">
+                        <div class="flex items-start md:items-center gap-3 flex-wrap">
+                            <label class="flex items-center" onclick="event.stopPropagation()">
+                                <input type="checkbox" id="${p.checkboxId}" class="h-5 w-5 text-fuchsia-600 rounded border-slate-300 focus:ring-fuchsia-500 topic-checkbox">
+                            </label>
+                            <span class="text-base md:text-lg font-bold text-slate-800">${p.title}</span>
+                            ${badgesHtml}
+                        </div>
+                        <svg id="icon-${accId}" class="w-6 h-6 text-gray-500 chevron ${isFirst ? 'rotate-180' : ''} shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div id="${accId}" class="accordion-content ${isFirst ? 'open' : ''}">
+                        <div class="p-4 md:p-5 pt-0 border-t border-slate-100 space-y-4">
+                            <div class="flex flex-wrap gap-3 mt-3">${linksHtml}</div>
+
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-sm mb-1">Intuition</h3>
+                                <p class="text-sm text-slate-700 leading-relaxed">${p.intuition}</p>
+                            </div>
+
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-sm mb-1">Approach</h3>
+                                <ol class="text-sm text-slate-700 list-decimal ml-5 leading-relaxed">${approachHtml}</ol>
+                            </div>
+
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-sm mb-1">Code (Java)</h3>
+                                <pre class="bg-gray-900 text-gray-100 text-xs md:text-sm rounded-lg p-4 overflow-x-auto"><code>${p.code}</code></pre>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div class="bg-fuchsia-50 border border-fuchsia-100 rounded-lg p-3">
+                                    <h3 class="font-bold text-fuchsia-800 text-xs mb-1">⏱ Time Complexity</h3>
+                                    <p class="text-xs text-fuchsia-900 leading-relaxed">${p.time}</p>
+                                </div>
+                                <div class="bg-violet-50 border border-violet-100 rounded-lg p-3">
+                                    <h3 class="font-bold text-violet-800 text-xs mb-1">🧠 Space Complexity</h3>
+                                    <p class="text-xs text-violet-900 leading-relaxed">${p.space}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', html);
+        });
+
+        function toggleAccordion(id) {
+            const content = document.getElementById(id);
+            const icon = document.getElementById('icon-' + id);
+            if (content.classList.contains('open')) {
+                content.classList.remove('open');
+                icon.classList.remove('rotate-180');
+            } else {
+                content.classList.add('open');
+                icon.classList.add('rotate-180');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const checkboxes = document.querySelectorAll('.topic-checkbox');
+            checkboxes.forEach(box => {
+                const savedState = localStorage.getItem(box.id);
+                if (savedState === 'true') box.checked = true;
+                box.addEventListener('change', (e) => {
+                    localStorage.setItem(e.target.id, e.target.checked);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

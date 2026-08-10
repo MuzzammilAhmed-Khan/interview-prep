@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 4 DSA Solutions - Trees & Binary Search Trees</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .accordion-content {
+            transition: max-height 0.3s ease-out, opacity 0.3s ease-out;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+        }
+        .accordion-content.open {
+            max-height: 4000px;
+            opacity: 1;
+        }
+        .chevron { transition: transform 0.3s ease; }
+        .rotate-180 { transform: rotate(180deg); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased p-4 md:p-8">
+
+    <div class="max-w-3xl mx-auto">
+
+        <header class="mb-6 text-center md:text-left border-b pb-4 border-slate-200">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-amber-700 mb-2">Week 4 DSA Solutions</h1>
+            <p class="text-slate-600">Trees &amp; Binary Search Trees &mdash; written for someone brand new to DSA. Every checkbox here shares its saved state with <a href="dsa_topics.html" class="underline text-amber-700">dsa_topics.html</a>.</p>
+            <div class="flex flex-wrap gap-2 mt-3 text-xs font-semibold">
+                <a href="#concepts-recursion" class="px-2 py-1 rounded-full bg-amber-100 text-amber-800 hover:bg-amber-200">Jump to: Tree Recursion Concepts</a>
+                <a href="#concepts-bfs" class="px-2 py-1 rounded-full bg-amber-100 text-amber-800 hover:bg-amber-200">BFS Concepts</a>
+                <a href="#problems" class="px-2 py-1 rounded-full bg-amber-100 text-amber-800 hover:bg-amber-200">Problems</a>
+                <a href="#cheat-sheet" class="px-2 py-1 rounded-full bg-amber-100 text-amber-800 hover:bg-amber-200">Cheat Sheet</a>
+            </div>
+        </header>
+
+        <!-- Beginner primer -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6">
+            <h2 class="text-lg font-bold text-slate-800 mb-2">Before you start: what is "Time/Space Complexity"?</h2>
+            <p class="text-sm text-slate-700 mb-3">It's just a way of describing how much slower or more memory-hungry your code gets as the input <code class="bg-slate-100 px-1 rounded">n</code> grows &mdash; without needing to know the exact hardware. From fastest to slowest growth:</p>
+            <ul class="text-sm text-slate-700 space-y-1 ml-4 list-disc">
+                <li><strong>O(1) constant</strong> &mdash; same speed no matter the input size (e.g. reading <code class="bg-slate-100 px-1 rounded">arr[3]</code>).</li>
+                <li><strong>O(log n) logarithmic</strong> &mdash; cuts the problem in half each step (e.g. binary search).</li>
+                <li><strong>O(n) linear</strong> &mdash; one pass through the input (e.g. a single loop).</li>
+                <li><strong>O(n log n)</strong> &mdash; roughly "n passes, each doing a log-time operation" (e.g. efficient sorting).</li>
+                <li><strong>O(n&sup2;) quadratic</strong> &mdash; nested loops over the input (e.g. comparing every pair) &mdash; usually the thing we're trying to avoid.</li>
+            </ul>
+            <p class="text-sm text-slate-700 mt-3">How to use each card below: try the problem yourself on LeetCode for 15&ndash;20 minutes first, <em>then</em> open the card and read Intuition &rarr; Approach &rarr; Code &rarr; Complexity in order. On LeetCode itself you never need to write imports &mdash; their Java template already has <code class="bg-slate-100 px-1 rounded">java.util.*</code> imported for you. Each code block below states explicitly whether an import is needed, in case you copy it into a local IDE instead.</p>
+        </section>
+
+        <!-- ══════════════════════════════════════ -->
+        <!-- CORE CONCEPTS & PATTERNS (read first)  -->
+        <!-- ══════════════════════════════════════ -->
+        <section id="concepts-recursion" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6 scroll-mt-4">
+            <h2 class="text-xl font-bold text-slate-800 mb-3">🌳 Concept 1: Tree Recursion (DFS) &mdash; Trust the Recursion</h2>
+            <p class="text-sm text-slate-700 mb-3">Trees are naturally recursive &mdash; every subtree is itself a smaller tree. Almost every tree problem has the same shape: <em>"assume I already have the correct answer for my left child and my right child &mdash; how do I combine those into the answer for myself?"</em> This is a bottom-up (post-order) recursion, and it's the single most reusable idea in this whole category.</p>
+
+            <div class="bg-amber-50 border-l-4 border-amber-400 rounded-r-lg p-4 mb-4 text-sm text-amber-900">
+                <p class="font-bold text-amber-800 mb-1">🔧 Real-World Analogy</p>
+                Imagine asking "how many people report up through me, including indirectly?" in an org chart. You don't count everyone by hand &mdash; you ask each of your direct reports the exact same question about THEIR reports, add up their answers, plus 1 for yourself. Each manager only needs to trust that their reports already answered correctly. That trust is exactly what recursion is.
+            </div>
+
+            <h3 class="font-bold text-slate-800 mb-2">The general template (bottom-up / post-order)</h3>
+            <pre class="bg-gray-900 text-gray-100 text-xs md:text-sm rounded-lg p-4 overflow-x-auto mb-3"><code>public int solve(TreeNode node) {
+    if (node == null) {
+        return baseCaseValue; // e.g. 0 for depth, true for "balanced", etc.
+    }
+    int left = solve(node.left);   // trust this is already correct
+    int right = solve(node.right); // trust this is already correct
+    return combine(left, right, node); // combine children's answers for this node
+}</code></pre>
+
+            <h3 class="font-bold text-slate-800 mb-2">Traversal orders</h3>
+            <p class="text-sm text-slate-700 mb-3">When you actually visit/process a node relative to its children matters for some problems:</p>
+            <ul class="text-sm text-slate-700 space-y-1 ml-4 list-disc mb-3">
+                <li><strong>Preorder:</strong> node, left, right &mdash; the root always comes first (used to reconstruct trees below).</li>
+                <li><strong>Inorder:</strong> left, node, right &mdash; for a Binary <em>Search</em> Tree, this visits every node in strictly sorted order.</li>
+                <li><strong>Postorder:</strong> left, right, node &mdash; children are fully resolved before their parent (the bottom-up template above is postorder).</li>
+            </ul>
+
+            <div class="bg-violet-50 border border-violet-100 rounded-lg p-3 mb-4">
+                <h4 class="font-bold text-violet-800 text-xs mb-1">⏱ Complexity</h4>
+                <p class="text-xs text-violet-900 leading-relaxed">Time: O(n) &mdash; every node is visited exactly once. Space: O(h) for the recursion call stack, where h = tree height &mdash; O(log n) for a balanced tree, but O(n) worst case for a completely skewed (linked-list-shaped) tree.</p>
+            </div>
+
+            <h3 class="font-bold text-slate-800 mb-2">Bonus: the BST invariant</h3>
+            <p class="text-sm text-slate-700">A Binary Search Tree adds one extra rule on top of being a tree: for every node, everything in its left subtree is smaller, everything in its right subtree is larger. That single rule is what lets you binary-search a tree (go left or right based on one comparison, exactly like Week 3's binary search) instead of checking every node &mdash; and it's exactly why an inorder traversal comes out sorted. Validate BST, LCA of a BST, and Kth Smallest in a BST below all lean on this one invariant.</p>
+        </section>
+
+        <section id="concepts-bfs" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6 scroll-mt-4">
+            <h2 class="text-xl font-bold text-slate-800 mb-3">🌊 Concept 2: BFS / Level Order Traversal</h2>
+            <p class="text-sm text-slate-700 mb-3">Sometimes you need to process a tree level by level rather than diving deep first &mdash; e.g. "what does each level look like?" or "what's the shortest path in an unweighted structure?" That's Breadth-First Search: finish every node at the current depth before moving to the next depth, using a Queue (FIFO) instead of the call stack recursion relies on.</p>
+
+            <div class="bg-amber-50 border-l-4 border-amber-400 rounded-r-lg p-4 mb-4 text-sm text-amber-900">
+                <p class="font-bold text-amber-800 mb-1">🔧 Real-World Analogy</p>
+                Like a rumor spreading floor by floor through an office building &mdash; everyone on floor 1 hears it, then everyone THEY tell on floor 2 hears it, then floor 3, and so on. A Queue naturally enforces this "finish this floor before starting the next" order: whatever gets added to the back is only processed after everything already waiting in front of it.
+            </div>
+
+            <h3 class="font-bold text-slate-800 mb-2">The general template</h3>
+            <pre class="bg-gray-900 text-gray-100 text-xs md:text-sm rounded-lg p-4 overflow-x-auto mb-3"><code>Queue&lt;TreeNode&gt; queue = new LinkedList&lt;&gt;();
+queue.offer(root);
+
+while (!queue.isEmpty()) {
+    int levelSize = queue.size(); // exactly how many nodes are on the current level
+
+    for (int i = 0; i &lt; levelSize; i++) {
+        TreeNode node = queue.poll();
+        // process node here
+
+        if (node.left != null) queue.offer(node.left);
+        if (node.right != null) queue.offer(node.right);
+    }
+    // one full level has just been processed
+}</code></pre>
+
+            <div class="bg-violet-50 border border-violet-100 rounded-lg p-3">
+                <h4 class="font-bold text-violet-800 text-xs mb-1">⏱ Complexity</h4>
+                <p class="text-xs text-violet-900 leading-relaxed">Time: O(n) &mdash; every node is enqueued and dequeued exactly once. Space: O(n) worst case &mdash; the queue can hold an entire level's worth of nodes at once, which for the widest level of a complete tree is up to roughly n/2 nodes.</p>
+            </div>
+        </section>
+
+        <h2 id="problems" class="text-xl font-bold text-slate-800 mb-3 scroll-mt-4">🧩 Now the Problems</h2>
+        <div id="cards-container" class="space-y-4 mb-6"></div>
+
+        <!-- ══════════════════════════════════════ -->
+        <!-- PATTERNS CHEAT SHEET                   -->
+        <!-- ══════════════════════════════════════ -->
+        <section id="cheat-sheet" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6 scroll-mt-4">
+            <h2 class="text-lg font-bold text-slate-800 mb-3">📋 Patterns Cheat Sheet &mdash; Week 4</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700">
+                            <th class="p-2 border border-slate-200">Pattern</th>
+                            <th class="p-2 border border-slate-200">Data Structure</th>
+                            <th class="p-2 border border-slate-200">When to Use</th>
+                            <th class="p-2 border border-slate-200">Problems</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-slate-700">
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Bottom-Up Recursion</td>
+                            <td class="p-2 border border-slate-200">Call stack</td>
+                            <td class="p-2 border border-slate-200">Combine children's answers into the parent's</td>
+                            <td class="p-2 border border-slate-200">Invert Binary Tree, Max Depth, Diameter, Balanced Binary Tree, Same Tree, Subtree of Another Tree</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">BST Ordering Invariant</td>
+                            <td class="p-2 border border-slate-200">Call stack (or iterative loop)</td>
+                            <td class="p-2 border border-slate-200">Exploit "left &lt; node &lt; right" to skip whole subtrees</td>
+                            <td class="p-2 border border-slate-200">LCA of a BST, Validate BST, Kth Smallest in a BST</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Bubble-Up Search</td>
+                            <td class="p-2 border border-slate-200">Call stack</td>
+                            <td class="p-2 border border-slate-200">Find a node/relationship with no ordering to exploit</td>
+                            <td class="p-2 border border-slate-200">LCA of a Binary Tree</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Level Order (BFS)</td>
+                            <td class="p-2 border border-slate-200">Queue</td>
+                            <td class="p-2 border border-slate-200">Process level by level, shortest-path-style problems</td>
+                            <td class="p-2 border border-slate-200">Binary Tree Level Order Traversal</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Range-Passing Validation</td>
+                            <td class="p-2 border border-slate-200">Call stack (min/max params)</td>
+                            <td class="p-2 border border-slate-200">Check a global invariant that spans multiple ancestor levels</td>
+                            <td class="p-2 border border-slate-200">Validate BST</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Preorder+Inorder Reconstruction</td>
+                            <td class="p-2 border border-slate-200">HashMap + recursion</td>
+                            <td class="p-2 border border-slate-200">Rebuild a tree from traversal orders</td>
+                            <td class="p-2 border border-slate-200">Construct Tree from Preorder &amp; Inorder</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="bg-emerald-50 border-l-4 border-emerald-400 rounded-r-lg p-4 mt-4 text-sm text-emerald-900">
+                <p class="font-bold text-emerald-800 mb-1">💡 Key Insight</p>
+                Almost every tree problem is answered by picking one question: "do I need to go level-by-level (BFS/Queue), or can I trust my children to answer first (DFS/recursion)?" Once you've picked, the BST invariant is just a bonus shortcut &mdash; it lets DFS skip entire subtrees instead of visiting them, the same way Week 3's binary search skipped half an array.
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const problems = [
+            {
+                checkboxId: "dsa-topic-3-0",
+                anchor: "invert-binary-tree",
+                title: "Invert Binary Tree",
+                badges: [{ text: "Easy", color: "emerald" }],
+                links: [{ label: "LeetCode: Invert Binary Tree", url: "https://leetcode.com/problems/invert-binary-tree/" }],
+                intuition: "\"Invert\" means swap every node's left and right children, recursively, throughout the whole tree &mdash; this mirrors the tree left-to-right. Using the bottom-up template from the concept section: invert the left subtree, invert the right subtree, then swap the two (already-inverted) results onto the current node.",
+                approach: [
+                    "Base case: if the node is null, return null (nothing to invert).",
+                    "Recursively invert the left subtree, and recursively invert the right subtree.",
+                    "Swap node.left and node.right, using the two already-inverted subtrees.",
+                    "Return node."
+                ],
+                code: `// no imports needed — only TreeNode (LeetCode's built-in class) is used here
+public TreeNode invertTree(TreeNode root) {
+    if (root == null) return null;
+
+    TreeNode left = invertTree(root.left);
+    TreeNode right = invertTree(root.right);
+
+    root.left = right;
+    root.right = left;
+
+    return root;
+}`,
+                time: "O(n) &mdash; every node is visited exactly once.",
+                space: "O(h) &mdash; the recursion call stack, where h is the tree's height (O(log n) balanced, O(n) worst case for a skewed tree)."
+            },
+            {
+                checkboxId: "dsa-topic-3-1",
+                anchor: "maximum-depth-diameter-of-binary-tree",
+                title: "Maximum Depth &amp; Diameter of Binary Tree",
+                badges: [{ text: "Easy", color: "emerald" }],
+                links: [
+                    { label: "LeetCode: Maximum Depth of Binary Tree", url: "https://leetcode.com/problems/maximum-depth-of-binary-tree/" },
+                    { label: "LeetCode: Diameter of Binary Tree", url: "https://leetcode.com/problems/diameter-of-binary-tree/" }
+                ],
+                intuition: "<strong>Maximum Depth</strong> is the textbook bottom-up recursion: the depth of a node is 1 + max(depth of left child, depth of right child), with null having depth 0. <strong>Diameter</strong> (the longest path between ANY two nodes, not necessarily through the root) is a clever extension: for every node, the longest path THROUGH that node equals (depth of its left subtree + depth of its right subtree). So compute depth recursively as usual, but along the way, keep updating a running \"best diameter seen so far\" using each node's left-depth + right-depth sum.",
+                approach: [
+                    "<strong>Max Depth:</strong> base case, null returns 0. Otherwise return 1 + max(maxDepth(left), maxDepth(right)).",
+                    "<strong>Diameter:</strong> keep a running `diameter` value outside the recursive helper. The helper computes depth as normal, but at every node it also updates diameter = max(diameter, leftDepth + rightDepth) as a side effect, before returning that node's own depth (1 + max(leftDepth, rightDepth)) up to its parent. Call the helper once on the root, then return the final `diameter`."
+                ],
+                code: `// no imports needed — only TreeNode (LeetCode's built-in class) is used here
+
+// Maximum Depth of Binary Tree
+public int maxDepth(TreeNode root) {
+    if (root == null) return 0;
+    return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));
+}
+
+// Diameter of Binary Tree
+class DiameterSolution {
+    private int diameter = 0;
+
+    public int diameterOfBinaryTree(TreeNode root) {
+        depth(root);
+        return diameter;
+    }
+
+    private int depth(TreeNode node) {
+        if (node == null) return 0;
+        int leftDepth = depth(node.left);
+        int rightDepth = depth(node.right);
+        diameter = Math.max(diameter, leftDepth + rightDepth); // longest path THROUGH this node
+        return 1 + Math.max(leftDepth, rightDepth); // this node's own depth, for its parent
+    }
+}`,
+                time: "Both O(n) &mdash; each node is visited exactly once.",
+                space: "Both O(h) &mdash; the recursion call stack, h = tree height."
+            },
+            {
+                checkboxId: "dsa-topic-3-2",
+                anchor: "balanced-binary-tree-same-tree-subtree-of-another-tree",
+                title: "Balanced Binary Tree, Same Tree &amp; Subtree of Another Tree",
+                badges: [{ text: "Easy", color: "emerald" }],
+                links: [
+                    { label: "LeetCode: Balanced Binary Tree", url: "https://leetcode.com/problems/balanced-binary-tree/" },
+                    { label: "LeetCode: Same Tree", url: "https://leetcode.com/problems/same-tree/" },
+                    { label: "LeetCode: Subtree of Another Tree", url: "https://leetcode.com/problems/subtree-of-another-tree/" }
+                ],
+                intuition: "<strong>Balanced Binary Tree:</strong> a tree is height-balanced if, for EVERY node, its left and right subtree heights differ by at most 1 &mdash; and both subtrees are themselves balanced. A naive solution recomputes height separately at every node (O(n&sup2;)); the efficient version computes height AND checks balance in the same bottom-up pass, using a sentinel value like -1 to mean \"already found unbalanced somewhere below, stop checking.\"<br><br><strong>Same Tree:</strong> two trees are identical if their root values match and both their left and right subtrees are (recursively) identical.<br><br><strong>Subtree of Another Tree:</strong> check whether some node in the main tree, plus everything below it, exactly matches the target tree &mdash; this directly reuses \"Same Tree\" as a helper, tried at every node of the main tree.",
+                approach: [
+                    "<strong>Balanced:</strong> write a helper that returns height normally, but returns -1 the instant it detects an imbalance anywhere below. Base case null returns 0. Get left height; if it's -1, propagate -1 immediately without checking further. Same for right height. If |left - right| &gt; 1, return -1. Otherwise return 1 + max(left, right) as normal. The tree is balanced if the top-level call isn't -1.",
+                    "<strong>Same Tree:</strong> if both nodes are null, they match. If exactly one is null, they don't. If their values differ, they don't. Otherwise, recursively check both left subtrees AND both right subtrees.",
+                    "<strong>Subtree of Another Tree:</strong> if the current main-tree node is null, subRoot wasn't found here. If isSameTree(currentNode, subRoot) is true, found it. Otherwise recursively check the left child OR the right child of the main tree."
+                ],
+                code: `// no imports needed — only TreeNode (LeetCode's built-in class) is used here
+
+// Balanced Binary Tree
+public boolean isBalanced(TreeNode root) {
+    return checkHeight(root) != -1;
+}
+
+private int checkHeight(TreeNode node) {
+    if (node == null) return 0;
+
+    int left = checkHeight(node.left);
+    if (left == -1) return -1; // already unbalanced below — bail out early
+
+    int right = checkHeight(node.right);
+    if (right == -1) return -1;
+
+    if (Math.abs(left - right) &gt; 1) return -1; // unbalanced at this node
+
+    return 1 + Math.max(left, right);
+}
+
+// Same Tree
+public boolean isSameTree(TreeNode p, TreeNode q) {
+    if (p == null && q == null) return true;
+    if (p == null || q == null) return false;
+    if (p.val != q.val) return false;
+    return isSameTree(p.left, q.left) && isSameTree(p.right, q.right);
+}
+
+// Subtree of Another Tree
+public boolean isSubtree(TreeNode root, TreeNode subRoot) {
+    if (root == null) return false;
+    if (isSameTree(root, subRoot)) return true;
+    return isSubtree(root.left, subRoot) || isSubtree(root.right, subRoot);
+}`,
+                time: "Balanced: O(n) &mdash; the -1 short-circuit means every node is visited once, not repeatedly. Same Tree: O(min(n, m)) &mdash; stops the instant a mismatch is found. Subtree of Another Tree: O(n &middot; m) worst case &mdash; isSameTree (O(m)) can be triggered at up to n nodes of the main tree.",
+                space: "All three: O(h) recursion stack, h = tree height."
+            },
+            {
+                checkboxId: "dsa-topic-3-3",
+                anchor: "lowest-common-ancestor-bst-binary-tree",
+                title: "Lowest Common Ancestor (BST &amp; Binary Tree)",
+                badges: [{ text: "Easy/Medium", color: "orange" }],
+                links: [
+                    { label: "LeetCode: LCA of a BST", url: "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/" },
+                    { label: "LeetCode: LCA of a Binary Tree", url: "https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/" }
+                ],
+                intuition: "The Lowest Common Ancestor (LCA) of nodes p and q is the deepest node that has both as descendants (a node counts as its own ancestor). <strong>In a BST</strong>, exploit the ordering invariant directly: if both p and q are smaller than the current node, the LCA must be in the left subtree; if both are larger, it's in the right subtree; otherwise the current node is exactly the split point &mdash; the LCA. <strong>In a general Binary Tree</strong> (no ordering to exploit), use bottom-up recursion: search both subtrees; if p and q turn up in DIFFERENT subtrees of the current node, this node is the LCA; if only one turns up, bubble that candidate upward.",
+                approach: [
+                    "<strong>BST version:</strong> start at root. Loop: if both p.val and q.val are less than node.val, move to node.left. Else if both are greater, move to node.right. Else, node is the split point — return it.",
+                    "<strong>Binary Tree version:</strong> base case — if node is null, or equals p, or equals q, return node. Recursively search left and right subtrees. If BOTH searches return non-null, this node is the LCA (p and q were on different sides). Otherwise return whichever search was non-null (or null if neither found anything)."
+                ],
+                code: `// no imports needed — only TreeNode (LeetCode's built-in class) is used here
+
+// Lowest Common Ancestor of a BST
+public TreeNode lowestCommonAncestorBST(TreeNode root, TreeNode p, TreeNode q) {
+    TreeNode node = root;
+    while (node != null) {
+        if (p.val &lt; node.val && q.val &lt; node.val) {
+            node = node.left;
+        } else if (p.val &gt; node.val && q.val &gt; node.val) {
+            node = node.right;
+        } else {
+            return node; // split point found — this is the LCA
+        }
+    }
+    return null;
+}
+
+// Lowest Common Ancestor of a Binary Tree (no ordering to exploit)
+public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+    if (root == null || root == p || root == q) {
+        return root;
+    }
+
+    TreeNode left = lowestCommonAncestor(root.left, p, q);
+    TreeNode right = lowestCommonAncestor(root.right, p, q);
+
+    if (left != null && right != null) {
+        return root; // p and q found on different sides — this node is the LCA
+    }
+    return (left != null) ? left : right; // bubble up whichever side found something
+}`,
+                time: "BST version: O(h) &mdash; only one direction is explored at each step, just like binary search (O(log n) balanced, O(n) worst case skewed). Binary Tree version: O(n) &mdash; no ordering to exploit, so every node may need visiting.",
+                space: "BST version: O(1) written iteratively as above (or O(h) if written recursively). Binary Tree version: O(h) recursion stack."
+            },
+            {
+                checkboxId: "dsa-topic-3-4",
+                anchor: "binary-tree-level-order-traversal-bfs",
+                title: "Binary Tree Level Order Traversal (BFS)",
+                badges: [{ text: "Medium", color: "orange" }],
+                links: [{ label: "LeetCode: Binary Tree Level Order Traversal", url: "https://leetcode.com/problems/binary-tree-level-order-traversal/" }],
+                intuition: "Covered fully in Concept 2 above: process the tree level by level using a Queue, capturing <code class='bg-slate-100 px-1 rounded'>queue.size()</code> at the very start of each level so you know exactly how many nodes belong to that level before any of their children get added in.",
+                approach: [
+                    "If root is null, return an empty list.",
+                    "Create a Queue, offer the root.",
+                    "While the queue isn't empty: record levelSize = queue.size(), and create a new list for this level.",
+                    "Loop levelSize times: poll a node, add its value to the current level's list, and offer its non-null children.",
+                    "Add the current level's list to the result. Repeat until the queue is empty, then return the result."
+                ],
+                code: `import java.util.*; // only needed if running outside LeetCode
+
+public List&lt;List&lt;Integer&gt;&gt; levelOrder(TreeNode root) {
+    List&lt;List&lt;Integer&gt;&gt; result = new ArrayList&lt;&gt;();
+    if (root == null) return result;
+
+    Queue&lt;TreeNode&gt; queue = new LinkedList&lt;&gt;();
+    queue.offer(root);
+
+    while (!queue.isEmpty()) {
+        int levelSize = queue.size();
+        List&lt;Integer&gt; level = new ArrayList&lt;&gt;();
+
+        for (int i = 0; i &lt; levelSize; i++) {
+            TreeNode node = queue.poll();
+            level.add(node.val);
+            if (node.left != null) queue.offer(node.left);
+            if (node.right != null) queue.offer(node.right);
+        }
+
+        result.add(level);
+    }
+
+    return result;
+}`,
+                time: "O(n) &mdash; every node is enqueued and dequeued exactly once.",
+                space: "O(n) &mdash; the queue can hold an entire level's worth of nodes at once (up to roughly n/2 for the widest level of a complete tree), and the result stores every node's value."
+            },
+            {
+                checkboxId: "dsa-topic-3-5",
+                anchor: "validate-binary-search-tree",
+                title: "Validate Binary Search Tree",
+                badges: [{ text: "Medium", color: "orange" }],
+                links: [{ label: "LeetCode: Validate Binary Search Tree", url: "https://leetcode.com/problems/validate-binary-search-tree/" }],
+                intuition: "A common mistake is only checking \"is left.val &lt; node.val &lt; right.val\" against each node's DIRECT children &mdash; that misses violations further down the tree (a node can be smaller than its immediate parent but still larger than a higher ancestor, which is still invalid). The correct approach: pass a valid (min, max) RANGE down as you recurse. Every node must fall strictly within the range inherited from its ancestors, and each child narrows that range further: the left child's max becomes the current node's value, and the right child's min becomes the current node's value.",
+                approach: [
+                    "Helper function validate(node, min, max) &mdash; min/max start as null, meaning \"no bound yet.\"",
+                    "Base case: null is always valid — return true.",
+                    "If node.val isn't strictly greater than min AND strictly less than max, return false (violates an inherited bound).",
+                    "Recursively validate the left subtree with an updated max = node.val.",
+                    "Recursively validate the right subtree with an updated min = node.val.",
+                    "Return true only if both sides are valid."
+                ],
+                code: `// no imports needed — TreeNode plus boxed Long (java.lang) is all that's used here
+public boolean isValidBST(TreeNode root) {
+    return validate(root, null, null);
+}
+
+private boolean validate(TreeNode node, Long min, Long max) {
+    if (node == null) return true;
+
+    if ((min != null && node.val &lt;= min) || (max != null && node.val &gt;= max)) {
+        return false; // violates the range inherited from ancestors
+    }
+
+    return validate(node.left, min, (long) node.val)
+        && validate(node.right, (long) node.val, max);
+}`,
+                time: "O(n) &mdash; every node is visited exactly once.",
+                space: "O(h) &mdash; the recursion call stack, h = tree height."
+            },
+            {
+                checkboxId: "dsa-topic-3-6",
+                anchor: "kth-smallest-element-in-a-bst",
+                title: "Kth Smallest Element in a BST",
+                badges: [{ text: "Medium", color: "orange" }],
+                links: [{ label: "LeetCode: Kth Smallest Element in a BST", url: "https://leetcode.com/problems/kth-smallest-element-in-a-bst/" }],
+                intuition: "Covered in Concept 1's BST bonus note: an INORDER traversal of a BST visits nodes in strictly increasing sorted order. So the k-th smallest element is simply the k-th node visited during an inorder traversal &mdash; stop as soon as k nodes have been counted instead of walking the entire tree.",
+                approach: [
+                    "Use an iterative inorder traversal with an explicit Stack (so you can stop early, unlike plain recursion).",
+                    "Push every left child onto the stack until hitting null (go as far left as possible first).",
+                    "Pop a node — that's the next smallest value in sorted order. Decrement a counter k.",
+                    "If k reaches 0, this popped node's value is the answer.",
+                    "Otherwise, move to the popped node's right child and repeat the \"go left as far as possible\" step from there."
+                ],
+                code: `import java.util.*; // only needed if running outside LeetCode
+
+public int kthSmallest(TreeNode root, int k) {
+    Deque&lt;TreeNode&gt; stack = new ArrayDeque&lt;&gt;();
+    TreeNode curr = root;
+
+    while (curr != null || !stack.isEmpty()) {
+        while (curr != null) {
+            stack.push(curr);
+            curr = curr.left; // go as far left as possible first
+        }
+
+        curr = stack.pop(); // next smallest value in sorted order
+        k--;
+        if (k == 0) return curr.val;
+
+        curr = curr.right; // then explore the right subtree
+    }
+
+    return -1; // unreachable if k is valid for this tree
+}`,
+                time: "O(h + k) &mdash; h steps to reach the leftmost node initially, then up to k pops/pushes to find the k-th smallest. Worst case (k close to n): O(n).",
+                space: "O(h) &mdash; the stack holds at most one root-to-leaf path's worth of nodes at a time, h = tree height."
+            },
+            {
+                checkboxId: "dsa-topic-3-7",
+                anchor: "construct-tree-from-preorder-inorder-traversal",
+                title: "Construct Tree from Preorder &amp; Inorder Traversal",
+                badges: [{ text: "Medium", color: "orange" }],
+                links: [{ label: "LeetCode: Construct Binary Tree from Preorder and Inorder Traversal", url: "https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/" }],
+                intuition: "Preorder always visits the ROOT first, so preorder[0] (and, as recursion proceeds, the next unused preorder value) tells you the root of the (sub)tree currently being built. Once you know the root's value, find that same value in the inorder array &mdash; everything to its LEFT in inorder belongs to the left subtree, everything to its RIGHT belongs to the right subtree (that's the literal definition of inorder: left, node, right). Recursively repeat for each half, using a HashMap for O(1) lookup of a value's position in inorder instead of scanning for it every time.",
+                approach: [
+                    "Build a HashMap&lt;Integer, Integer&gt; mapping each value to its index in the inorder array, built once upfront.",
+                    "Keep a running index into the preorder array (a field, since preorder is consumed left-to-right across the ENTIRE recursion, not reset per call).",
+                    "Recursive helper build(inorderLeft, inorderRight): if inorderLeft &gt; inorderRight, return null (empty range, nothing to build).",
+                    "Take the next unused value from preorder (using the running pointer, then advance it) — this is the root of the current subtree.",
+                    "Look up that root value's index in the inorder map — call it mid.",
+                    "Recursively build the left subtree over inorder range [inorderLeft, mid-1], and the right subtree over [mid+1, inorderRight].",
+                    "Attach both as root.left / root.right and return root."
+                ],
+                code: `import java.util.*; // only needed if running outside LeetCode
+
+private int preorderIndex = 0;
+private Map&lt;Integer, Integer&gt; inorderIndexOf = new HashMap&lt;&gt;();
+
+public TreeNode buildTree(int[] preorder, int[] inorder) {
+    for (int i = 0; i &lt; inorder.length; i++) {
+        inorderIndexOf.put(inorder[i], i); // value -> its position in inorder, O(1) lookup
+    }
+    return build(preorder, 0, inorder.length - 1);
+}
+
+private TreeNode build(int[] preorder, int inorderLeft, int inorderRight) {
+    if (inorderLeft &gt; inorderRight) return null; // empty range
+
+    int rootVal = preorder[preorderIndex++]; // next unused preorder value is always the root
+    TreeNode root = new TreeNode(rootVal);
+
+    int mid = inorderIndexOf.get(rootVal); // where the root splits the inorder range
+
+    root.left = build(preorder, inorderLeft, mid - 1);
+    root.right = build(preorder, mid + 1, inorderRight);
+
+    return root;
+}`,
+                time: "O(n) &mdash; the HashMap gives O(1) lookups, and each node is created exactly once. (A naive version that linearly searches inorder for each root would be O(n&sup2;) instead.)",
+                space: "O(n) &mdash; the HashMap holds all n values, plus O(h) recursion stack on top of that."
+            }
+        ];
+
+        const container = document.getElementById('cards-container');
+
+        problems.forEach((p, index) => {
+            const isFirst = index === 0;
+            const accId = `card-${p.anchor}`;
+
+            const badgesHtml = p.badges.map(b => `<span class="text-xs font-semibold px-2 py-1 rounded-full bg-${b.color}-100 text-${b.color}-800">${b.text}</span>`).join(' ');
+            const linksHtml = p.links.map(l => `<a href="${l.url}" target="_blank" class="text-xs underline decoration-dotted text-amber-700 hover:text-amber-900">${l.label} ↗</a>`).join(' &middot; ');
+            const approachHtml = p.approach.map(step => `<li class="mb-1">${step}</li>`).join('');
+
+            const html = `
+                <div id="${p.anchor}" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden scroll-mt-4">
+                    <button class="w-full flex justify-between items-center p-4 md:p-5 bg-white hover:bg-slate-50 transition focus:outline-none text-left" onclick="toggleAccordion('${accId}')">
+                        <div class="flex items-start md:items-center gap-3 flex-wrap">
+                            <label class="flex items-center" onclick="event.stopPropagation()">
+                                <input type="checkbox" id="${p.checkboxId}" class="h-5 w-5 text-amber-600 rounded border-slate-300 focus:ring-amber-500 topic-checkbox">
+                            </label>
+                            <span class="text-base md:text-lg font-bold text-slate-800">${p.title}</span>
+                            ${badgesHtml}
+                        </div>
+                        <svg id="icon-${accId}" class="w-6 h-6 text-gray-500 chevron ${isFirst ? 'rotate-180' : ''} shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div id="${accId}" class="accordion-content ${isFirst ? 'open' : ''}">
+                        <div class="p-4 md:p-5 pt-0 border-t border-slate-100 space-y-4">
+                            <div class="flex flex-wrap gap-3 mt-3">${linksHtml}</div>
+
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-sm mb-1">Intuition</h3>
+                                <p class="text-sm text-slate-700 leading-relaxed">${p.intuition}</p>
+                            </div>
+
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-sm mb-1">Approach</h3>
+                                <ol class="text-sm text-slate-700 list-decimal ml-5 leading-relaxed">${approachHtml}</ol>
+                            </div>
+
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-sm mb-1">Code (Java)</h3>
+                                <pre class="bg-gray-900 text-gray-100 text-xs md:text-sm rounded-lg p-4 overflow-x-auto"><code>${p.code}</code></pre>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div class="bg-amber-50 border border-amber-100 rounded-lg p-3">
+                                    <h3 class="font-bold text-amber-800 text-xs mb-1">⏱ Time Complexity</h3>
+                                    <p class="text-xs text-amber-900 leading-relaxed">${p.time}</p>
+                                </div>
+                                <div class="bg-yellow-50 border border-yellow-100 rounded-lg p-3">
+                                    <h3 class="font-bold text-yellow-800 text-xs mb-1">🧠 Space Complexity</h3>
+                                    <p class="text-xs text-yellow-900 leading-relaxed">${p.space}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', html);
+        });
+
+        function toggleAccordion(id) {
+            const content = document.getElementById(id);
+            const icon = document.getElementById('icon-' + id);
+            if (content.classList.contains('open')) {
+                content.classList.remove('open');
+                icon.classList.remove('rotate-180');
+            } else {
+                content.classList.add('open');
+                icon.classList.add('rotate-180');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const checkboxes = document.querySelectorAll('.topic-checkbox');
+            checkboxes.forEach(box => {
+                const savedState = localStorage.getItem(box.id);
+                if (savedState === 'true') box.checked = true;
+                box.addEventListener('change', (e) => {
+                    localStorage.setItem(e.target.id, e.target.checked);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

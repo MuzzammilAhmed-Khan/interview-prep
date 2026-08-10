@@ -1,0 +1,3 @@
+.serve.log
+.serve.pid
+node_modules/

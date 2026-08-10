@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 8 DSA Solutions - Greedy, Intervals, Advanced Graphs & Bit Manipulation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .accordion-content {
+            transition: max-height 0.3s ease-out, opacity 0.3s ease-out;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+        }
+        .accordion-content.open {
+            max-height: 4000px;
+            opacity: 1;
+        }
+        .chevron { transition: transform 0.3s ease; }
+        .rotate-180 { transform: rotate(180deg); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased p-4 md:p-8">
+
+    <div class="max-w-3xl mx-auto">
+
+        <header class="mb-6 text-center md:text-left border-b pb-4 border-slate-200">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-orange-700 mb-2">Week 8 DSA Solutions</h1>
+            <p class="text-slate-600">Greedy, Intervals, Advanced Graphs &amp; Bit Manipulation &mdash; written for someone brand new to DSA. Every checkbox here shares its saved state with <a href="dsa_topics.html" class="underline text-orange-700">dsa_topics.html</a>.</p>
+            <div class="flex flex-wrap gap-2 mt-3 text-xs font-semibold">
+                <a href="#concepts-greedy" class="px-2 py-1 rounded-full bg-orange-100 text-orange-800 hover:bg-orange-200">Jump to: Greedy &amp; Intervals</a>
+                <a href="#concepts-graphs-bits" class="px-2 py-1 rounded-full bg-orange-100 text-orange-800 hover:bg-orange-200">Advanced Graphs &amp; Bit Manip</a>
+                <a href="#problems" class="px-2 py-1 rounded-full bg-orange-100 text-orange-800 hover:bg-orange-200">Problems</a>
+                <a href="#cheat-sheet" class="px-2 py-1 rounded-full bg-orange-100 text-orange-800 hover:bg-orange-200">Cheat Sheet</a>
+            </div>
+        </header>
+
+        <!-- Beginner primer -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6">
+            <h2 class="text-lg font-bold text-slate-800 mb-2">Before you start: what is "Time/Space Complexity"?</h2>
+            <p class="text-sm text-slate-700 mb-3">It's just a way of describing how much slower or more memory-hungry your code gets as the input <code class="bg-slate-100 px-1 rounded">n</code> grows &mdash; without needing to know the exact hardware. From fastest to slowest growth:</p>
+            <ul class="text-sm text-slate-700 space-y-1 ml-4 list-disc">
+                <li><strong>O(1) constant</strong> &mdash; same speed no matter the input size (e.g. reading <code class="bg-slate-100 px-1 rounded">arr[3]</code>, or most bit-manipulation tricks).</li>
+                <li><strong>O(log n) logarithmic</strong> &mdash; cuts the problem in half each step (e.g. binary search, a single heap operation).</li>
+                <li><strong>O(n) linear</strong> &mdash; one pass through the input (e.g. a single loop).</li>
+                <li><strong>O(n log n)</strong> &mdash; roughly "n passes, each doing a log-time operation" (e.g. sorting intervals, common in Greedy problems).</li>
+                <li><strong>O(n&sup2;) quadratic</strong> &mdash; nested loops over the input &mdash; usually the thing we're trying to avoid.</li>
+            </ul>
+            <p class="text-sm text-slate-700 mt-3">How to use each card below: try the problem yourself on LeetCode for 15&ndash;20 minutes first, <em>then</em> open the card and read Intuition &rarr; Approach &rarr; Code &rarr; Complexity in order. On LeetCode itself you never need to write imports &mdash; their Java template already has <code class="bg-slate-100 px-1 rounded">java.util.*</code> imported for you. Each code block below states explicitly whether an import is needed, in case you copy it into a local IDE instead.</p>
+        </section>
+
+        <!-- ══════════════════════════════════════ -->
+        <!-- CORE CONCEPTS & PATTERNS (read first)  -->
+        <!-- ══════════════════════════════════════ -->
+        <section id="concepts-greedy" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6 scroll-mt-4">
+            <h2 class="text-xl font-bold text-slate-800 mb-3">🎯 Concept 1: Greedy &amp; Intervals &mdash; Locally Optimal Choices That Add Up</h2>
+            <p class="text-sm text-slate-700 mb-3">A Greedy algorithm makes the single best-looking choice at each step and never revisits that decision &mdash; no backtracking, no trying alternatives. This only WORKS when the problem has a special property (usually provable via an exchange argument) where the locally best choice never prevents you from reaching the globally best outcome. Interval problems are the classic training ground for this, because sorting by start or end time exposes exactly the right "obviously best next move" at every step.</p>
+
+            <div class="bg-amber-50 border-l-4 border-amber-400 rounded-r-lg p-4 mb-4 text-sm text-amber-900">
+                <p class="font-bold text-amber-800 mb-1">🔧 Real-World Analogy</p>
+                Scheduling interviews back-to-back in a single room. If you sort candidates by their interview's END time and always book whichever remaining candidate finishes soonest, you free up the room as early as possible for whoever's next &mdash; greedily maximizing how many total interviews fit. Sorting by start time instead, or picking arbitrarily, can leave you stuck with one long interview blocking out several shorter ones that would've fit.
+            </div>
+
+            <h3 class="font-bold text-slate-800 mb-2">The general template (sort, then sweep with a running boundary)</h3>
+            <pre class="bg-gray-900 text-gray-100 text-xs md:text-sm rounded-lg p-4 overflow-x-auto mb-3"><code>Arrays.sort(intervals, (a, b) -&gt; a[0] - b[0]); // sort by start time
+
+List&lt;int[]&gt; result = new ArrayList&lt;&gt;();
+int[] current = intervals[0];
+
+for (int i = 1; i &lt; intervals.length; i++) {
+    if (intervals[i][0] &lt;= current[1]) { // overlaps with the running interval
+        current[1] = Math.max(current[1], intervals[i][1]); // extend it
+    } else {
+        result.add(current); // no overlap — the running interval is finalized
+        current = intervals[i];
+    }
+}
+result.add(current); // don't forget the last one</code></pre>
+            <p class="text-sm text-slate-700 mb-3">Used in: Merge Intervals/Insert Interval, Non-overlapping Intervals, Meeting Rooms I &amp; II, Jump Game.</p>
+
+            <div class="bg-violet-50 border border-violet-100 rounded-lg p-3">
+                <h4 class="font-bold text-violet-800 text-xs mb-1">⏱ Complexity</h4>
+                <p class="text-xs text-violet-900 leading-relaxed">O(n log n) &mdash; dominated by the initial sort; the single pass afterward is O(n).</p>
+            </div>
+        </section>
+
+        <section id="concepts-graphs-bits" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6 scroll-mt-4">
+            <h2 class="text-xl font-bold text-slate-800 mb-3">⚡ Concept 2: Advanced Graphs &amp; Bit Manipulation</h2>
+
+            <h3 class="font-bold text-slate-800 mb-2">Weighted Graphs (Dijkstra &amp; Minimum Spanning Tree)</h3>
+            <p class="text-sm text-slate-700 mb-3">Week 5's BFS finds shortest paths by HOP COUNT, which only works when every edge costs the same "1 step." Real-world graphs often have WEIGHTED edges (distance, cost, latency). For those you need Dijkstra's algorithm (shortest path from one source to everywhere) or a Minimum Spanning Tree algorithm (cheapest way to connect every node together, not necessarily shortest to any single destination).</p>
+
+            <div class="bg-amber-50 border-l-4 border-amber-400 rounded-r-lg p-4 mb-4 text-sm text-amber-900">
+                <p class="font-bold text-amber-800 mb-1">🔧 Real-World Analogy</p>
+                Dijkstra is a GPS calculating the fastest route &mdash; it doesn't just count intersections, it accounts for how long each road segment actually takes, always expanding outward from the cheapest-so-far unexplored road first. MST is different: a telecom company laying the minimum total cable to connect every neighborhood, not caring how "far apart" any two specific houses are, only that the whole network ends up connected as cheaply as possible.
+            </div>
+
+            <h4 class="font-bold text-slate-800 mb-2 text-sm">Dijkstra template (min-heap of [distance, node] pairs)</h4>
+            <pre class="bg-gray-900 text-gray-100 text-xs md:text-sm rounded-lg p-4 overflow-x-auto mb-3"><code>int[] dist = new int[n];
+Arrays.fill(dist, Integer.MAX_VALUE);
+dist[source] = 0;
+
+PriorityQueue&lt;int[]&gt; minHeap = new PriorityQueue&lt;&gt;((a, b) -&gt; a[0] - b[0]); // [distance, node]
+minHeap.offer(new int[]{0, source});
+
+while (!minHeap.isEmpty()) {
+    int[] curr = minHeap.poll();
+    int d = curr[0], node = curr[1];
+    if (d &gt; dist[node]) continue; // a shorter path here was already finalized — stale entry
+
+    for (int[] edge : adjacency.get(node)) { // edge = {neighbor, weight}
+        int neighbor = edge[0], weight = edge[1];
+        if (dist[node] + weight &lt; dist[neighbor]) {
+            dist[neighbor] = dist[node] + weight;
+            minHeap.offer(new int[]{dist[neighbor], neighbor});
+        }
+    }
+}</code></pre>
+
+            <div class="bg-violet-50 border border-violet-100 rounded-lg p-3 mb-4">
+                <h4 class="font-bold text-violet-800 text-xs mb-1">⏱ Complexity (Dijkstra / Prim's MST)</h4>
+                <p class="text-xs text-violet-900 leading-relaxed">O((V + E) log V) &mdash; every edge can trigger a heap insert, and each heap operation costs O(log V).</p>
+            </div>
+
+            <h3 class="font-bold text-slate-800 mb-2">Bit Manipulation</h3>
+            <p class="text-sm text-slate-700 mb-3">Some problems have elegant, extremely fast (O(1) per operation) solutions once you notice a bitwise trick &mdash; usually exploiting XOR's self-cancelling property, or the fact that AND/OR/shift operations map directly onto binary representations without needing any extra data structure at all.</p>
+
+            <div class="bg-amber-50 border-l-4 border-amber-400 rounded-r-lg p-4 mb-4 text-sm text-amber-900">
+                <p class="font-bold text-amber-800 mb-1">🔧 Real-World Analogy</p>
+                Light switches wired in XOR fashion &mdash; flipping the same switch twice returns it exactly where it started, no matter how many times OTHER switches get flipped an even number of times. That "toggling twice cancels out" property is exactly what makes XOR the tool of choice for "find the one thing that appears an odd number of times."
+            </div>
+
+            <h4 class="font-bold text-slate-800 mb-2 text-sm">Key bitwise tricks</h4>
+            <ul class="text-sm text-slate-700 space-y-1 ml-4 list-disc mb-3">
+                <li><code class="bg-slate-100 px-1 rounded">a ^ a = 0</code>, <code class="bg-slate-100 px-1 rounded">a ^ 0 = a</code>, and XOR is commutative/associative &mdash; order doesn't matter.</li>
+                <li><code class="bg-slate-100 px-1 rounded">n & (n-1)</code> clears the lowest set bit &mdash; a fast way to count/skip set bits.</li>
+                <li><code class="bg-slate-100 px-1 rounded">n & 1</code> checks if the lowest bit is 1 (odd/even).</li>
+                <li><code class="bg-slate-100 px-1 rounded">a & b</code> followed by a left shift computes a binary addition's carry.</li>
+            </ul>
+            <p class="text-sm text-slate-700 mb-3">Used in: Dijkstra's Algorithm, Minimum Spanning Tree (weighted graphs); Single Number, Counting Bits, Sum of Two Integers (bit manipulation).</p>
+
+            <div class="bg-violet-50 border border-violet-100 rounded-lg p-3">
+                <h4 class="font-bold text-violet-800 text-xs mb-1">⏱ Complexity (Bit Manipulation)</h4>
+                <p class="text-xs text-violet-900 leading-relaxed">Nearly all bit-manipulation tricks run in O(1) per operation, or O(bits) = O(32) &asymp; O(1) when processing every bit of an integer &mdash; among the fastest techniques in this entire prep plan.</p>
+            </div>
+        </section>
+
+        <h2 id="problems" class="text-xl font-bold text-slate-800 mb-3 scroll-mt-4">🧩 Now the Problems</h2>
+        <div id="cards-container" class="space-y-4 mb-6"></div>
+
+        <!-- ══════════════════════════════════════ -->
+        <!-- PATTERNS CHEAT SHEET                   -->
+        <!-- ══════════════════════════════════════ -->
+        <section id="cheat-sheet" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6 scroll-mt-4">
+            <h2 class="text-lg font-bold text-slate-800 mb-3">📋 Patterns Cheat Sheet &mdash; Week 8</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700">
+                            <th class="p-2 border border-slate-200">Pattern</th>
+                            <th class="p-2 border border-slate-200">Data Structure</th>
+                            <th class="p-2 border border-slate-200">When to Use</th>
+                            <th class="p-2 border border-slate-200">Problems</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-slate-700">
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Sort + Sweep (Merge)</td>
+                            <td class="p-2 border border-slate-200">Sorted array + running boundary</td>
+                            <td class="p-2 border border-slate-200">Merge overlapping ranges</td>
+                            <td class="p-2 border border-slate-200">Merge Intervals, Insert Interval</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Sort by End Time (Greedy)</td>
+                            <td class="p-2 border border-slate-200">Sorted array</td>
+                            <td class="p-2 border border-slate-200">Maximize non-overlapping selections</td>
+                            <td class="p-2 border border-slate-200">Non-overlapping Intervals, Meeting Rooms I</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Two Sorted Pointer Sweep</td>
+                            <td class="p-2 border border-slate-200">Two separately sorted arrays</td>
+                            <td class="p-2 border border-slate-200">Track simultaneous overlapping resource usage</td>
+                            <td class="p-2 border border-slate-200">Meeting Rooms II</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Farthest-Reach Greedy</td>
+                            <td class="p-2 border border-slate-200">Single running variable</td>
+                            <td class="p-2 border border-slate-200">Reachability across a single pass</td>
+                            <td class="p-2 border border-slate-200">Jump Game</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Dijkstra's Algorithm</td>
+                            <td class="p-2 border border-slate-200">Min-heap + distance array</td>
+                            <td class="p-2 border border-slate-200">Shortest path in a weighted graph, one source</td>
+                            <td class="p-2 border border-slate-200">Network Delay Time</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Prim's MST</td>
+                            <td class="p-2 border border-slate-200">Min-heap + visited set</td>
+                            <td class="p-2 border border-slate-200">Cheapest way to connect all nodes together</td>
+                            <td class="p-2 border border-slate-200">Min Cost to Connect All Points</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">XOR Cancellation</td>
+                            <td class="p-2 border border-slate-200">Single int accumulator</td>
+                            <td class="p-2 border border-slate-200">Find the one odd-count element</td>
+                            <td class="p-2 border border-slate-200">Single Number</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Bit-DP / Bitwise Addition</td>
+                            <td class="p-2 border border-slate-200">int array / AND+shift loop</td>
+                            <td class="p-2 border border-slate-200">Count set bits efficiently, or add without +</td>
+                            <td class="p-2 border border-slate-200">Counting Bits, Sum of Two Integers</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="bg-emerald-50 border-l-4 border-emerald-400 rounded-r-lg p-4 mt-4 text-sm text-emerald-900">
+                <p class="font-bold text-emerald-800 mb-1">💡 Key Insight</p>
+                Greedy problems live or die on ONE decision: what should you sort by? Interval problems almost always want either start time (to sweep and merge) or end time (to maximize how many things fit). Weighted-graph and bit-manipulation problems trade that sorting decision for a different kind of insight &mdash; "which node is cheapest to explore next" for graphs, or "which bit trick makes this O(1)" for bit manipulation &mdash; but the spirit is the same: find the one property that lets you stop considering every possibility.
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const problems = [
+            {
+                checkboxId: "dsa-topic-7-0",
+                anchor: "merge-intervals-insert-interval",
+                title: "Merge Intervals &amp; Insert Interval",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [
+                    { label: "LeetCode: Merge Intervals", url: "https://leetcode.com/problems/merge-intervals/" },
+                    { label: "LeetCode: Insert Interval", url: "https://leetcode.com/problems/insert-interval/" }
+                ],
+                intuition: "<strong>Merge Intervals:</strong> covered fully by the concept template &mdash; sort by start time, then sweep through, merging any interval that overlaps with the current running one, finalizing it once a gap appears.<br><br><strong>Insert Interval:</strong> given an ALREADY-sorted, non-overlapping list plus one new interval to insert, this is really three phases: copy over every interval that ends entirely BEFORE the new one starts (no overlap possible), merge the new interval with every interval it actually overlaps (expanding its bounds to cover them all), then copy over every interval that starts entirely AFTER the now-merged new interval ends.",
+                approach: [
+                    "<strong>Merge Intervals:</strong> sort by start time. Use the running-interval sweep from the concept section: extend the current interval if the next one overlaps, otherwise finalize it and start a new running interval.",
+                    "<strong>Insert Interval:</strong> walk through intervals — while the current one ends before newInterval starts, copy it to result as-is. While the current one starts before or at newInterval's end, merge it into newInterval (expand its bounds). Add the merged newInterval to result. Copy every remaining interval as-is."
+                ],
+                code: `import java.util.*; // only needed if running outside LeetCode
+
+// Merge Intervals
+public int[][] merge(int[][] intervals) {
+    Arrays.sort(intervals, (a, b) -&gt; a[0] - b[0]); // sort by start time
+    List&lt;int[]&gt; result = new ArrayList&lt;&gt;();
+    int[] current = intervals[0];
+
+    for (int i = 1; i &lt; intervals.length; i++) {
+        if (intervals[i][0] &lt;= current[1]) { // overlaps — extend
+            current[1] = Math.max(current[1], intervals[i][1]);
+        } else {
+            result.add(current);
+            current = intervals[i];
+        }
+    }
+    result.add(current);
+
+    return result.toArray(new int[result.size()][]);
+}
+
+// Insert Interval
+public int[][] insert(int[][] intervals, int[] newInterval) {
+    List&lt;int[]&gt; result = new ArrayList&lt;&gt;();
+    int i = 0, n = intervals.length;
+
+    while (i &lt; n && intervals[i][1] &lt; newInterval[0]) { // ends before newInterval starts
+        result.add(intervals[i++]);
+    }
+
+    while (i &lt; n && intervals[i][0] &lt;= newInterval[1]) { // overlaps — merge into newInterval
+        newInterval[0] = Math.min(newInterval[0], intervals[i][0]);
+        newInterval[1] = Math.max(newInterval[1], intervals[i][1]);
+        i++;
+    }
+    result.add(newInterval);
+
+    while (i &lt; n) { // everything left starts after newInterval ends
+        result.add(intervals[i++]);
+    }
+
+    return result.toArray(new int[result.size()][]);
+}`,
+                time: "Merge Intervals: O(n log n), dominated by the sort. Insert Interval: O(n) — the input is already sorted, so no sort is needed, just a single linear sweep.",
+                space: "Both O(n) for the result list (not counting the sort's own internal space)."
+            },
+            {
+                checkboxId: "dsa-topic-7-1",
+                anchor: "non-overlapping-intervals-greedy",
+                title: "Non-overlapping Intervals (Greedy)",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [{ label: "LeetCode: Non-overlapping Intervals", url: "https://leetcode.com/problems/non-overlapping-intervals/" }],
+                intuition: "Find the minimum number of intervals to REMOVE so none of the remaining intervals overlap. The greedy trick: sort by END time (not start time!), and greedily keep whichever interval ends SOONEST whenever there's a conflict — an earlier-ending interval leaves the most room for everything that comes after it, which is provably never a worse choice than keeping a later-ending one.",
+                approach: [
+                    "Sort intervals by end time.",
+                    "Track `end` = the end time of the last KEPT interval (start with the first interval's end after sorting), and `removals` = 0.",
+                    "For each subsequent interval: if its start is before `end`, it overlaps with the last kept interval — increment removals and leave `end` unchanged (discard this one, keep the earlier-ending interval already tracked).",
+                    "Otherwise it doesn't overlap — keep it, and update `end` to this interval's end. Return removals."
+                ],
+                code: `import java.util.*; // only needed if running outside LeetCode
+
+public int eraseOverlapIntervals(int[][] intervals) {
+    Arrays.sort(intervals, (a, b) -&gt; a[1] - b[1]); // sort by END time
+
+    int end = intervals[0][1];
+    int removals = 0;
+
+    for (int i = 1; i &lt; intervals.length; i++) {
+        if (intervals[i][0] &lt; end) {
+            removals++; // this interval overlaps — remove it, keep the earlier-ending one
+        } else {
+            end = intervals[i][1]; // no overlap — keep this interval, update the boundary
+        }
+    }
+
+    return removals;
+}`,
+                time: "O(n log n), dominated by the sort.",
+                space: "O(1) extra (not counting the sort's own internal space)."
+            },
+            {
+                checkboxId: "dsa-topic-7-2",
+                anchor: "meeting-rooms-i-ii",
+                title: "Meeting Rooms I &amp; II",
+                badges: [{ text: "Easy/Medium", color: "amber" }],
+                links: [
+                    { label: "LeetCode: Meeting Rooms", url: "https://leetcode.com/problems/meeting-rooms/" },
+                    { label: "LeetCode: Meeting Rooms II", url: "https://leetcode.com/problems/meeting-rooms-ii/" }
+                ],
+                intuition: "<strong>Meeting Rooms I:</strong> can a single person attend every meeting (no two meetings overlap)? Sort by start time, then check every adjacent pair — if any meeting starts before the previous one ends, it's impossible.<br><br><strong>Meeting Rooms II:</strong> what's the MINIMUM number of rooms needed to hold all meetings simultaneously, letting overlaps split across different rooms? Track start times and end times SEPARATELY (each sorted independently), and sweep with two pointers: every time a meeting starts before the earliest still-ongoing meeting ends, you need one more room; every time a meeting ends before (or when) the next one starts, a room frees up.",
+                approach: [
+                    "<strong>Meeting Rooms I:</strong> sort by start time. For each adjacent pair, if intervals[i][0] &lt; intervals[i-1][1], they overlap — return false. Otherwise return true.",
+                    "<strong>Meeting Rooms II:</strong> extract all start times into one sorted array, all end times into another. Two pointers startPtr/endPtr, both at 0. While startPtr &lt; n: if starts[startPtr] &lt; ends[endPtr], a new meeting starts before the earliest ongoing one ends — need a room (rooms++, startPtr++). Otherwise a room frees up (rooms--, endPtr++). Track the maximum `rooms` seen at any point — that's the answer."
+                ],
+                code: `import java.util.*; // only needed if running outside LeetCode
+
+// Meeting Rooms (can one person attend every meeting?)
+public boolean canAttendMeetings(int[][] intervals) {
+    Arrays.sort(intervals, (a, b) -&gt; a[0] - b[0]);
+
+    for (int i = 1; i &lt; intervals.length; i++) {
+        if (intervals[i][0] &lt; intervals[i - 1][1]) {
+            return false; // overlap found
+        }
+    }
+    return true;
+}
+
+// Meeting Rooms II (minimum rooms needed)
+public int minMeetingRooms(int[][] intervals) {
+    int n = intervals.length;
+    int[] starts = new int[n];
+    int[] ends = new int[n];
+
+    for (int i = 0; i &lt; n; i++) {
+        starts[i] = intervals[i][0];
+        ends[i] = intervals[i][1];
+    }
+    Arrays.sort(starts);
+    Arrays.sort(ends);
+
+    int rooms = 0, maxRooms = 0;
+    int startPtr = 0, endPtr = 0;
+
+    while (startPtr &lt; n) {
+        if (starts[startPtr] &lt; ends[endPtr]) {
+            rooms++;      // a new meeting starts before the earliest one ends — need a room
+            startPtr++;
+        } else {
+            rooms--;      // a room just freed up
+            endPtr++;
+        }
+        maxRooms = Math.max(maxRooms, rooms);
+    }
+
+    return maxRooms;
+}`,
+                time: "Both O(n log n), dominated by sorting.",
+                space: "Meeting Rooms I: O(1) extra (sort in place). Meeting Rooms II: O(n) for the separate starts/ends arrays."
+            },
+            {
+                checkboxId: "dsa-topic-7-3",
+                anchor: "jump-game-greedy",
+                title: "Jump Game (Greedy)",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [{ label: "LeetCode: Jump Game", url: "https://leetcode.com/problems/jump-game/" }],
+                intuition: "Starting at index 0, each element tells you the MAXIMUM number of steps you can jump forward from there — determine if you can reach the last index. Rather than trying every possible sequence of jumps (exponential), greedily track the FARTHEST index reachable so far as you scan left to right; if you ever reach a position that's beyond the farthest-reachable boundary before updating it, you're stuck — it was never possible to get there.",
+                approach: [
+                    "maxReach = 0.",
+                    "For each index i: if i &gt; maxReach, this index is unreachable — return false immediately.",
+                    "Update maxReach = max(maxReach, i + nums[i]).",
+                    "If maxReach &ge; n-1 at any point, the end is already guaranteed reachable — return true early.",
+                    "If the loop completes without failing, return true."
+                ],
+                code: `// no imports needed — only primitives are used here
+public boolean canJump(int[] nums) {
+    int maxReach = 0;
+
+    for (int i = 0; i &lt; nums.length; i++) {
+        if (i &gt; maxReach) return false; // this index is unreachable — stuck
+
+        maxReach = Math.max(maxReach, i + nums[i]);
+
+        if (maxReach &gt;= nums.length - 1) return true; // already guaranteed to reach the end
+    }
+
+    return true;
+}`,
+                time: "O(n) — a single pass.",
+                space: "O(1)."
+            },
+            {
+                checkboxId: "dsa-topic-7-4",
+                anchor: "dijkstras-algorithm-network-delay-time",
+                title: "Dijkstra's Algorithm (Network Delay Time)",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [{ label: "LeetCode: Network Delay Time", url: "https://leetcode.com/problems/network-delay-time/" }],
+                intuition: "Covered fully in the concept section: find the shortest time for a signal to travel from a source node to EVERY other node in a weighted, directed graph. Dijkstra's algorithm always expands outward from whichever unvisited node currently has the smallest known distance, using a min-heap to efficiently find that node at every step. Once every node has been finalized (or the heap is exhausted), the answer is the LARGEST finalized distance — the signal needs to reach ALL nodes, so total time is bottlenecked by whichever node takes longest.",
+                approach: [
+                    "Build an adjacency list: for each edge (u, v, weight), add (v, weight) to u's neighbor list.",
+                    "dist array initialized to infinity for every node, except dist[source] = 0.",
+                    "Min-heap seeded with [0, source]. While the heap isn't empty: poll the smallest [distance, node] pair. If this distance is worse than the already-finalized dist[node], skip it (stale entry).",
+                    "Otherwise, relax every neighbor: if dist[node] + edgeWeight improves the neighbor's known distance, update it and push the improved pair onto the heap.",
+                    "After the heap empties, find the maximum value in dist[]; if any node is still infinity (unreached), return -1, otherwise return that maximum."
+                ],
+                code: `import java.util.*; // only needed if running outside LeetCode
+
+public int networkDelayTime(int[][] times, int n, int k) {
+    Map&lt;Integer, List&lt;int[]&gt;&gt; graph = new HashMap&lt;&gt;();
+    for (int[] time : times) {
+        int u = time[0], v = time[1], w = time[2];
+        graph.computeIfAbsent(u, key -&gt; new ArrayList&lt;&gt;()).add(new int[]{v, w});
+    }
+
+    int[] dist = new int[n + 1];
+    Arrays.fill(dist, Integer.MAX_VALUE);
+    dist[k] = 0;
+
+    PriorityQueue&lt;int[]&gt; minHeap = new PriorityQueue&lt;&gt;((a, b) -&gt; a[0] - b[0]); // [distance, node]
+    minHeap.offer(new int[]{0, k});
+
+    while (!minHeap.isEmpty()) {
+        int[] curr = minHeap.poll();
+        int d = curr[0], node = curr[1];
+        if (d &gt; dist[node]) continue; // stale entry — a better path was already found
+
+        for (int[] edge : graph.getOrDefault(node, new ArrayList&lt;&gt;())) {
+            int neighbor = edge[0], weight = edge[1];
+            if (dist[node] + weight &lt; dist[neighbor]) {
+                dist[neighbor] = dist[node] + weight;
+                minHeap.offer(new int[]{dist[neighbor], neighbor});
+            }
+        }
+    }
+
+    int maxDist = 0;
+    for (int i = 1; i &lt;= n; i++) {
+        if (dist[i] == Integer.MAX_VALUE) return -1; // some node was never reached
+        maxDist = Math.max(maxDist, dist[i]);
+    }
+    return maxDist;
+}`,
+                time: "O((V + E) log V) — every edge can trigger a heap insert (O(log V) each), and every node is finalized once.",
+                space: "O(V + E) — the adjacency list stores all edges, plus O(V) for the distance array and heap."
+            },
+            {
+                checkboxId: "dsa-topic-7-5",
+                anchor: "minimum-spanning-tree-prims-kruskals",
+                title: "Minimum Spanning Tree (Prim's / Kruskal's)",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [{ label: "LeetCode: Min Cost to Connect All Points (representative problem)", url: "https://leetcode.com/problems/min-cost-to-connect-all-points/" }],
+                intuition: "Connect every node together with the minimum total edge weight, using exactly n-1 edges (no cycles) — a Minimum Spanning Tree. <strong>Kruskal's algorithm</strong> (Union-Find based, natural when edges are given explicitly): sort ALL edges by weight, greedily add each edge if its two endpoints are in DIFFERENT components (Week 5's Union-Find), skipping it if already connected (would create a cycle). <strong>Prim's algorithm</strong> (heap-based, natural when growing from a point, like this problem where edges aren't given directly): start from any node, and repeatedly add the CHEAPEST edge connecting the growing tree to a new, not-yet-included node — using a min-heap to always find that cheapest edge efficiently.",
+                approach: [
+                    "visited boolean array, all false. Min-heap seeded with [cost=0, point=0].",
+                    "totalCost=0, edgesUsed=0. While edgesUsed &lt; n: poll the cheapest [cost, point]. If point is already visited, skip it (stale entry — a cheaper connection was already used).",
+                    "Otherwise, mark it visited, add its cost to totalCost, increment edgesUsed.",
+                    "For every NOT-yet-visited other point, push [distance(point, other), other] onto the heap — a potential future edge to grow the tree.",
+                    "Return totalCost once every point has been connected."
+                ],
+                code: `import java.util.*; // only needed if running outside LeetCode
+
+public int minCostConnectPoints(int[][] points) {
+    int n = points.length;
+    boolean[] visited = new boolean[n];
+    PriorityQueue&lt;int[]&gt; minHeap = new PriorityQueue&lt;&gt;((a, b) -&gt; a[0] - b[0]); // [cost, point]
+    minHeap.offer(new int[]{0, 0});
+
+    int totalCost = 0, edgesUsed = 0;
+
+    while (edgesUsed &lt; n) {
+        int[] curr = minHeap.poll();
+        int cost = curr[0], point = curr[1];
+        if (visited[point]) continue; // stale entry — already connected via a cheaper edge
+
+        visited[point] = true;
+        totalCost += cost;
+        edgesUsed++;
+
+        for (int next = 0; next &lt; n; next++) {
+            if (!visited[next]) {
+                int dist = Math.abs(points[point][0] - points[next][0])
+                         + Math.abs(points[point][1] - points[next][1]); // Manhattan distance
+                minHeap.offer(new int[]{dist, next});
+            }
+        }
+    }
+
+    return totalCost;
+}`,
+                time: "O(n&sup2; log n) for this dense-graph formulation (every point could connect to every other point) — each of the n rounds can push up to n new heap entries, each costing O(log n).",
+                space: "O(n&sup2;) worst case for the heap (it can temporarily hold many stale entries before they're skipped), plus O(n) for the visited array."
+            },
+            {
+                checkboxId: "dsa-topic-7-6",
+                anchor: "single-number-counting-bits-bit-manipulation",
+                title: "Single Number &amp; Counting Bits (Bit Manipulation)",
+                badges: [{ text: "Easy", color: "emerald" }],
+                links: [
+                    { label: "LeetCode: Single Number", url: "https://leetcode.com/problems/single-number/" },
+                    { label: "LeetCode: Counting Bits", url: "https://leetcode.com/problems/counting-bits/" }
+                ],
+                intuition: "<strong>Single Number:</strong> every number in the array appears exactly TWICE except one, which appears once — find it in O(1) extra space. XOR every element together: since a ^ a = 0 and a ^ 0 = a, every PAIRED number cancels to 0, leaving only the single unpaired number standing at the end.<br><br><strong>Counting Bits:</strong> for every number from 0 to n, count how many 1-bits it has in binary, without recomputing from scratch each time. Key insight: the count of set bits in i equals the count of set bits in (i with its lowest set bit removed, i.e. i & (i-1)) plus 1 — dp[i] = dp[i & (i-1)] + 1, reusing already-computed smaller answers. (This is itself a tiny 1-D DP, connecting back to Week 7!)",
+                approach: [
+                    "<strong>Single Number:</strong> result = 0. XOR every element into result. Return result.",
+                    "<strong>Counting Bits:</strong> dp array of size n+1, dp[0] = 0. For i from 1 to n: dp[i] = dp[i & (i-1)] + 1. Return dp."
+                ],
+                code: `// no imports needed — only primitive arrays are used here
+
+// Single Number
+public int singleNumber(int[] nums) {
+    int result = 0;
+    for (int num : nums) {
+        result ^= num; // paired numbers cancel out (a ^ a = 0); the lone number survives
+    }
+    return result;
+}
+
+// Counting Bits
+public int[] countBits(int n) {
+    int[] dp = new int[n + 1];
+    for (int i = 1; i &lt;= n; i++) {
+        dp[i] = dp[i & (i - 1)] + 1; // reuse the answer with the lowest set bit removed
+    }
+    return dp;
+}`,
+                time: "Single Number: O(n) — one pass, O(1) work per element. Counting Bits: O(n) — one pass, O(1) work per index.",
+                space: "Single Number: O(1). Counting Bits: O(n) for the output array (required by the problem, not extra auxiliary space)."
+            },
+            {
+                checkboxId: "dsa-topic-7-7",
+                anchor: "sum-of-two-integers-bitwise-addition",
+                title: "Sum of Two Integers (Bitwise Addition)",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [{ label: "LeetCode: Sum of Two Integers", url: "https://leetcode.com/problems/sum-of-two-integers/" }],
+                intuition: "Add two integers WITHOUT using the + or - operators. This forces you to reimplement binary addition manually, the way you'd add two numbers by hand and carry digits — just in base 2 instead of base 10. XOR (^) gives the sum of two bits IGNORING any carry (it matches every case of binary addition except it drops the carry). AND (&) followed by a left shift gives exactly that dropped carry, positioned one bit to the left where it needs to be added in next. Repeat combining the running sum and the carry until there's no carry left.",
+                approach: [
+                    "While b (the current value still needing to be added) is not 0:",
+                    "carry = (a & b) &lt;&lt; 1 — the new carry (bits that were 1 in BOTH numbers, shifted left by one position).",
+                    "a = a ^ b — the sum of a and b, ignoring carry.",
+                    "b = carry — the carry becomes the new value to add in the next iteration.",
+                    "Once b is 0, a holds the final sum — return it."
+                ],
+                code: `// no imports needed — only bitwise operators on primitives are used here
+public int getSum(int a, int b) {
+    while (b != 0) {
+        int carry = (a & b) &lt;&lt; 1; // bits that were 1 in both — shift left to their correct position
+        a = a ^ b;                // sum of a and b, ignoring any carry
+        b = carry;                // the carry becomes what still needs to be added
+    }
+    return a;
+}`,
+                time: "O(1) — bounded by at most 32 iterations (one per bit of a 32-bit integer), since each iteration either resolves the carry or shifts it further left, eventually running out of bits.",
+                space: "O(1)."
+            }
+        ];
+
+        const container = document.getElementById('cards-container');
+
+        problems.forEach((p, index) => {
+            const isFirst = index === 0;
+            const accId = `card-${p.anchor}`;
+
+            const badgesHtml = p.badges.map(b => `<span class="text-xs font-semibold px-2 py-1 rounded-full bg-${b.color}-100 text-${b.color}-800">${b.text}</span>`).join(' ');
+            const linksHtml = p.links.map(l => `<a href="${l.url}" target="_blank" class="text-xs underline decoration-dotted text-orange-700 hover:text-orange-900">${l.label} ↗</a>`).join(' &middot; ');
+            const approachHtml = p.approach.map(step => `<li class="mb-1">${step}</li>`).join('');
+
+            const html = `
+                <div id="${p.anchor}" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden scroll-mt-4">
+                    <button class="w-full flex justify-between items-center p-4 md:p-5 bg-white hover:bg-slate-50 transition focus:outline-none text-left" onclick="toggleAccordion('${accId}')">
+                        <div class="flex items-start md:items-center gap-3 flex-wrap">
+                            <label class="flex items-center" onclick="event.stopPropagation()">
+                                <input type="checkbox" id="${p.checkboxId}" class="h-5 w-5 text-orange-600 rounded border-slate-300 focus:ring-orange-500 topic-checkbox">
+                            </label>
+                            <span class="text-base md:text-lg font-bold text-slate-800">${p.title}</span>
+                            ${badgesHtml}
+                        </div>
+                        <svg id="icon-${accId}" class="w-6 h-6 text-gray-500 chevron ${isFirst ? 'rotate-180' : ''} shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div id="${accId}" class="accordion-content ${isFirst ? 'open' : ''}">
+                        <div class="p-4 md:p-5 pt-0 border-t border-slate-100 space-y-4">
+                            <div class="flex flex-wrap gap-3 mt-3">${linksHtml}</div>
+
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-sm mb-1">Intuition</h3>
+                                <p class="text-sm text-slate-700 leading-relaxed">${p.intuition}</p>
+                            </div>
+
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-sm mb-1">Approach</h3>
+                                <ol class="text-sm text-slate-700 list-decimal ml-5 leading-relaxed">${approachHtml}</ol>
+                            </div>
+
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-sm mb-1">Code (Java)</h3>
+                                <pre class="bg-gray-900 text-gray-100 text-xs md:text-sm rounded-lg p-4 overflow-x-auto"><code>${p.code}</code></pre>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div class="bg-orange-50 border border-orange-100 rounded-lg p-3">
+                                    <h3 class="font-bold text-orange-800 text-xs mb-1">⏱ Time Complexity</h3>
+                                    <p class="text-xs text-orange-900 leading-relaxed">${p.time}</p>
+                                </div>
+                                <div class="bg-yellow-50 border border-yellow-100 rounded-lg p-3">
+                                    <h3 class="font-bold text-yellow-800 text-xs mb-1">🧠 Space Complexity</h3>
+                                    <p class="text-xs text-yellow-900 leading-relaxed">${p.space}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', html);
+        });
+
+        function toggleAccordion(id) {
+            const content = document.getElementById(id);
+            const icon = document.getElementById('icon-' + id);
+            if (content.classList.contains('open')) {
+                content.classList.remove('open');
+                icon.classList.remove('rotate-180');
+            } else {
+                content.classList.add('open');
+                icon.classList.add('rotate-180');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const checkboxes = document.querySelectorAll('.topic-checkbox');
+            checkboxes.forEach(box => {
+                const savedState = localStorage.getItem(box.id);
+                if (savedState === 'true') box.checked = true;
+                box.addEventListener('change', (e) => {
+                    localStorage.setItem(e.target.id, e.target.checked);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

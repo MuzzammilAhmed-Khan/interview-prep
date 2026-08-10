@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spring Boot Interview Topics Checklist</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto">
+        
+        <header class="mb-8 text-center md:text-left border-b pb-4 border-slate-200">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-green-600 mb-2">Spring Boot Interview Deep-Dive</h1>
+            <p class="text-slate-600">For 4 YOE. Spans legacy enterprise configurations through the latest Spring Boot 3.x (Java 17+) paradigms.</p>
+        </header>
+
+        <div id="topics-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Content will be injected by JS -->
+        </div>
+
+    </div>
+
+    <script>
+        const springBootTopics = [
+            {
+                category: "1. Spring Boot 3.x & Modern Features",
+                color: "green",
+                topics: [
+                    "Migration from javax.* to jakarta.* (Jakarta EE)",
+                    "AOT Compilation & GraalVM Native Image Support",
+                    "Virtual Threads (Project Loom) Integration",
+                    "ProblemDetail API (RFC 7807 Error Responses)",
+                    "RestClient (Fluent API replacing RestTemplate)",
+                    "HTTP Interfaces (Declarative REST clients)",
+                    "Native Observability (Micrometer Tracing replacing Sleuth)",
+                    "Testcontainers support in Spring Boot 3"
+                ]
+            },
+            {
+                category: "2. Core & Architecture",
+                color: "teal",
+                topics: [
+                    "Spring Boot Auto-Configuration (Under the hood)",
+                    "@SpringBootApplication breakdown",
+                    "Dependency Injection (Constructor vs Field vs Setter)",
+                    "Bean Scopes (Singleton, Prototype, Request, Session)",
+                    "ApplicationContext vs BeanFactory",
+                    "Component Scanning (Base packages and limitations)",
+                    "Starter POMs and Dependency Management (BOM)",
+                    "Externalized Configuration (application.yml, profiles, env vars)"
+                ]
+            },
+            {
+                category: "3. REST API & Web (Spring MVC)",
+                color: "emerald",
+                topics: [
+                    "@RestController vs @Controller",
+                    "Request Mapping (@GetMapping, @PostMapping, etc.)",
+                    "Content Negotiation (Producing/Consuming JSON/XML)",
+                    "Global Exception Handling (@ControllerAdvice, @ExceptionHandler)",
+                    "Filters vs Interceptors (When to use which)",
+                    "CORS Configuration (Cross-Origin Resource Sharing)",
+                    "Validation (@Valid, Custom Validators, Hibernate Validator)",
+                    "Spring WebFlux (Reactive programming basics vs WebMvc)"
+                ]
+            },
+            {
+                category: "4. Data Access (Spring Data JPA)",
+                color: "blue",
+                topics: [
+                    "Entity Lifecycle (Transient, Persistent, Detached, Removed)",
+                    "Lazy vs Eager Fetching Strategies",
+                    "The N+1 Query Problem (and solutions like JOIN FETCH, @EntityGraph)",
+                    "@Transactional (Propagation and Isolation levels)",
+                    "Transaction Rollback rules (Checked vs Unchecked exceptions)",
+                    "Derived Query Methods vs @Query (JPQL / Native)",
+                    "Auditing (@CreatedDate, @LastModifiedBy)",
+                    "Connection Pooling (HikariCP defaults and tuning)"
+                ]
+            },
+            {
+                category: "5. Security & Microservices",
+                color: "indigo",
+                topics: [
+                    "Spring Security Filter Chain mechanics",
+                    "JWT Authentication implementation",
+                    "OAuth2 & OpenID Connect integrations",
+                    "Spring Boot Actuator (Endpoints, Custom Health Indicators)",
+                    "API Gateways (Spring Cloud Gateway basics)",
+                    "Service Discovery (Eureka concepts)",
+                    "Rate Limiting & Circuit Breakers (Resilience4j)",
+                    "Distributed Tracing concepts"
+                ]
+            },
+            {
+                category: "6. Testing & Operations",
+                color: "purple",
+                topics: [
+                    "@SpringBootTest (When to use full context)",
+                    "Sliced Testing (@WebMvcTest, @DataJpaTest)",
+                    "Mocking (@MockBean vs @SpyBean)",
+                    "Profiles in Testing (@ActiveProfiles)",
+                    "Executable JARs vs WAR deployments",
+                    "Embedded Servers (Tomcat vs Undertow)",
+                    "Optimizing Spring Boot Startup Time",
+                    "Dockerizing Spring Boot (Multi-stage builds, layers)"
+                ]
+            }
+        ];
+
+        const container = document.getElementById('topics-container');
+
+        function slugify(text) {
+            return text.replace(/^\d+\.\s*/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+        }
+
+        springBootTopics.forEach((section, sIndex) => {
+            const topicsHtml = section.topics.map((topic, tIndex) => {
+                const id = `springboot-topic-${sIndex}-${tIndex}`;
+                return `
+                    <label class="flex items-start space-x-3 p-2 rounded hover:bg-${section.color}-50 cursor-pointer transition-colors group">
+                        <input type="checkbox" id="${id}" class="mt-1 h-5 w-5 text-${section.color}-600 rounded border-slate-300 focus:ring-${section.color}-500 topic-checkbox">
+                        <span class="text-slate-700 text-sm md:text-base group-hover:text-slate-900">${topic}</span>
+                    </label>
+                `;
+            }).join('');
+
+            const html = `
+                <div id="${slugify(section.category)}" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col h-full scroll-mt-4">
+                    <h2 class="text-lg font-bold text-${section.color}-800 mb-4 border-b border-slate-100 pb-2">${section.category}</h2>
+                    <div class="space-y-1 flex-grow">
+                        ${topicsHtml}
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', html);
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const checkboxes = document.querySelectorAll('.topic-checkbox');
+            
+            checkboxes.forEach(box => {
+                const savedState = localStorage.getItem(box.id);
+                if (savedState === 'true') {
+                    box.checked = true;
+                }
+                
+                box.addEventListener('change', (e) => {
+                    localStorage.setItem(e.target.id, e.target.checked);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

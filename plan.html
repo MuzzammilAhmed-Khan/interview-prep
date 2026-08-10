@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>6-Week Interview Prep Schedule</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .accordion-content {
+            transition: max-height 0.3s ease-out, opacity 0.3s ease-out;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+        }
+        .accordion-content.open {
+            max-height: 1400px; /* arbitrary large number */
+            opacity: 1;
+        }
+        .chevron {
+            transition: transform 0.3s ease;
+        }
+        .rotate-180 {
+            transform: rotate(180deg);
+        }
+        .topic-link {
+            text-decoration: underline;
+            text-decoration-style: dotted;
+            text-underline-offset: 2px;
+        }
+    </style>
+</head>
+<body class="bg-gray-100 text-gray-800 font-sans antialiased p-4 md:p-8">
+
+    <div class="max-w-3xl mx-auto">
+
+        <!-- Header -->
+        <header class="mb-6 text-center">
+            <h1 class="text-3xl md:text-4xl font-bold text-gray-900 mb-2">6-Week Interview Prep Tracker</h1>
+            <p class="text-gray-600">4 YOE | React, Angular, Spring Boot, MySQL, Docker, DSA, System Design</p>
+        </header>
+
+        <!-- Feasibility / Proficiency Note -->
+        <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8">
+            <h2 class="text-xl font-bold text-gray-800 mb-3 border-b pb-2">Is 6 Weeks Enough?</h2>
+            <p class="text-sm text-gray-700 mb-3">
+                Across DSA, System Design, and all 5 tech stacks there are <strong>~280 subtopics</strong>. At your fixed daily budget
+                (~2.75 hrs on weekdays + weekend project time), 6 weeks is enough to cover the
+                <strong>high-frequency "core" topics</strong> in every area &mdash; but not full depth everywhere. So this plan is split in two:
+            </p>
+            <ul class="list-disc ml-5 text-sm text-gray-700 space-y-1 mb-3">
+                <li><strong>Weeks 1&ndash;6 (below):</strong> Core plan &mdash; the categories most likely to come up, weighted by your proficiency. This alone should make you interview-ready.</li>
+                <li><strong>Weeks 7&ndash;8 (bottom of page):</strong> Extension plan &mdash; the deferred, lower-frequency categories (deep JVM/GC internals, Spring Boot 3.x cutting-edge features, MySQL replication/ops, DP/Greedy DSA patterns, advanced system-design case studies). Do this after Week 6, or push it earlier if your interview date allows more runway.</li>
+            </ul>
+            <div class="flex flex-wrap gap-2 text-xs font-semibold">
+                <span class="px-2 py-1 rounded-full bg-emerald-100 text-emerald-800">🟢 Strong &rarr; Spring Boot (light refresh only)</span>
+                <span class="px-2 py-1 rounded-full bg-amber-100 text-amber-800">🟡 Moderate &rarr; React, Angular, MySQL (full week each)</span>
+                <span class="px-2 py-1 rounded-full bg-rose-100 text-rose-800">🔴 Weakest &rarr; Docker (full week + a 2nd reinforcement pass in Week 6)</span>
+            </div>
+        </section>
+
+        <!-- Daily Routine Breakdown -->
+        <section class="bg-white rounded-xl shadow-sm border border-gray-200 p-6 mb-8">
+            <h2 class="text-xl font-bold text-gray-800 mb-4 border-b pb-2">The Daily Routine (Mon - Fri)</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div class="bg-blue-50 p-4 rounded-lg border border-blue-100">
+                    <h3 class="font-bold text-blue-800">Morning (60 mins) - New Concepts</h3>
+                    <ul class="list-disc ml-5 text-sm text-blue-900 mt-2">
+                        <li><strong>40m:</strong> DSA (NeetCode/Blind 75) - the day's pattern</li>
+                        <li><strong>20m:</strong> System Design - the day's concept</li>
+                    </ul>
+                </div>
+                <div class="bg-orange-50 p-4 rounded-lg border border-orange-100">
+                    <h3 class="font-bold text-orange-800">Lunch Break (40 mins) - Revision</h3>
+                    <ul class="list-disc ml-5 text-sm text-orange-900 mt-2">
+                        <li><strong>20m Before:</strong> Active Recall &mdash; a specific prior tech topic (see each day's 🔄 line below, not generic flashcards)</li>
+                        <li><strong>20m After:</strong> Code Visualization (Mental mapping)</li>
+                    </ul>
+                    <p class="text-xs text-orange-800 mt-2 italic">Rule: Tue&ndash;Thu recall yesterday's tech topic. Most Fridays do a full recap of an entire tech-stack week from 2 weeks back instead. Week 6 sweeps up anything that still fell through the cracks.</p>
+                </div>
+                <div class="bg-green-50 p-4 rounded-lg border border-green-100 md:col-span-2">
+                    <h3 class="font-bold text-green-800">Evening (60 mins) - Tech Stack</h3>
+                    <ul class="list-disc ml-5 text-sm text-green-900 mt-2">
+                        <li>Deep dive into the day's tech-stack category, linked below (opens the full checklist).</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <h2 class="text-2xl font-bold text-gray-900 mb-4">Weeks 1&ndash;6: Core Plan</h2>
+
+        <!-- Weeks Container -->
+        <div id="schedule-container" class="space-y-4 mb-10">
+            <!-- Weeks will be injected here by JS -->
+        </div>
+
+        <h2 class="text-2xl font-bold text-gray-900 mb-4">Weeks 7&ndash;8: Extension Plan</h2>
+        <p class="text-sm text-gray-600 mb-4">Everything deferred from the core plan. Angular, Docker, and React are fully covered in Weeks 1&ndash;6, so they don't reappear here.</p>
+
+        <div id="extension-container" class="space-y-4 mb-8">
+            <!-- Extension weeks injected here by JS -->
+        </div>
+
+    </div>
+
+    <script>
+        const scheduleData = [
+            {
+                week: 1,
+                title: "Arrays & Two Pointers, Java Core, Spring Boot Refresh",
+                monFri: [
+                    { id: "w1-mon", text: "<span class='font-bold text-blue-700'>DSA:</span> <a href='dsa_topics.html#arrays-hashing-two-pointers' target='_blank' class='topic-link text-blue-700'>Arrays, Hashing &amp; Two Pointers</a> &middot; <span class='font-bold text-purple-700'>Sys Design:</span> <a href='systemdesign_topics.html#fundamentals-networking' target='_blank' class='topic-link text-purple-700'>Fundamentals &amp; Networking</a> (Load Balancers, Proxies) &middot; <span class='font-bold text-green-700'>Tech:</span> <a href='java_topics.html#java-8-the-interview-heavyweights' target='_blank' class='topic-link text-green-700'>Java 8 Heavyweights</a>" },
+                    { id: "w1-tue", text: "<span class='font-bold text-blue-700'>DSA:</span> Continue Two Pointers set &middot; <span class='font-bold text-purple-700'>Sys Design:</span> <a href='systemdesign_topics.html#fundamentals-networking' target='_blank' class='topic-link text-purple-700'>CAP Theorem &amp; Consistent Hashing</a> &middot; <span class='font-bold text-green-700'>Tech:</span> <a href='java_topics.html#collections-framework-internals' target='_blank' class='topic-link text-green-700'>Collections Framework Internals</a>" },
+                    { id: "w1-wed", text: "<span class='font-bold text-green-700'>Tech:</span> <a href='java_topics.html#concurrency-multithreading' target='_blank' class='topic-link text-green-700'>Concurrency &amp; Multithreading</a> (most-asked Java 4YOE topic)" },
+                    { id: "w1-thu", text: "<span class='font-bold text-emerald-700'>Tech (light refresh &mdash; already strong):</span> Spring Boot <a href='springboot_topics.html#core-architecture' target='_blank' class='topic-link text-emerald-700'>Core &amp; Architecture</a> + <a href='springboot_topics.html#rest-api-web-spring-mvc' target='_blank' class='topic-link text-emerald-700'>REST API &amp; Web</a>" },
+                    { id: "w1-fri", text: "<span class='font-bold text-emerald-700'>Tech (light refresh):</span> Spring Boot <a href='springboot_topics.html#data-access-spring-data-jpa' target='_blank' class='topic-link text-emerald-700'>Data Access (JPA)</a> + <a href='springboot_topics.html#security-microservices' target='_blank' class='topic-link text-emerald-700'>Security &amp; Microservices</a>" }
+                ],
+                revision: [
+                    { id: "w1-lun-mon", text: "No backlog yet &mdash; use this slot for extra Blind 75 pattern practice or setting up your flashcards." },
+                    { id: "w1-lun-tue", text: "🔄 Recall yesterday: <a href='java_topics.html#java-8-the-interview-heavyweights' target='_blank' class='topic-link text-orange-800'>Java 8 Heavyweights</a>" },
+                    { id: "w1-lun-wed", text: "🔄 Recall yesterday: <a href='java_topics.html#collections-framework-internals' target='_blank' class='topic-link text-orange-800'>Collections Framework Internals</a>" },
+                    { id: "w1-lun-thu", text: "🔄 Recall yesterday: <a href='java_topics.html#concurrency-multithreading' target='_blank' class='topic-link text-orange-800'>Concurrency &amp; Multithreading</a>" },
+                    { id: "w1-lun-fri", text: "🔄 Recall yesterday: Spring Boot <a href='springboot_topics.html#core-architecture' target='_blank' class='topic-link text-orange-800'>Core &amp; Architecture</a> + <a href='springboot_topics.html#rest-api-web-spring-mvc' target='_blank' class='topic-link text-orange-800'>REST API &amp; Web</a>" }
+                ],
+                weekend: [
+                    { id: "w1-sat", text: "<span class='font-bold text-red-600'>Saturday:</span> Re-solve the 2 hardest DSA problems from the week on a blank piece of paper." },
+                    { id: "w1-sun", text: "<span class='font-bold text-red-600'>Sunday:</span> Build a simple Spring Boot REST API from scratch (since it's already strong, this should feel fast)." }
+                ]
+            },
+            {
+                week: 2,
+                title: "Sliding Window & Stacks, MySQL (full week)",
+                monFri: [
+                    { id: "w2-mon", text: "<span class='font-bold text-blue-700'>DSA:</span> <a href='dsa_topics.html#sliding-window-stacks' target='_blank' class='topic-link text-blue-700'>Sliding Window &amp; Stacks</a> &middot; <span class='font-bold text-purple-700'>Sys Design:</span> <a href='systemdesign_topics.html#databases-storage' target='_blank' class='topic-link text-purple-700'>Databases &amp; Storage</a> &middot; <span class='font-bold text-green-700'>Tech:</span> <a href='mysql_topics.html#core-sql-query-fundamentals' target='_blank' class='topic-link text-green-700'>Core SQL &amp; Query Fundamentals</a>" },
+                    { id: "w2-tue", text: "<span class='font-bold text-green-700'>Tech:</span> <a href='mysql_topics.html#indexing-query-optimization' target='_blank' class='topic-link text-green-700'>Indexing &amp; Query Optimization</a> (highest-yield MySQL topic)" },
+                    { id: "w2-wed", text: "<span class='font-bold text-green-700'>Tech:</span> <a href='mysql_topics.html#storage-engines-internals' target='_blank' class='topic-link text-green-700'>Storage Engines &amp; Internals</a> (InnoDB)" },
+                    { id: "w2-thu", text: "<span class='font-bold text-green-700'>Tech:</span> <a href='mysql_topics.html#transactions-concurrency' target='_blank' class='topic-link text-green-700'>Transactions &amp; Concurrency</a>" },
+                    { id: "w2-fri", text: "<span class='font-bold text-green-700'>Tech:</span> <a href='mysql_topics.html#schema-design-constraints' target='_blank' class='topic-link text-green-700'>Schema Design &amp; Constraints</a>" }
+                ],
+                revision: [
+                    { id: "w2-lun-mon", text: "🔄 Recall last Friday: Spring Boot <a href='springboot_topics.html#data-access-spring-data-jpa' target='_blank' class='topic-link text-orange-800'>Data Access (JPA)</a> + <a href='springboot_topics.html#security-microservices' target='_blank' class='topic-link text-orange-800'>Security &amp; Microservices</a>" },
+                    { id: "w2-lun-tue", text: "🔄 Recall yesterday: <a href='mysql_topics.html#core-sql-query-fundamentals' target='_blank' class='topic-link text-orange-800'>MySQL Core SQL &amp; Query Fundamentals</a>" },
+                    { id: "w2-lun-wed", text: "🔄 Recall yesterday: <a href='mysql_topics.html#indexing-query-optimization' target='_blank' class='topic-link text-orange-800'>MySQL Indexing &amp; Query Optimization</a>" },
+                    { id: "w2-lun-thu", text: "🔄 Recall yesterday: <a href='mysql_topics.html#storage-engines-internals' target='_blank' class='topic-link text-orange-800'>MySQL Storage Engines &amp; Internals</a>" },
+                    { id: "w2-lun-fri", text: "🔄 Recall yesterday: <a href='mysql_topics.html#transactions-concurrency' target='_blank' class='topic-link text-orange-800'>MySQL Transactions &amp; Concurrency</a>" }
+                ],
+                weekend: [
+                    { id: "w2-sat", text: "<span class='font-bold text-red-600'>Saturday:</span> Outline a DB schema for a Twitter clone. Re-solve 1 Array problem from Week 1." },
+                    { id: "w2-sun", text: "<span class='font-bold text-red-600'>Sunday:</span> Review MySQL indexing rules with EXPLAIN on a real query." }
+                ]
+            },
+            {
+                week: 3,
+                title: "Binary Search & Linked Lists, Angular (full week)",
+                monFri: [
+                    { id: "w3-mon", text: "<span class='font-bold text-blue-700'>DSA:</span> <a href='dsa_topics.html#binary-search-linked-lists' target='_blank' class='topic-link text-blue-700'>Binary Search &amp; Linked Lists</a> &middot; <span class='font-bold text-purple-700'>Sys Design:</span> <a href='systemdesign_topics.html#caching-messaging' target='_blank' class='topic-link text-purple-700'>Caching &amp; Messaging</a> &middot; <span class='font-bold text-green-700'>Tech:</span> <a href='angular_topics.html#modern-angular-v14-latest' target='_blank' class='topic-link text-green-700'>Modern Angular</a> (Signals, Standalone, Control Flow)" },
+                    { id: "w3-tue", text: "<span class='font-bold text-green-700'>Tech:</span> <a href='angular_topics.html#core-architecture-legacy' target='_blank' class='topic-link text-green-700'>Core Architecture &amp; Legacy</a>" },
+                    { id: "w3-wed", text: "<span class='font-bold text-green-700'>Tech:</span> <a href='angular_topics.html#change-detection-performance' target='_blank' class='topic-link text-green-700'>Change Detection &amp; Performance</a>" },
+                    { id: "w3-thu", text: "<span class='font-bold text-green-700'>Tech:</span> <a href='angular_topics.html#rxjs-reactive-programming' target='_blank' class='topic-link text-green-700'>RxJS &amp; Reactive Programming</a> (heavily asked)" },
+                    { id: "w3-fri", text: "<span class='font-bold text-green-700'>Tech:</span> <a href='angular_topics.html#dependency-injection-di' target='_blank' class='topic-link text-green-700'>Dependency Injection</a> + <a href='angular_topics.html#forms-routing' target='_blank' class='topic-link text-green-700'>Forms &amp; Routing</a> (combined)" }
+                ],
+                revision: [
+                    { id: "w3-lun-mon", text: "🔄 Recall last Friday: <a href='mysql_topics.html#schema-design-constraints' target='_blank' class='topic-link text-orange-800'>MySQL Schema Design &amp; Constraints</a>" },
+                    { id: "w3-lun-tue", text: "🔄 Recall yesterday: <a href='angular_topics.html#modern-angular-v14-latest' target='_blank' class='topic-link text-orange-800'>Angular Modern Angular</a>" },
+                    { id: "w3-lun-wed", text: "🔄 Recall yesterday: <a href='angular_topics.html#core-architecture-legacy' target='_blank' class='topic-link text-orange-800'>Angular Core Architecture &amp; Legacy</a>" },
+                    { id: "w3-lun-thu", text: "🔄 Recall yesterday: <a href='angular_topics.html#change-detection-performance' target='_blank' class='topic-link text-orange-800'>Angular Change Detection &amp; Performance</a>" },
+                    { id: "w3-lun-fri", text: "🔁 2-Week Recap &mdash; all of Week 1: <a href='java_topics.html#java-8-the-interview-heavyweights' target='_blank' class='topic-link text-orange-800'>Java 8</a>, <a href='java_topics.html#collections-framework-internals' target='_blank' class='topic-link text-orange-800'>Collections</a>, <a href='java_topics.html#concurrency-multithreading' target='_blank' class='topic-link text-orange-800'>Concurrency</a>, <a href='springboot_topics.html#core-architecture' target='_blank' class='topic-link text-orange-800'>Spring Core+REST</a>, <a href='springboot_topics.html#data-access-spring-data-jpa' target='_blank' class='topic-link text-orange-800'>Spring JPA+Security</a>" }
+                ],
+                weekend: [
+                    { id: "w3-sat", text: "<span class='font-bold text-red-600'>Saturday:</span> Draw a system architecture diagram that uses a Message Queue." },
+                    { id: "w3-sun", text: "<span class='font-bold text-red-600'>Sunday:</span> Re-do the hardest Linked List problem. Compare Angular vs React state management out loud." }
+                ]
+            },
+            {
+                week: 4,
+                title: "Trees, Docker (full week - weakest area, 1st pass)",
+                monFri: [
+                    { id: "w4-mon", text: "<span class='font-bold text-blue-700'>DSA:</span> <a href='dsa_topics.html#trees-binary-search-trees' target='_blank' class='topic-link text-blue-700'>Trees &amp; Binary Search Trees</a> &middot; <span class='font-bold text-purple-700'>Sys Design:</span> <a href='systemdesign_topics.html#microservices-apis' target='_blank' class='topic-link text-purple-700'>Microservices &amp; APIs</a> &middot; <span class='font-bold text-rose-700'>Tech:</span> <a href='docker_topics.html#core-concepts' target='_blank' class='topic-link text-rose-700'>Core Concepts</a>" },
+                    { id: "w4-tue", text: "<span class='font-bold text-rose-700'>Tech:</span> <a href='docker_topics.html#dockerfile-image-building' target='_blank' class='topic-link text-rose-700'>Dockerfile &amp; Image Building</a>" },
+                    { id: "w4-wed", text: "<span class='font-bold text-rose-700'>Tech:</span> <a href='docker_topics.html#networking' target='_blank' class='topic-link text-rose-700'>Networking</a>" },
+                    { id: "w4-thu", text: "<span class='font-bold text-rose-700'>Tech:</span> <a href='docker_topics.html#volumes-storage' target='_blank' class='topic-link text-rose-700'>Volumes &amp; Storage</a>" },
+                    { id: "w4-fri", text: "<span class='font-bold text-rose-700'>Tech:</span> <a href='docker_topics.html#docker-compose-multi-container-apps' target='_blank' class='topic-link text-rose-700'>Docker Compose &amp; Multi-Container Apps</a>" }
+                ],
+                revision: [
+                    { id: "w4-lun-mon", text: "🔄 Recall last Friday: Angular <a href='angular_topics.html#dependency-injection-di' target='_blank' class='topic-link text-orange-800'>DI</a> + <a href='angular_topics.html#forms-routing' target='_blank' class='topic-link text-orange-800'>Forms &amp; Routing</a>" },
+                    { id: "w4-lun-tue", text: "🔄 Recall yesterday: <a href='docker_topics.html#core-concepts' target='_blank' class='topic-link text-orange-800'>Docker Core Concepts</a>" },
+                    { id: "w4-lun-wed", text: "🔄 Recall yesterday: <a href='docker_topics.html#dockerfile-image-building' target='_blank' class='topic-link text-orange-800'>Docker Dockerfile &amp; Image Building</a>" },
+                    { id: "w4-lun-thu", text: "🔄 Recall yesterday: <a href='docker_topics.html#networking' target='_blank' class='topic-link text-orange-800'>Docker Networking</a>" },
+                    { id: "w4-lun-fri", text: "🔁 2-Week Recap &mdash; all of Week 2: <a href='mysql_topics.html#core-sql-query-fundamentals' target='_blank' class='topic-link text-orange-800'>Core SQL</a>, <a href='mysql_topics.html#indexing-query-optimization' target='_blank' class='topic-link text-orange-800'>Indexing</a>, <a href='mysql_topics.html#storage-engines-internals' target='_blank' class='topic-link text-orange-800'>Storage Engines</a>, <a href='mysql_topics.html#transactions-concurrency' target='_blank' class='topic-link text-orange-800'>Transactions</a>, <a href='mysql_topics.html#schema-design-constraints' target='_blank' class='topic-link text-orange-800'>Schema Design</a>" }
+                ],
+                weekend: [
+                    { id: "w4-sat", text: "<span class='font-bold text-red-600'>Saturday:</span> Write a docker-compose.yml to spin up your Spring Boot API and MySQL DB together." },
+                    { id: "w4-sun", text: "<span class='font-bold text-red-600'>Sunday:</span> Spaced Repetition: re-solve 1 problem from Week 1 and 1 from Week 2." }
+                ]
+            },
+            {
+                week: 5,
+                title: "Graphs, React (full week)",
+                monFri: [
+                    { id: "w5-mon", text: "<span class='font-bold text-blue-700'>DSA:</span> <a href='dsa_topics.html#graphs-bfs-dfs-union-find-topological-sort' target='_blank' class='topic-link text-blue-700'>Graphs (BFS/DFS/Union-Find/Topological Sort)</a> &middot; <span class='font-bold text-purple-700'>Sys Design:</span> <a href='systemdesign_topics.html#distributed-systems-concepts' target='_blank' class='topic-link text-purple-700'>Distributed Systems Concepts</a> (Idempotency, Sagas) &middot; <span class='font-bold text-green-700'>Tech:</span> <a href='react_topics.html#modern-react-v18-v19-latest' target='_blank' class='topic-link text-green-700'>Modern React (18/19)</a>" },
+                    { id: "w5-tue", text: "<span class='font-bold text-green-700'>Tech:</span> <a href='react_topics.html#the-under-the-hood-mechanics' target='_blank' class='topic-link text-green-700'>Under the Hood Mechanics</a> (Fiber, Reconciliation)" },
+                    { id: "w5-wed", text: "<span class='font-bold text-green-700'>Tech:</span> <a href='react_topics.html#core-hooks-state-v16-8' target='_blank' class='topic-link text-green-700'>Core Hooks &amp; State</a>" },
+                    { id: "w5-thu", text: "<span class='font-bold text-green-700'>Tech:</span> <a href='react_topics.html#performance-optimization' target='_blank' class='topic-link text-green-700'>Performance &amp; Optimization</a>" },
+                    { id: "w5-fri", text: "<span class='font-bold text-green-700'>Tech:</span> <a href='react_topics.html#component-patterns-new-legacy' target='_blank' class='topic-link text-green-700'>Component Patterns</a> + <a href='react_topics.html#ecosystem-data-routing' target='_blank' class='topic-link text-green-700'>Ecosystem, Data &amp; Routing</a> (combined)" }
+                ],
+                revision: [
+                    { id: "w5-lun-mon", text: "🔄 Recall last Friday: <a href='docker_topics.html#docker-compose-multi-container-apps' target='_blank' class='topic-link text-orange-800'>Docker Compose &amp; Multi-Container Apps</a>" },
+                    { id: "w5-lun-tue", text: "🔄 Recall yesterday: <a href='react_topics.html#modern-react-v18-v19-latest' target='_blank' class='topic-link text-orange-800'>React Modern React</a>" },
+                    { id: "w5-lun-wed", text: "🔄 Recall yesterday: <a href='react_topics.html#the-under-the-hood-mechanics' target='_blank' class='topic-link text-orange-800'>React Under the Hood Mechanics</a>" },
+                    { id: "w5-lun-thu", text: "🔄 Recall yesterday: <a href='react_topics.html#core-hooks-state-v16-8' target='_blank' class='topic-link text-orange-800'>React Core Hooks &amp; State</a>" },
+                    { id: "w5-lun-fri", text: "🔁 2-Week Recap &mdash; all of Week 3: <a href='angular_topics.html#modern-angular-v14-latest' target='_blank' class='topic-link text-orange-800'>Modern Angular</a>, <a href='angular_topics.html#core-architecture-legacy' target='_blank' class='topic-link text-orange-800'>Core Arch</a>, <a href='angular_topics.html#change-detection-performance' target='_blank' class='topic-link text-orange-800'>Change Detection</a>, <a href='angular_topics.html#rxjs-reactive-programming' target='_blank' class='topic-link text-orange-800'>RxJS</a>, <a href='angular_topics.html#dependency-injection-di' target='_blank' class='topic-link text-orange-800'>DI+Forms</a>" }
+                ],
+                weekend: [
+                    { id: "w5-sat", text: "<span class='font-bold text-red-600'>Saturday:</span> Full 45-minute System Design mock interview (whiteboard, talk out loud)." },
+                    { id: "w5-sun", text: "<span class='font-bold text-red-600'>Sunday:</span> Re-solve 2 Graph problems." }
+                ]
+            },
+            {
+                week: 6,
+                title: "Tries/Heaps, Docker (2nd pass), Final Polish",
+                monFri: [
+                    { id: "w6-mon", text: "<span class='font-bold text-blue-700'>DSA:</span> <a href='dsa_topics.html#tries-heaps-backtracking' target='_blank' class='topic-link text-blue-700'>Tries, Heaps &amp; Backtracking</a> &middot; <span class='font-bold text-purple-700'>Sys Design:</span> <a href='systemdesign_topics.html#design-patterns-case-studies-interview-framework' target='_blank' class='topic-link text-purple-700'>Design Patterns, Case Studies &amp; Interview Framework</a> &middot; <span class='font-bold text-rose-700'>Tech (2nd pass &mdash; weakest area):</span> <a href='docker_topics.html#orchestration-production' target='_blank' class='topic-link text-rose-700'>Orchestration &amp; Production</a>" },
+                    { id: "w6-tue", text: "<span class='font-bold text-green-700'>Tech:</span> General QA &mdash; flashcard blitz revisiting every category you flagged uncertain this week (spaced repetition across all tech files)." },
+                    { id: "w6-wed", text: "<span class='font-bold text-green-700'>Tech:</span> Full-stack integration review &mdash; verify your Spring Boot + MySQL + Docker Compose project runs end-to-end." },
+                    { id: "w6-thu", text: "<span class='font-bold text-purple-700'>Mock interview prep:</span> technical rapid-fire Q&amp;A + behavioral questions." },
+                    { id: "w6-fri", text: "Buffer / catch-up day for anything missed this week." }
+                ],
+                revision: [
+                    { id: "w6-lun-mon", text: "🔄 Recall last Friday: React <a href='react_topics.html#component-patterns-new-legacy' target='_blank' class='topic-link text-orange-800'>Component Patterns</a> + <a href='react_topics.html#ecosystem-data-routing' target='_blank' class='topic-link text-orange-800'>Ecosystem, Data &amp; Routing</a>" },
+                    { id: "w6-lun-tue", text: "🔄 Recall yesterday: <a href='docker_topics.html#orchestration-production' target='_blank' class='topic-link text-orange-800'>Docker Orchestration &amp; Production</a>" },
+                    { id: "w6-lun-wed", text: "🔁 2-Week Recap (gap sweep) &mdash; all of Week 4: <a href='docker_topics.html#core-concepts' target='_blank' class='topic-link text-orange-800'>Core Concepts</a>, <a href='docker_topics.html#dockerfile-image-building' target='_blank' class='topic-link text-orange-800'>Dockerfile</a>, <a href='docker_topics.html#networking' target='_blank' class='topic-link text-orange-800'>Networking</a>, <a href='docker_topics.html#volumes-storage' target='_blank' class='topic-link text-orange-800'>Volumes &amp; Storage</a>, <a href='docker_topics.html#docker-compose-multi-container-apps' target='_blank' class='topic-link text-orange-800'>Compose</a>" },
+                    { id: "w6-lun-thu", text: "🔄 Gap sweep: <a href='react_topics.html#performance-optimization' target='_blank' class='topic-link text-orange-800'>React Performance &amp; Optimization</a> (missed its day+1 slot back in Week 5)" },
+                    { id: "w6-lun-fri", text: "Free choice: re-drill whichever category still feels shakiest, across any tech file." }
+                ],
+                weekend: [
+                    { id: "w6-sat", text: "<span class='font-bold text-red-600'>Saturday:</span> Full 45-minute DSA mock interview (use Pramp or a friend)." },
+                    { id: "w6-sun", text: "<span class='font-bold text-red-600'>Sunday:</span> Final 45-minute System Design mock interview. Rest." }
+                ]
+            }
+        ];
+
+        const extensionData = [
+            {
+                week: 7,
+                title: "DSA (DP & Greedy), Java Deep Dive",
+                monFri: [
+                    { id: "e7-mon", text: "<span class='font-bold text-blue-700'>DSA:</span> <a href='dsa_topics.html#dynamic-programming-1-d-2-d' target='_blank' class='topic-link text-blue-700'>Dynamic Programming (1-D &amp; 2-D)</a>" },
+                    { id: "e7-tue", text: "<span class='font-bold text-blue-700'>DSA:</span> <a href='dsa_topics.html#greedy-intervals-advanced-graphs-bit-manipulation' target='_blank' class='topic-link text-blue-700'>Greedy, Intervals, Advanced Graphs &amp; Bit Manipulation</a>" },
+                    { id: "e7-wed", text: "<span class='font-bold text-green-700'>Tech:</span> Java &mdash; <a href='java_topics.html#modern-java-v9-to-v21' target='_blank' class='topic-link text-green-700'>Modern Java (v9 to v21+)</a>" },
+                    { id: "e7-thu", text: "<span class='font-bold text-green-700'>Tech:</span> Java &mdash; <a href='java_topics.html#jvm-internals-memory-management' target='_blank' class='topic-link text-green-700'>JVM Internals &amp; Memory Management</a>" },
+                    { id: "e7-fri", text: "<span class='font-bold text-green-700'>Tech:</span> Java &mdash; <a href='java_topics.html#core-oops-exceptions-design-patterns' target='_blank' class='topic-link text-green-700'>Core OOPs, Exceptions &amp; Design Patterns</a>" }
+                ],
+                revision: [
+                    { id: "e7-lun-mon", text: "Free choice: revisit your weakest core-plan category before starting the extension." },
+                    { id: "e7-lun-tue", text: "🔄 Recall yesterday: <a href='dsa_topics.html#dynamic-programming-1-d-2-d' target='_blank' class='topic-link text-orange-800'>DSA Dynamic Programming</a>" },
+                    { id: "e7-lun-wed", text: "🔄 Recall yesterday: <a href='dsa_topics.html#greedy-intervals-advanced-graphs-bit-manipulation' target='_blank' class='topic-link text-orange-800'>DSA Greedy, Intervals &amp; Advanced Graphs</a>" },
+                    { id: "e7-lun-thu", text: "🔄 Recall yesterday: <a href='java_topics.html#modern-java-v9-to-v21' target='_blank' class='topic-link text-orange-800'>Java Modern Java (v9-v21+)</a>" },
+                    { id: "e7-lun-fri", text: "🔄 Recall yesterday: <a href='java_topics.html#jvm-internals-memory-management' target='_blank' class='topic-link text-orange-800'>Java JVM Internals &amp; Memory Management</a>" }
+                ],
+                weekend: [
+                    { id: "e7-sat", text: "<span class='font-bold text-red-600'>Saturday:</span> Re-solve 2 DP problems from scratch, no hints." },
+                    { id: "e7-sun", text: "<span class='font-bold text-red-600'>Sunday:</span> Review Java flashcards; rest." }
+                ]
+            },
+            {
+                week: 8,
+                title: "Spring Boot 3.x, MySQL Ops, Advanced System Design",
+                monFri: [
+                    { id: "e8-mon", text: "<span class='font-bold text-green-700'>Tech:</span> Spring Boot &mdash; <a href='springboot_topics.html#spring-boot-3-x-modern-features' target='_blank' class='topic-link text-green-700'>Spring Boot 3.x &amp; Modern Features</a> (AOT, GraalVM, Virtual Threads)" },
+                    { id: "e8-tue", text: "<span class='font-bold text-green-700'>Tech:</span> Spring Boot &mdash; <a href='springboot_topics.html#testing-operations' target='_blank' class='topic-link text-green-700'>Testing &amp; Operations</a>" },
+                    { id: "e8-wed", text: "<span class='font-bold text-green-700'>Tech:</span> MySQL &mdash; <a href='mysql_topics.html#replication-scaling-administration' target='_blank' class='topic-link text-green-700'>Replication, Scaling &amp; Administration</a>" },
+                    { id: "e8-thu", text: "<span class='font-bold text-purple-700'>Sys Design:</span> <a href='systemdesign_topics.html#advanced-case-studies-scale-extension' target='_blank' class='topic-link text-purple-700'>Advanced Case Studies &amp; Scale</a> (Uber/Netflix/Snowflake-style)" },
+                    { id: "e8-fri", text: "Full mixed mock interview: 1 DSA + 1 System Design + rapid-fire questions across all 5 tech stacks." }
+                ],
+                revision: [
+                    { id: "e8-lun-mon", text: "🔄 Recall last Friday: <a href='java_topics.html#core-oops-exceptions-design-patterns' target='_blank' class='topic-link text-orange-800'>Java Core OOPs, Exceptions &amp; Design Patterns</a>" },
+                    { id: "e8-lun-tue", text: "🔄 Recall yesterday: <a href='springboot_topics.html#spring-boot-3-x-modern-features' target='_blank' class='topic-link text-orange-800'>Spring Boot 3.x &amp; Modern Features</a>" },
+                    { id: "e8-lun-wed", text: "🔄 Recall yesterday: <a href='springboot_topics.html#testing-operations' target='_blank' class='topic-link text-orange-800'>Spring Boot Testing &amp; Operations</a>" },
+                    { id: "e8-lun-thu", text: "🔄 Recall yesterday: <a href='mysql_topics.html#replication-scaling-administration' target='_blank' class='topic-link text-orange-800'>MySQL Replication, Scaling &amp; Administration</a>" },
+                    { id: "e8-lun-fri", text: "Mock-interview day &mdash; no separate lunch recall, use the extra time to warm up beforehand." }
+                ],
+                weekend: [
+                    { id: "e8-sat", text: "<span class='font-bold text-red-600'>Saturday:</span> Final full-length mock interview loop (DSA + Tech + System Design back-to-back)." },
+                    { id: "e8-sun", text: "<span class='font-bold text-red-600'>Sunday:</span> Rest. You've covered the full ~280-topic map." }
+                ]
+            }
+        ];
+
+        function renderSchedule(data, containerId, isFirstOpen) {
+            const container = document.getElementById(containerId);
+
+            data.forEach((week, index) => {
+                const isFirst = isFirstOpen && index === 0;
+                const accId = `${containerId}-week-${week.week}`;
+
+                const monFriHtml = week.monFri.map(item => `
+                    <label class="flex items-start space-x-3 p-3 bg-gray-50 rounded border border-gray-100 hover:bg-gray-100 cursor-pointer transition">
+                        <input type="checkbox" id="${item.id}" class="mt-1 h-5 w-5 text-blue-600 rounded border-gray-300 focus:ring-blue-500 task-checkbox">
+                        <span class="text-gray-700 text-sm md:text-base">${item.text}</span>
+                    </label>
+                `).join('');
+
+                const weekendHtml = week.weekend.map(item => `
+                    <label class="flex items-start space-x-3 p-3 bg-red-50 rounded border border-red-100 hover:bg-red-100 cursor-pointer transition">
+                        <input type="checkbox" id="${item.id}" class="mt-1 h-5 w-5 text-red-600 rounded border-red-300 focus:ring-red-500 task-checkbox">
+                        <span class="text-gray-700 text-sm md:text-base">${item.text}</span>
+                    </label>
+                `).join('');
+
+                const revisionHtml = (week.revision || []).map(item => `
+                    <label class="flex items-start space-x-3 p-3 bg-orange-50 rounded border border-orange-100 hover:bg-orange-100 cursor-pointer transition">
+                        <input type="checkbox" id="${item.id}" class="mt-1 h-5 w-5 text-orange-600 rounded border-orange-300 focus:ring-orange-500 task-checkbox">
+                        <span class="text-gray-700 text-sm md:text-base">${item.text}</span>
+                    </label>
+                `).join('');
+
+                const html = `
+                    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                        <button class="w-full flex justify-between items-center p-5 bg-white hover:bg-gray-50 transition focus:outline-none" onclick="toggleAccordion('${accId}')">
+                            <div class="flex items-center space-x-4">
+                                <span class="flex items-center justify-center w-10 h-10 rounded-full bg-blue-100 text-blue-700 font-bold text-lg">W${week.week}</span>
+                                <span class="text-lg md:text-xl font-bold text-gray-800 text-left">${week.title}</span>
+                            </div>
+                            <svg id="icon-${accId}" class="w-6 h-6 text-gray-500 chevron ${isFirst ? 'rotate-180' : ''}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+
+                        <div id="${accId}" class="accordion-content ${isFirst ? 'open' : ''}">
+                            <div class="p-5 pt-0 border-t border-gray-100">
+
+                                <h4 class="font-bold text-gray-800 mb-3 mt-4">Monday - Friday Focus</h4>
+                                <div class="space-y-2 mb-6">
+                                    ${monFriHtml}
+                                </div>
+
+                                <h4 class="font-bold text-gray-800 mb-3">🔄 Lunch Revision (Active Recall)</h4>
+                                <div class="space-y-2 mb-6">
+                                    ${revisionHtml}
+                                </div>
+
+                                <h4 class="font-bold text-gray-800 mb-3">Weekend Practice</h4>
+                                <div class="space-y-2">
+                                    ${weekendHtml}
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', html);
+            });
+        }
+
+        renderSchedule(scheduleData, 'schedule-container', true);
+        renderSchedule(extensionData, 'extension-container', false);
+
+        // Accordion toggle logic
+        function toggleAccordion(id) {
+            const content = document.getElementById(id);
+            const icon = document.getElementById('icon-' + id);
+
+            if (content.classList.contains('open')) {
+                content.classList.remove('open');
+                icon.classList.remove('rotate-180');
+            } else {
+                content.classList.add('open');
+                icon.classList.add('rotate-180');
+            }
+        }
+
+        // Local Storage functionality for checkboxes
+        document.addEventListener('DOMContentLoaded', () => {
+            const checkboxes = document.querySelectorAll('.task-checkbox');
+
+            // Load saved state
+            checkboxes.forEach(box => {
+                const savedState = localStorage.getItem(box.id);
+                if (savedState === 'true') {
+                    box.checked = true;
+                }
+
+                // Add event listener to save state on change
+                box.addEventListener('change', (e) => {
+                    localStorage.setItem(e.target.id, e.target.checked);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,760 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Week 6 DSA Solutions - Tries, Heaps & Backtracking</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .accordion-content {
+            transition: max-height 0.3s ease-out, opacity 0.3s ease-out;
+            max-height: 0;
+            opacity: 0;
+            overflow: hidden;
+        }
+        .accordion-content.open {
+            max-height: 4000px;
+            opacity: 1;
+        }
+        .chevron { transition: transform 0.3s ease; }
+        .rotate-180 { transform: rotate(180deg); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased p-4 md:p-8">
+
+    <div class="max-w-3xl mx-auto">
+
+        <header class="mb-6 text-center md:text-left border-b pb-4 border-slate-200">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-cyan-700 mb-2">Week 6 DSA Solutions</h1>
+            <p class="text-slate-600">Tries, Heaps &amp; Backtracking &mdash; written for someone brand new to DSA. Every checkbox here shares its saved state with <a href="dsa_topics.html" class="underline text-cyan-700">dsa_topics.html</a>.</p>
+            <div class="flex flex-wrap gap-2 mt-3 text-xs font-semibold">
+                <a href="#concepts-tries-heaps" class="px-2 py-1 rounded-full bg-cyan-100 text-cyan-800 hover:bg-cyan-200">Jump to: Tries &amp; Heaps Concepts</a>
+                <a href="#concepts-backtracking" class="px-2 py-1 rounded-full bg-cyan-100 text-cyan-800 hover:bg-cyan-200">Backtracking Concepts</a>
+                <a href="#problems" class="px-2 py-1 rounded-full bg-cyan-100 text-cyan-800 hover:bg-cyan-200">Problems</a>
+                <a href="#cheat-sheet" class="px-2 py-1 rounded-full bg-cyan-100 text-cyan-800 hover:bg-cyan-200">Cheat Sheet</a>
+            </div>
+        </header>
+
+        <!-- Beginner primer -->
+        <section class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6">
+            <h2 class="text-lg font-bold text-slate-800 mb-2">Before you start: what is "Time/Space Complexity"?</h2>
+            <p class="text-sm text-slate-700 mb-3">It's just a way of describing how much slower or more memory-hungry your code gets as the input <code class="bg-slate-100 px-1 rounded">n</code> grows &mdash; without needing to know the exact hardware. From fastest to slowest growth:</p>
+            <ul class="text-sm text-slate-700 space-y-1 ml-4 list-disc">
+                <li><strong>O(1) constant</strong> &mdash; same speed no matter the input size (e.g. reading <code class="bg-slate-100 px-1 rounded">arr[3]</code>).</li>
+                <li><strong>O(log n) logarithmic</strong> &mdash; cuts the problem in half each step (e.g. binary search).</li>
+                <li><strong>O(n) linear</strong> &mdash; one pass through the input (e.g. a single loop).</li>
+                <li><strong>O(n log n)</strong> &mdash; roughly "n passes, each doing a log-time operation" (e.g. efficient sorting).</li>
+                <li><strong>O(n&sup2;) quadratic</strong> &mdash; nested loops over the input (e.g. comparing every pair) &mdash; usually the thing we're trying to avoid.</li>
+                <li><strong>O(2&sup8;) / O(n!) exponential/factorial</strong> &mdash; trying every combination or arrangement &mdash; common (and expected) in Backtracking problems this week.</li>
+            </ul>
+            <p class="text-sm text-slate-700 mt-3">How to use each card below: try the problem yourself on LeetCode for 15&ndash;20 minutes first, <em>then</em> open the card and read Intuition &rarr; Approach &rarr; Code &rarr; Complexity in order. On LeetCode itself you never need to write imports &mdash; their Java template already has <code class="bg-slate-100 px-1 rounded">java.util.*</code> imported for you. Each code block below states explicitly whether an import is needed, in case you copy it into a local IDE instead.</p>
+        </section>
+
+        <!-- ══════════════════════════════════════ -->
+        <!-- CORE CONCEPTS & PATTERNS (read first)  -->
+        <!-- ══════════════════════════════════════ -->
+        <section id="concepts-tries-heaps" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6 scroll-mt-4">
+            <h2 class="text-xl font-bold text-slate-800 mb-3">🌲 Concept 1: Tries &amp; Heaps &mdash; Structures Built for One Fast Repeated Query</h2>
+            <p class="text-sm text-slate-700 mb-3">Sometimes a HashMap or plain array isn't the right tool &mdash; you need a structure custom-built for ONE specific repeated question. A Trie answers "does any word start with this prefix?" in O(prefix length), no matter how many words are stored. A Heap answers "what's the current min/max?" in O(1), and lets that answer update in O(log n) as elements come and go. Both beat redoing an O(n) scan every single time you ask.</p>
+
+            <div class="bg-amber-50 border-l-4 border-amber-400 rounded-r-lg p-4 mb-4 text-sm text-amber-900">
+                <p class="font-bold text-amber-800 mb-1">🔧 Real-World Analogy: Trie</p>
+                A phone contact app's search-as-you-type. As you type "J", "Jo", "Joh", the app doesn't rescan every contact from scratch each keystroke &mdash; it's walking down a tree where each level is one more typed letter, and every branch below the current node is a contact matching so far. That's a Trie.
+            </div>
+
+            <div class="bg-amber-50 border-l-4 border-amber-400 rounded-r-lg p-4 mb-4 text-sm text-amber-900">
+                <p class="font-bold text-amber-800 mb-1">🔧 Real-World Analogy: Heap</p>
+                A hospital ER's triage system. Patients aren't treated in arrival order (that's a plain Queue) &mdash; the MOST urgent patient is always seen next, even as newer patients keep arriving. A Heap keeps "the most urgent thing" instantly accessible at the top, no matter how many elements are added or removed.
+            </div>
+
+            <h3 class="font-bold text-slate-800 mb-2">Trie template (node + insert + search)</h3>
+            <pre class="bg-gray-900 text-gray-100 text-xs md:text-sm rounded-lg p-4 overflow-x-auto mb-3"><code>class TrieNode {
+    TrieNode[] children = new TrieNode[26]; // one slot per lowercase letter
+    boolean isEndOfWord = false;
+}
+
+class Trie {
+    private TrieNode root = new TrieNode();
+
+    public void insert(String word) {
+        TrieNode node = root;
+        for (char c : word.toCharArray()) {
+            int idx = c - 'a';
+            if (node.children[idx] == null) {
+                node.children[idx] = new TrieNode(); // create the path as we walk it
+            }
+            node = node.children[idx];
+        }
+        node.isEndOfWord = true; // mark where a complete word ends
+    }
+
+    public boolean search(String word) {
+        TrieNode node = root;
+        for (char c : word.toCharArray()) {
+            int idx = c - 'a';
+            if (node.children[idx] == null) return false; // path doesn't exist
+            node = node.children[idx];
+        }
+        return node.isEndOfWord; // must be a COMPLETE word, not just a prefix
+    }
+}</code></pre>
+
+            <h3 class="font-bold text-slate-800 mb-2">Heap / PriorityQueue basics</h3>
+            <pre class="bg-gray-900 text-gray-100 text-xs md:text-sm rounded-lg p-4 overflow-x-auto mb-3"><code>// Min-Heap by default in Java — smallest element always on top
+PriorityQueue&lt;Integer&gt; minHeap = new PriorityQueue&lt;&gt;();
+minHeap.offer(5);
+minHeap.offer(1);
+minHeap.offer(3);
+int smallest = minHeap.poll(); // 1 — removes and returns the current minimum
+
+// Max-Heap: flip the comparison
+PriorityQueue&lt;Integer&gt; maxHeap = new PriorityQueue&lt;&gt;((a, b) -&gt; b - a);</code></pre>
+
+            <p class="text-sm text-slate-700 mb-3">Used in: Implement Trie, Design Add and Search Words (Trie); Kth Largest Element in a Stream/Array, Find Median from Data Stream, Task Scheduler (Heap).</p>
+
+            <div class="bg-violet-50 border border-violet-100 rounded-lg p-3">
+                <h4 class="font-bold text-violet-800 text-xs mb-1">⏱ Complexity</h4>
+                <p class="text-xs text-violet-900 leading-relaxed">Trie insert/search: O(L), L = word length &mdash; completely independent of how many other words are stored. Heap offer/poll: O(log n) each; peek (looking at the top without removing) is O(1).</p>
+            </div>
+        </section>
+
+        <section id="concepts-backtracking" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6 scroll-mt-4">
+            <h2 class="text-xl font-bold text-slate-800 mb-3">🔙 Concept 2: Backtracking &mdash; Trying Every Possibility, Intelligently</h2>
+            <p class="text-sm text-slate-700 mb-3">Backtracking systematically generates or searches every valid combination/arrangement, without missing any and without wastefully continuing down a path that's already doomed. The core loop: make a choice, recurse into everything that choice leads to, then UNDO the choice ("backtrack") before trying the next one &mdash; so every branch starts from a clean slate.</p>
+
+            <div class="bg-amber-50 border-l-4 border-amber-400 rounded-r-lg p-4 mb-4 text-sm text-amber-900">
+                <p class="font-bold text-amber-800 mb-1">🔧 Real-World Analogy</p>
+                Solving a maze with a pencil, trying every path, but ERASING your pencil marks the moment you hit a dead end, before trying the next direction from the last fork. If you didn't erase, you'd think paths were blocked that actually aren't. That "erase and try the next option" step is backtracking's namesake move.
+            </div>
+
+            <h3 class="font-bold text-slate-800 mb-2">The general template</h3>
+            <pre class="bg-gray-900 text-gray-100 text-xs md:text-sm rounded-lg p-4 overflow-x-auto mb-3"><code>void backtrack(List&lt;Integer&gt; currentPath, /* remaining choices / state */) {
+    if (/* currentPath is a complete valid answer */) {
+        result.add(new ArrayList&lt;&gt;(currentPath)); // copy — currentPath keeps mutating
+        return;
+    }
+    for (/* each choice available right now */) {
+        currentPath.add(choice);         // make the choice
+        backtrack(currentPath, /* ... */); // explore everything that follows from it
+        currentPath.remove(currentPath.size() - 1); // undo the choice — "backtrack"
+    }
+}</code></pre>
+            <p class="text-sm text-slate-700 mb-3">Used in: Subsets, Permutations, Combination Sum, Word Search, N-Queens.</p>
+
+            <div class="bg-emerald-50 border-l-4 border-emerald-400 rounded-r-lg p-4 mb-4 text-sm text-emerald-900">
+                <p class="font-bold text-emerald-800 mb-1">💡 Key Insight</p>
+                Backtracking is inherently exponential in the worst case &mdash; O(2&#8319;) for subset-style problems (each element in or out), O(n!) for permutation-style problems &mdash; because you really are visiting every valid answer. The goal isn't to beat that (it's mathematically necessary), it's to prune dead branches as early as possible so you never waste time exploring paths that can't lead anywhere valid.
+            </div>
+
+            <div class="bg-violet-50 border border-violet-100 rounded-lg p-3">
+                <h4 class="font-bold text-violet-800 text-xs mb-1">⏱ Complexity</h4>
+                <p class="text-xs text-violet-900 leading-relaxed">Varies by problem, but always exponential or factorial in the worst case &mdash; the specific complexity for each problem is broken out in its own card below, since it depends on exactly what's being enumerated.</p>
+            </div>
+        </section>
+
+        <h2 id="problems" class="text-xl font-bold text-slate-800 mb-3 scroll-mt-4">🧩 Now the Problems</h2>
+        <div id="cards-container" class="space-y-4 mb-6"></div>
+
+        <!-- ══════════════════════════════════════ -->
+        <!-- PATTERNS CHEAT SHEET                   -->
+        <!-- ══════════════════════════════════════ -->
+        <section id="cheat-sheet" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 mb-6 scroll-mt-4">
+            <h2 class="text-lg font-bold text-slate-800 mb-3">📋 Patterns Cheat Sheet &mdash; Week 6</h2>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left border-collapse">
+                    <thead>
+                        <tr class="bg-slate-100 text-slate-700">
+                            <th class="p-2 border border-slate-200">Pattern</th>
+                            <th class="p-2 border border-slate-200">Data Structure</th>
+                            <th class="p-2 border border-slate-200">When to Use</th>
+                            <th class="p-2 border border-slate-200">Problems</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-slate-700">
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Prefix Tree</td>
+                            <td class="p-2 border border-slate-200">Trie (array of children per node)</td>
+                            <td class="p-2 border border-slate-200">Repeated "does this prefix/word exist?" queries</td>
+                            <td class="p-2 border border-slate-200">Implement Trie, Design Add and Search Words</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Bounded Min-Heap</td>
+                            <td class="p-2 border border-slate-200">PriorityQueue, capped at size k</td>
+                            <td class="p-2 border border-slate-200">"Top k largest" seen so far, streaming or static</td>
+                            <td class="p-2 border border-slate-200">Kth Largest Element in a Stream/Array</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Two Heaps</td>
+                            <td class="p-2 border border-slate-200">Max-Heap (lower half) + Min-Heap (upper half)</td>
+                            <td class="p-2 border border-slate-200">Running median over a stream</td>
+                            <td class="p-2 border border-slate-200">Find Median from Data Stream</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Greedy + Max-Heap</td>
+                            <td class="p-2 border border-slate-200">PriorityQueue over counts</td>
+                            <td class="p-2 border border-slate-200">Always act on the most-constrained item first</td>
+                            <td class="p-2 border border-slate-200">Task Scheduler</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Include/Exclude Backtracking</td>
+                            <td class="p-2 border border-slate-200">Recursion + path list</td>
+                            <td class="p-2 border border-slate-200">Generate all subsets</td>
+                            <td class="p-2 border border-slate-200">Subsets</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Used-Set Backtracking</td>
+                            <td class="p-2 border border-slate-200">Recursion + boolean[] used</td>
+                            <td class="p-2 border border-slate-200">Generate all orderings/arrangements</td>
+                            <td class="p-2 border border-slate-200">Permutations</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Reuse-Allowed Backtracking</td>
+                            <td class="p-2 border border-slate-200">Recursion + remaining target</td>
+                            <td class="p-2 border border-slate-200">Combinations that sum to a target, elements reusable</td>
+                            <td class="p-2 border border-slate-200">Combination Sum</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Grid Backtracking</td>
+                            <td class="p-2 border border-slate-200">In-place cell marking</td>
+                            <td class="p-2 border border-slate-200">Trace a path through a grid without reusing cells</td>
+                            <td class="p-2 border border-slate-200">Word Search</td>
+                        </tr>
+                        <tr>
+                            <td class="p-2 border border-slate-200 font-semibold">Constraint-Set Backtracking</td>
+                            <td class="p-2 border border-slate-200">boolean[] per constraint (col, 2 diagonals)</td>
+                            <td class="p-2 border border-slate-200">Placement problems with pairwise conflict rules</td>
+                            <td class="p-2 border border-slate-200">N-Queens</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="bg-emerald-50 border-l-4 border-emerald-400 rounded-r-lg p-4 mt-4 text-sm text-emerald-900">
+                <p class="font-bold text-emerald-800 mb-1">💡 Key Insight</p>
+                Tries and Heaps both trade a bit of setup complexity for making ONE specific query type nearly free, forever after. Backtracking trades the opposite way: it accepts exponential worst-case cost up front, because for these problems there's no shortcut &mdash; the only way to know all valid answers is to actually generate them, so the real skill is pruning invalid branches as early as possible.
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const problems = [
+            {
+                checkboxId: "dsa-topic-5-0",
+                anchor: "implement-trie-prefix-tree",
+                title: "Implement Trie (Prefix Tree)",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [{ label: "LeetCode: Implement Trie (Prefix Tree)", url: "https://leetcode.com/problems/implement-trie-prefix-tree/" }],
+                intuition: "Covered fully in the concept section: build a tree where each edge represents one character, and any path from the root spells out a prefix. A boolean flag marks nodes where a complete inserted word ends, distinguishing \"this is a full word\" from \"this is just a prefix of something longer.\"",
+                approach: [
+                    "TrieNode holds an array of 26 children (one per lowercase letter) and a boolean isEndOfWord.",
+                    "insert(word): walk from root, creating any missing child nodes along the way; mark the final node's isEndOfWord = true.",
+                    "search(word): walk from root following existing children; if any expected child is missing, return false. If the walk completes, return whether that final node isEndOfWord (must be a complete word, not just a prefix of something else).",
+                    "startsWith(prefix): identical walk to search, but return true as long as the path exists — regardless of isEndOfWord."
+                ],
+                code: `// no imports needed — only a plain TrieNode[] array is used here
+class Trie {
+    class TrieNode {
+        TrieNode[] children = new TrieNode[26];
+        boolean isEndOfWord = false;
+    }
+
+    private TrieNode root = new TrieNode();
+
+    public void insert(String word) {
+        TrieNode node = root;
+        for (char c : word.toCharArray()) {
+            int idx = c - 'a';
+            if (node.children[idx] == null) {
+                node.children[idx] = new TrieNode();
+            }
+            node = node.children[idx];
+        }
+        node.isEndOfWord = true;
+    }
+
+    public boolean search(String word) {
+        TrieNode node = find(word);
+        return node != null && node.isEndOfWord;
+    }
+
+    public boolean startsWith(String prefix) {
+        return find(prefix) != null;
+    }
+
+    private TrieNode find(String s) {
+        TrieNode node = root;
+        for (char c : s.toCharArray()) {
+            int idx = c - 'a';
+            if (node.children[idx] == null) return null;
+            node = node.children[idx];
+        }
+        return node;
+    }
+}`,
+                time: "insert / search / startsWith are all O(L), L = length of the word/prefix — independent of how many words are already stored.",
+                space: "O(total characters across all inserted words) worst case, since shared prefixes reuse the same nodes instead of duplicating them."
+            },
+            {
+                checkboxId: "dsa-topic-5-1",
+                anchor: "design-add-and-search-words-data-structure",
+                title: "Design Add and Search Words Data Structure",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [{ label: "LeetCode: Design Add and Search Words Data Structure", url: "https://leetcode.com/problems/design-add-and-search-words-data-structure/" }],
+                intuition: "Same Trie as above, but search() must also support '.' as a wildcard matching ANY single character. A plain iterative walk can't handle \"try every possible branch,\" so search becomes a small recursive DFS: at a normal letter, follow that one specific child (or fail if it's missing); at a '.', try ALL 26 children and succeed if ANY of them leads to a match for the rest of the word.",
+                approach: [
+                    "addWord(word): identical to the plain Trie's insert() above.",
+                    "search(word): recursive helper dfs(node, index). Base case — if index == word.length(), return node.isEndOfWord.",
+                    "If word.charAt(index) is a normal letter: follow that specific child if it exists and recurse with index+1; return false if the child doesn't exist.",
+                    "If word.charAt(index) is '.': try every non-null child; return true if ANY of them leads to a successful match for the remaining suffix."
+                ],
+                code: `// no imports needed — only a plain TrieNode[] array is used here
+class WordDictionary {
+    class TrieNode {
+        TrieNode[] children = new TrieNode[26];
+        boolean isEndOfWord = false;
+    }
+
+    private TrieNode root = new TrieNode();
+
+    public void addWord(String word) {
+        TrieNode node = root;
+        for (char c : word.toCharArray()) {
+            int idx = c - 'a';
+            if (node.children[idx] == null) {
+                node.children[idx] = new TrieNode();
+            }
+            node = node.children[idx];
+        }
+        node.isEndOfWord = true;
+    }
+
+    public boolean search(String word) {
+        return dfs(root, word, 0);
+    }
+
+    private boolean dfs(TrieNode node, String word, int index) {
+        if (index == word.length()) return node.isEndOfWord;
+
+        char c = word.charAt(index);
+        if (c == '.') {
+            for (TrieNode child : node.children) {
+                if (child != null && dfs(child, word, index + 1)) {
+                    return true; // any matching branch is enough
+                }
+            }
+            return false;
+        } else {
+            int idx = c - 'a';
+            return node.children[idx] != null && dfs(node.children[idx], word, index + 1);
+        }
+    }
+}`,
+                time: "addWord: O(L). search: O(L) with no wildcards, but O(26<sup>k</sup> &middot; L) worst case with k wildcards, since each wildcard can branch into up to 26 paths.",
+                space: "Same as a plain Trie: O(total characters across all added words), plus O(L) recursion depth per search call."
+            },
+            {
+                checkboxId: "dsa-topic-5-2",
+                anchor: "kth-largest-element-in-a-stream-array",
+                title: "Kth Largest Element in a Stream &amp; in an Array",
+                badges: [{ text: "Easy/Medium", color: "amber" }],
+                links: [
+                    { label: "LeetCode: Kth Largest Element in a Stream", url: "https://leetcode.com/problems/kth-largest-element-in-a-stream/" },
+                    { label: "LeetCode: Kth Largest Element in an Array", url: "https://leetcode.com/problems/kth-largest-element-in-an-array/" }
+                ],
+                intuition: "<strong>In a Stream</strong> (numbers keep arriving, and you repeatedly need \"what's the k-th largest so far?\"): keep a MIN-heap capped at size k. Whenever a new number arrives, add it, and if the heap grows past size k, remove the smallest. The heap's top (the smallest of the current k largest) IS the answer, always, after every insert. <strong>In an Array</strong> (a fixed one-shot array, find the k-th largest once): the exact same min-heap-of-size-k trick works directly.",
+                approach: [
+                    "<strong>Stream:</strong> maintain a min-heap, pre-filled with the initial nums array trimmed to size k. On add(val): offer val, then poll the smallest if size now exceeds k. Return heap.peek() (the current k-th largest) after every add.",
+                    "<strong>Array:</strong> create a min-heap. For each number: offer it, and if the heap's size exceeds k, poll (removing the smallest). After processing every number, heap.peek() is the k-th largest."
+                ],
+                code: `import java.util.*; // only needed if running outside LeetCode
+
+// Kth Largest Element in a Stream
+class KthLargest {
+    private PriorityQueue&lt;Integer&gt; minHeap = new PriorityQueue&lt;&gt;();
+    private int k;
+
+    public KthLargest(int k, int[] nums) {
+        this.k = k;
+        for (int num : nums) add(num);
+    }
+
+    public int add(int val) {
+        minHeap.offer(val);
+        if (minHeap.size() &gt; k) {
+            minHeap.poll(); // discard the smallest — it can't be in the top k anymore
+        }
+        return minHeap.peek(); // smallest of the current top k == the k-th largest
+    }
+}
+
+// Kth Largest Element in an Array (min-heap approach)
+public int findKthLargest(int[] nums, int k) {
+    PriorityQueue&lt;Integer&gt; minHeap = new PriorityQueue&lt;&gt;();
+    for (int num : nums) {
+        minHeap.offer(num);
+        if (minHeap.size() &gt; k) {
+            minHeap.poll();
+        }
+    }
+    return minHeap.peek();
+}`,
+                time: "Stream: each add() is O(log k). Array: O(n log k) for n numbers, each heap op O(log k) — much better than fully sorting (O(n log n)) when k is small.",
+                space: "Both O(k) — the heap never holds more than k elements at once."
+            },
+            {
+                checkboxId: "dsa-topic-5-3",
+                anchor: "find-median-from-data-stream-two-heaps",
+                title: "Find Median from Data Stream (Two Heaps)",
+                badges: [{ text: "Hard", color: "rose" }],
+                links: [{ label: "LeetCode: Find Median from Data Stream", url: "https://leetcode.com/problems/find-median-from-data-stream/" }],
+                intuition: "The median splits the data exactly in half. Maintain TWO heaps: a MAX-heap holding the SMALLER half of the numbers seen so far (its top is the largest of that small half), and a MIN-heap holding the LARGER half (its top is the smallest of that large half). Keep the two heaps balanced in size (differing by at most 1). The median is then either the max-heap's top (if it has one extra element), or the average of both tops (if the sizes are equal) — no sorting required at any point.",
+                approach: [
+                    "maxHeap holds the smaller half (ordered so its largest element is on top); minHeap holds the larger half (ordered so its smallest element is on top).",
+                    "addNum(num): always add to maxHeap first, then immediately move maxHeap's top over to minHeap — this keeps every number in maxHeap &le; every number in minHeap, maintaining the split.",
+                    "If minHeap now has more elements than maxHeap, move minHeap's top back to maxHeap — rebalancing so the sizes never differ by more than 1.",
+                    "findMedian(): if maxHeap has more elements, return its top. Otherwise (equal sizes), return the average of both tops."
+                ],
+                code: `import java.util.*; // only needed if running outside LeetCode
+
+class MedianFinder {
+    private PriorityQueue&lt;Integer&gt; maxHeap = new PriorityQueue&lt;&gt;((a, b) -&gt; b - a); // smaller half
+    private PriorityQueue&lt;Integer&gt; minHeap = new PriorityQueue&lt;&gt;();                  // larger half
+
+    public void addNum(int num) {
+        maxHeap.offer(num);
+        minHeap.offer(maxHeap.poll()); // shuttle the largest of the small half over
+
+        if (minHeap.size() &gt; maxHeap.size()) {
+            maxHeap.offer(minHeap.poll()); // rebalance — keep sizes within 1 of each other
+        }
+    }
+
+    public double findMedian() {
+        if (maxHeap.size() &gt; minHeap.size()) {
+            return maxHeap.peek();
+        }
+        return (maxHeap.peek() + minHeap.peek()) / 2.0;
+    }
+}`,
+                time: "addNum: O(log n) — a constant number of heap operations. findMedian: O(1) — just peeking at the tops.",
+                space: "O(n) — together, both heaps hold every number that's ever been added."
+            },
+            {
+                checkboxId: "dsa-topic-5-4",
+                anchor: "task-scheduler-heap-greedy",
+                title: "Task Scheduler (Heap + Greedy)",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [{ label: "LeetCode: Task Scheduler", url: "https://leetcode.com/problems/task-scheduler/" }],
+                intuition: "Schedule tasks (each takes 1 unit of time) with a mandatory cooling period `n` between two occurrences of the SAME task type, minimizing total time (idle slots allowed). Greedy idea: always run whichever remaining task has the HIGHEST remaining count first — that spreads out the most frequent task as early as possible, since it's the one most likely to force idle time later if delayed. A max-heap of task counts gives you \"the most frequent remaining task\" in O(log 26) at every step, since there are at most 26 task types.",
+                approach: [
+                    "Count each task's frequency into a 26-slot array, load all non-zero counts into a max-heap.",
+                    "Repeat in rounds of size (n+1): each round, pop up to n+1 of the most-frequent-remaining tasks, decrement their counts, and set aside any that still have count &gt; 0.",
+                    "Push the set-aside counts back into the heap after the round.",
+                    "Add to the total time: the number of tasks actually run this round if the heap is now empty (no idle needed at the very end), otherwise the full n+1 (idle slots included, since more work remains).",
+                    "Continue until the heap is empty; return the total time."
+                ],
+                code: `import java.util.*; // only needed if running outside LeetCode
+
+public int leastInterval(char[] tasks, int n) {
+    int[] counts = new int[26];
+    for (char task : tasks) counts[task - 'A']++;
+
+    PriorityQueue&lt;Integer&gt; maxHeap = new PriorityQueue&lt;&gt;((a, b) -&gt; b - a);
+    for (int count : counts) {
+        if (count &gt; 0) maxHeap.offer(count);
+    }
+
+    int time = 0;
+    while (!maxHeap.isEmpty()) {
+        List&lt;Integer&gt; usedThisRound = new ArrayList&lt;&gt;();
+        int slotsFilled = 0;
+
+        for (int i = 0; i &lt;= n; i++) { // one full cooling cycle
+            if (!maxHeap.isEmpty()) {
+                int count = maxHeap.poll();
+                if (count &gt; 1) usedThisRound.add(count - 1); // still has occurrences left
+                slotsFilled++;
+            }
+            if (maxHeap.isEmpty() && usedThisRound.isEmpty()) break; // nothing left at all
+        }
+
+        for (int count : usedThisRound) maxHeap.offer(count); // push remainders back
+        time += maxHeap.isEmpty() ? slotsFilled : n + 1; // idle time only if more work remains
+    }
+
+    return time;
+}`,
+                time: "O(T) where T = total number of tasks — the heap only ever holds at most 26 entries (one per task type), so each heap operation is O(log 26) = O(1), across O(T) rounds/operations total.",
+                space: "O(1) — the counts array and heap are both bounded by 26, a constant regardless of input size."
+            },
+            {
+                checkboxId: "dsa-topic-5-5",
+                anchor: "subsets-permutations-combination-sum",
+                title: "Subsets, Permutations &amp; Combination Sum",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [
+                    { label: "LeetCode: Subsets", url: "https://leetcode.com/problems/subsets/" },
+                    { label: "LeetCode: Permutations", url: "https://leetcode.com/problems/permutations/" },
+                    { label: "LeetCode: Combination Sum", url: "https://leetcode.com/problems/combination-sum/" }
+                ],
+                intuition: "All three are direct applications of the backtracking template above, differing only in what counts as \"a choice\" and when a path is \"complete.\" <strong>Subsets:</strong> every element is independently included or excluded — every recursive call itself represents a valid subset, not just the leaves. <strong>Permutations:</strong> build sequences using every number exactly once — try every number NOT already used in the current path; complete when the path's length matches the input's. <strong>Combination Sum:</strong> build sequences summing exactly to a target where the SAME number can be reused unlimited times — try every number from the current position onward (never backward, which is what prevents duplicate combinations like [2,3] and [3,2]); complete when the remaining target hits exactly 0, prune the instant it goes negative.",
+                approach: [
+                    "<strong>Subsets:</strong> backtrack with a `start` index and the current path. At every call (not just the end), add a COPY of the current path to the result. Loop i from start to n-1: add nums[i], recurse with start=i+1, then remove nums[i] (backtrack).",
+                    "<strong>Permutations:</strong> backtrack with the current path and a `used` boolean array. Base case: path.size() == nums.length, record a copy, return. For every unused index: mark used, add to path, recurse, then unmark and remove (backtrack).",
+                    "<strong>Combination Sum:</strong> backtrack with a `start` index, current path, and remaining target. If remaining == 0, record a copy, return. If remaining &lt; 0, prune (stop this branch). Loop i from start to n-1 (reuse allowed, so recurse with start=i, not i+1): add candidates[i], recurse with reduced remaining, then remove (backtrack)."
+                ],
+                code: `import java.util.*; // only needed if running outside LeetCode
+
+// Subsets
+public List&lt;List&lt;Integer&gt;&gt; subsets(int[] nums) {
+    List&lt;List&lt;Integer&gt;&gt; result = new ArrayList&lt;&gt;();
+    backtrackSubsets(nums, 0, new ArrayList&lt;&gt;(), result);
+    return result;
+}
+
+private void backtrackSubsets(int[] nums, int start, List&lt;Integer&gt; path, List&lt;List&lt;Integer&gt;&gt; result) {
+    result.add(new ArrayList&lt;&gt;(path)); // every state along the way is a valid subset
+
+    for (int i = start; i &lt; nums.length; i++) {
+        path.add(nums[i]);
+        backtrackSubsets(nums, i + 1, path, result);
+        path.remove(path.size() - 1); // backtrack
+    }
+}
+
+// Permutations
+public List&lt;List&lt;Integer&gt;&gt; permute(int[] nums) {
+    List&lt;List&lt;Integer&gt;&gt; result = new ArrayList&lt;&gt;();
+    backtrackPermute(nums, new ArrayList&lt;&gt;(), new boolean[nums.length], result);
+    return result;
+}
+
+private void backtrackPermute(int[] nums, List&lt;Integer&gt; path, boolean[] used, List&lt;List&lt;Integer&gt;&gt; result) {
+    if (path.size() == nums.length) {
+        result.add(new ArrayList&lt;&gt;(path));
+        return;
+    }
+    for (int i = 0; i &lt; nums.length; i++) {
+        if (used[i]) continue;
+        used[i] = true;
+        path.add(nums[i]);
+        backtrackPermute(nums, path, used, result);
+        used[i] = false;
+        path.remove(path.size() - 1); // backtrack
+    }
+}
+
+// Combination Sum
+public List&lt;List&lt;Integer&gt;&gt; combinationSum(int[] candidates, int target) {
+    List&lt;List&lt;Integer&gt;&gt; result = new ArrayList&lt;&gt;();
+    backtrackCombo(candidates, target, 0, new ArrayList&lt;&gt;(), result);
+    return result;
+}
+
+private void backtrackCombo(int[] candidates, int remaining, int start, List&lt;Integer&gt; path, List&lt;List&lt;Integer&gt;&gt; result) {
+    if (remaining == 0) {
+        result.add(new ArrayList&lt;&gt;(path));
+        return;
+    }
+    if (remaining &lt; 0) return; // overshoot — prune this branch
+
+    for (int i = start; i &lt; candidates.length; i++) {
+        path.add(candidates[i]);
+        backtrackCombo(candidates, remaining - candidates[i], i, path, result); // i, not i+1 — reuse allowed
+        path.remove(path.size() - 1); // backtrack
+    }
+}`,
+                time: "Subsets: O(2<sup>n</sup> &middot; n) — 2<sup>n</sup> subsets exist, each O(n) to copy into the result. Permutations: O(n! &middot; n) — n! permutations, each O(n) to copy. Combination Sum: O(2<sup>target</sup>) worst case in branches explored, though pruning on `remaining &lt; 0` cuts this down substantially in practice.",
+                space: "All three: O(n) (or O(target) for Combination Sum) for the recursion depth/current path, not counting the output itself."
+            },
+            {
+                checkboxId: "dsa-topic-5-6",
+                anchor: "word-search-backtracking-on-grid",
+                title: "Word Search (Backtracking on Grid)",
+                badges: [{ text: "Medium", color: "amber" }],
+                links: [{ label: "LeetCode: Word Search", url: "https://leetcode.com/problems/word-search/" }],
+                intuition: "Check whether a word can be traced through adjacent grid cells (up/down/left/right), never reusing the same cell twice within one trace. This combines backtracking with Week 5's grid-DFS pattern: try starting the search from every cell; at each step, if the current cell matches the word's next required letter, temporarily mark it as \"in use\" (so the trace can't loop back onto itself), recurse into all 4 neighbors for the NEXT letter, and afterward un-mark the cell (backtrack) before trying a different starting point or direction.",
+                approach: [
+                    "For every cell in the grid, attempt dfs(row, col, wordIndex=0); if any attempt succeeds, return true.",
+                    "dfs(row, col, index): if index == word.length(), the whole word matched — return true. If out of bounds, the cell doesn't match word.charAt(index), or the cell is already in use for this trace, return false.",
+                    "Temporarily mark the cell as used (e.g. overwrite it with a sentinel character).",
+                    "Recurse into all 4 neighbors with index+1; if ANY neighbor's recursion succeeds, propagate true.",
+                    "Restore the cell before returning — the backtrack step, letting other traces reuse this cell."
+                ],
+                code: `// no imports needed — mutates the input board in place instead of a separate visited grid
+public boolean exist(char[][] board, String word) {
+    int rows = board.length, cols = board[0].length;
+
+    for (int r = 0; r &lt; rows; r++) {
+        for (int c = 0; c &lt; cols; c++) {
+            if (dfs(board, word, r, c, 0)) return true;
+        }
+    }
+    return false;
+}
+
+private boolean dfs(char[][] board, String word, int r, int c, int index) {
+    if (index == word.length()) return true; // matched every letter
+
+    if (r &lt; 0 || r &gt;= board.length || c &lt; 0 || c &gt;= board[0].length
+        || board[r][c] != word.charAt(index)) {
+        return false;
+    }
+
+    char temp = board[r][c];
+    board[r][c] = '#'; // mark as "in use" for this trace
+
+    boolean found = dfs(board, word, r + 1, c, index + 1)
+        || dfs(board, word, r - 1, c, index + 1)
+        || dfs(board, word, r, c + 1, index + 1)
+        || dfs(board, word, r, c - 1, index + 1);
+
+    board[r][c] = temp; // backtrack — restore the cell for other traces
+
+    return found;
+}`,
+                time: "O(m &middot; n &middot; 4<sup>L</sup>) worst case — try every cell as a starting point (m&middot;n), and from each, explore up to 4 directions per letter of the word (length L).",
+                space: "O(L) recursion stack, L = word length (plus O(1) extra for temporarily modifying the board in place — no separate visited structure needed)."
+            },
+            {
+                checkboxId: "dsa-topic-5-7",
+                anchor: "n-queens",
+                title: "N-Queens",
+                badges: [{ text: "Hard", color: "rose" }],
+                links: [{ label: "LeetCode: N-Queens", url: "https://leetcode.com/problems/n-queens/" }],
+                intuition: "Place n queens on an n&times;n board so none attack each other (no shared row, column, or diagonal). Since two queens can never share a row, simplify to \"place exactly one queen per row\" — backtrack row by row, and at each row, try every column; a placement is valid if no previously-placed queen shares that column or either diagonal. Track used columns/diagonals with boolean arrays for O(1) validity checks instead of re-scanning every placed queen each time.",
+                approach: [
+                    "Backtrack with the current row, plus three tracking arrays: usedCols, usedDiag1 (cells where row-col is constant), usedDiag2 (cells where row+col is constant).",
+                    "Base case: if row == n, a complete valid placement was found — record it, return.",
+                    "For every column in the current row: skip if that column or either diagonal through (row, col) is already used.",
+                    "Otherwise, mark column/diag1/diag2 used, place the queen, recurse into row+1.",
+                    "After the recursive call returns, un-mark column/diag1/diag2 and remove the queen (backtrack) before trying the next column."
+                ],
+                code: `import java.util.*; // only needed if running outside LeetCode
+
+public List&lt;List&lt;String&gt;&gt; solveNQueens(int n) {
+    List&lt;List&lt;String&gt;&gt; result = new ArrayList&lt;&gt;();
+    char[][] board = new char[n][n];
+    for (char[] row : board) Arrays.fill(row, '.');
+
+    backtrack(board, 0, n, new boolean[n], new boolean[2 * n], new boolean[2 * n], result);
+    return result;
+}
+
+private void backtrack(char[][] board, int row, int n,
+                        boolean[] usedCols, boolean[] usedDiag1, boolean[] usedDiag2,
+                        List&lt;List&lt;String&gt;&gt; result) {
+    if (row == n) {
+        result.add(buildBoard(board));
+        return;
+    }
+
+    for (int col = 0; col &lt; n; col++) {
+        int d1 = row - col + n; // shift to keep the index non-negative
+        int d2 = row + col;
+        if (usedCols[col] || usedDiag1[d1] || usedDiag2[d2]) continue;
+
+        usedCols[col] = usedDiag1[d1] = usedDiag2[d2] = true;
+        board[row][col] = 'Q';
+
+        backtrack(board, row + 1, n, usedCols, usedDiag1, usedDiag2, result);
+
+        usedCols[col] = usedDiag1[d1] = usedDiag2[d2] = false; // backtrack
+        board[row][col] = '.';
+    }
+}
+
+private List&lt;String&gt; buildBoard(char[][] board) {
+    List&lt;String&gt; rows = new ArrayList&lt;&gt;();
+    for (char[] row : board) rows.add(new String(row));
+    return rows;
+}`,
+                time: "O(n!) worst case — row 0 has n column choices, row 1 has at most n-1 remaining valid choices, and so on, though diagonal/column pruning cuts this down substantially versus a naive O(n&#8319;) brute force with no pruning at all.",
+                space: "O(n&sup2;) for the board, plus O(n) for the tracking arrays and recursion depth."
+            }
+        ];
+
+        const container = document.getElementById('cards-container');
+
+        problems.forEach((p, index) => {
+            const isFirst = index === 0;
+            const accId = `card-${p.anchor}`;
+
+            const badgesHtml = p.badges.map(b => `<span class="text-xs font-semibold px-2 py-1 rounded-full bg-${b.color}-100 text-${b.color}-800">${b.text}</span>`).join(' ');
+            const linksHtml = p.links.map(l => `<a href="${l.url}" target="_blank" class="text-xs underline decoration-dotted text-cyan-700 hover:text-cyan-900">${l.label} ↗</a>`).join(' &middot; ');
+            const approachHtml = p.approach.map(step => `<li class="mb-1">${step}</li>`).join('');
+
+            const html = `
+                <div id="${p.anchor}" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden scroll-mt-4">
+                    <button class="w-full flex justify-between items-center p-4 md:p-5 bg-white hover:bg-slate-50 transition focus:outline-none text-left" onclick="toggleAccordion('${accId}')">
+                        <div class="flex items-start md:items-center gap-3 flex-wrap">
+                            <label class="flex items-center" onclick="event.stopPropagation()">
+                                <input type="checkbox" id="${p.checkboxId}" class="h-5 w-5 text-cyan-600 rounded border-slate-300 focus:ring-cyan-500 topic-checkbox">
+                            </label>
+                            <span class="text-base md:text-lg font-bold text-slate-800">${p.title}</span>
+                            ${badgesHtml}
+                        </div>
+                        <svg id="icon-${accId}" class="w-6 h-6 text-gray-500 chevron ${isFirst ? 'rotate-180' : ''} shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                        </svg>
+                    </button>
+                    <div id="${accId}" class="accordion-content ${isFirst ? 'open' : ''}">
+                        <div class="p-4 md:p-5 pt-0 border-t border-slate-100 space-y-4">
+                            <div class="flex flex-wrap gap-3 mt-3">${linksHtml}</div>
+
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-sm mb-1">Intuition</h3>
+                                <p class="text-sm text-slate-700 leading-relaxed">${p.intuition}</p>
+                            </div>
+
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-sm mb-1">Approach</h3>
+                                <ol class="text-sm text-slate-700 list-decimal ml-5 leading-relaxed">${approachHtml}</ol>
+                            </div>
+
+                            <div>
+                                <h3 class="font-bold text-slate-800 text-sm mb-1">Code (Java)</h3>
+                                <pre class="bg-gray-900 text-gray-100 text-xs md:text-sm rounded-lg p-4 overflow-x-auto"><code>${p.code}</code></pre>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                <div class="bg-cyan-50 border border-cyan-100 rounded-lg p-3">
+                                    <h3 class="font-bold text-cyan-800 text-xs mb-1">⏱ Time Complexity</h3>
+                                    <p class="text-xs text-cyan-900 leading-relaxed">${p.time}</p>
+                                </div>
+                                <div class="bg-sky-50 border border-sky-100 rounded-lg p-3">
+                                    <h3 class="font-bold text-sky-800 text-xs mb-1">🧠 Space Complexity</h3>
+                                    <p class="text-xs text-sky-900 leading-relaxed">${p.space}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', html);
+        });
+
+        function toggleAccordion(id) {
+            const content = document.getElementById(id);
+            const icon = document.getElementById('icon-' + id);
+            if (content.classList.contains('open')) {
+                content.classList.remove('open');
+                icon.classList.remove('rotate-180');
+            } else {
+                content.classList.add('open');
+                icon.classList.add('rotate-180');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const checkboxes = document.querySelectorAll('.topic-checkbox');
+            checkboxes.forEach(box => {
+                const savedState = localStorage.getItem(box.id);
+                if (savedState === 'true') box.checked = true;
+                box.addEventListener('change', (e) => {
+                    localStorage.setItem(e.target.id, e.target.checked);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MySQL Interview Topics Checklist</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto">
+
+        <header class="mb-8 text-center md:text-left border-b pb-4 border-slate-200">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-cyan-700 mb-2">MySQL Interview Deep-Dive</h1>
+            <p class="text-slate-600">For 4 YOE. Covers query fundamentals through InnoDB internals and replication/scaling.</p>
+        </header>
+
+        <div id="topics-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Content will be injected by JS -->
+        </div>
+
+    </div>
+
+    <script>
+        const mysqlTopics = [
+            {
+                category: "1. Core SQL & Query Fundamentals",
+                color: "cyan",
+                topics: [
+                    "Joins (Inner, Left/Right Outer, Cross, Self)",
+                    "Subqueries vs Joins (Correlated vs Non-correlated)",
+                    "Aggregate Functions & GROUP BY / HAVING",
+                    "Window Functions (ROW_NUMBER, RANK, LEAD/LAG, PARTITION BY)",
+                    "Common Table Expressions (CTEs) & Recursive CTEs",
+                    "UNION vs UNION ALL",
+                    "Views (Updatable vs Non-updatable)"
+                ]
+            },
+            {
+                category: "2. Indexing & Query Optimization",
+                color: "sky",
+                topics: [
+                    "B-Tree Indexes (How they work internally)",
+                    "Clustered vs Non-Clustered (Secondary) Indexes",
+                    "Composite Indexes & Column Order (Leftmost Prefix Rule)",
+                    "Covering Indexes",
+                    "EXPLAIN / EXPLAIN ANALYZE (Reading query plans)",
+                    "Index Selectivity & Cardinality",
+                    "When Indexes Are NOT Used (Functions on columns, leading wildcards)",
+                    "Full-Text and Hash Indexes"
+                ]
+            },
+            {
+                category: "3. Storage Engines & Internals",
+                color: "blue",
+                topics: [
+                    "InnoDB vs MyISAM (Transactions, locking, crash recovery)",
+                    "InnoDB Buffer Pool",
+                    "Redo Log vs Undo Log",
+                    "MVCC (Multi-Version Concurrency Control)",
+                    "Clustered Index Organization (Data stored with Primary Key)",
+                    "Tablespaces & Data File Layout"
+                ]
+            },
+            {
+                category: "4. Transactions & Concurrency",
+                color: "indigo",
+                topics: [
+                    "ACID Properties",
+                    "Transaction Isolation Levels (Read Uncommitted → Serializable)",
+                    "Dirty Reads, Non-Repeatable Reads, Phantom Reads",
+                    "Locking (Row-level vs Table-level, Shared vs Exclusive)",
+                    "Deadlocks (Detection and prevention in MySQL)",
+                    "Gap Locks & Next-Key Locks (InnoDB specifics)",
+                    "Autocommit Mode"
+                ]
+            },
+            {
+                category: "5. Schema Design & Constraints",
+                color: "teal",
+                topics: [
+                    "Normalization (1NF, 2NF, 3NF, BCNF)",
+                    "Denormalization (When and why to trade off)",
+                    "Primary Keys, Foreign Keys, Unique & Check Constraints",
+                    "Data Types (CHAR vs VARCHAR, DECIMAL vs FLOAT, DATETIME vs TIMESTAMP)",
+                    "Auto-increment & UUID Primary Keys (Trade-offs)",
+                    "Partitioning (Range, List, Hash)"
+                ]
+            },
+            {
+                category: "6. Replication, Scaling & Administration",
+                color: "emerald",
+                topics: [
+                    "Master-Replica Replication (Async vs Semi-sync)",
+                    "Binary Log (binlog) & Replication Formats (Statement vs Row vs Mixed)",
+                    "Read Replicas & Load Balancing Reads",
+                    "Sharding Strategies",
+                    "Connection Pooling (HikariCP tuning basics)",
+                    "Backup Strategies (Logical vs Physical, mysqldump vs Percona XtraBackup)",
+                    "Slow Query Log & Performance Schema"
+                ]
+            }
+        ];
+
+        const container = document.getElementById('topics-container');
+
+        function slugify(text) {
+            return text.replace(/^\d+\.\s*/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+        }
+
+        mysqlTopics.forEach((section, sIndex) => {
+            const topicsHtml = section.topics.map((topic, tIndex) => {
+                const id = `mysql-topic-${sIndex}-${tIndex}`;
+                return `
+                    <label class="flex items-start space-x-3 p-2 rounded hover:bg-${section.color}-50 cursor-pointer transition-colors group">
+                        <input type="checkbox" id="${id}" class="mt-1 h-5 w-5 text-${section.color}-600 rounded border-slate-300 focus:ring-${section.color}-500 topic-checkbox">
+                        <span class="text-slate-700 text-sm md:text-base group-hover:text-slate-900">${topic}</span>
+                    </label>
+                `;
+            }).join('');
+
+            const html = `
+                <div id="${slugify(section.category)}" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col h-full scroll-mt-4">
+                    <h2 class="text-lg font-bold text-${section.color}-800 mb-4 border-b border-slate-100 pb-2">${section.category}</h2>
+                    <div class="space-y-1 flex-grow">
+                        ${topicsHtml}
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', html);
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const checkboxes = document.querySelectorAll('.topic-checkbox');
+
+            checkboxes.forEach(box => {
+                const savedState = localStorage.getItem(box.id);
+                if (savedState === 'true') {
+                    box.checked = true;
+                }
+
+                box.addEventListener('change', (e) => {
+                    localStorage.setItem(e.target.id, e.target.checked);
+                });
+            });
+        });
+    </script>
+</body>
+</html>

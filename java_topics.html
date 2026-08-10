@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Java Interview Topics Checklist</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto">
+        
+        <header class="mb-8 text-center md:text-left border-b pb-4 border-slate-200">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-amber-700 mb-2">Java Interview Deep-Dive</h1>
+            <p class="text-slate-600">For 4 YOE. Spans core legacy internals (Java 8) through modern features (Java 21+).</p>
+        </header>
+
+        <div id="topics-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Content will be injected by JS -->
+        </div>
+
+    </div>
+
+    <script>
+        const javaTopics = [
+            {
+                category: "1. Java 8 (The Interview Heavyweights)",
+                color: "amber",
+                topics: [
+                    "Streams API (Intermediate vs Terminal operations)",
+                    "Internal working of Streams (Lazy evaluation)",
+                    "Lambda Expressions & Functional Interfaces (@FunctionalInterface)",
+                    "Built-in Functional Interfaces (Predicate, Function, Consumer, Supplier)",
+                    "Optional class (Best practices & anti-patterns)",
+                    "Method References (::)",
+                    "Default and Static methods in Interfaces",
+                    "CompletableFuture (Async programming)"
+                ]
+            },
+            {
+                category: "2. Modern Java (v9 to v21+)",
+                color: "orange",
+                topics: [
+                    "Records (Immutable data carriers, Java 14+)",
+                    "Virtual Threads / Project Loom (Java 21+)",
+                    "Pattern Matching for 'instanceof' (Java 16+)",
+                    "Pattern Matching for 'switch' & Switch Expressions (Java 21+)",
+                    "Sealed Classes and Interfaces (Java 17+)",
+                    "Text Blocks (Java 15+)",
+                    "String Templates (Preview features)"
+                ]
+            },
+            {
+                category: "3. Collections Framework Internals",
+                color: "blue",
+                topics: [
+                    "Internal working of HashMap (Hashing, Collision, Treeification)",
+                    "ConcurrentHashMap vs Hashtable vs SynchronizedMap",
+                    "ArrayList vs LinkedList (Memory and performance time complexities)",
+                    "HashSet & TreeSet (Internal workings)",
+                    "PriorityQueue (Heaps)",
+                    "Fail-fast vs Fail-safe Iterators",
+                    "CopyOnWriteArrayList",
+                    "Comparable vs Comparator"
+                ]
+            },
+            {
+                category: "4. Concurrency & Multithreading",
+                color: "rose",
+                topics: [
+                    "Thread Lifecycle & States",
+                    "Runnable vs Callable",
+                    "Executors Framework (ThreadPoolExecutor, Fixed vs Cached Thread Pools)",
+                    "Volatile keyword (Visibility problem vs Atomicity)",
+                    "Synchronized (Class level vs Object level locking)",
+                    "ReentrantLock vs Synchronized block",
+                    "Deadlock (Conditions and prevention)",
+                    "ThreadLocal class",
+                    "CountDownLatch vs CyclicBarrier"
+                ]
+            },
+            {
+                category: "5. JVM Internals & Memory Management",
+                color: "emerald",
+                topics: [
+                    "Heap Memory vs Stack Memory",
+                    "Garbage Collection Basics (Mark and Sweep)",
+                    "Types of Garbage Collectors (G1GC vs ZGC)",
+                    "Metaspace (Replacing PermGen in Java 8)",
+                    "Classloaders (Bootstrap, Extension, Application)",
+                    "Memory Leaks in Java (How they happen if Java has GC)",
+                    "Pass-by-Value (Why Java is strictly Pass-by-Value)"
+                ]
+            },
+            {
+                category: "6. Core OOPs, Exceptions & Design Patterns",
+                color: "indigo",
+                topics: [
+                    "Abstract Classes vs Interfaces (When to use which in modern Java)",
+                    "Method Overloading vs Overriding (Static vs Dynamic binding)",
+                    "Checked vs Unchecked Exceptions",
+                    "Try-with-resources (AutoCloseable)",
+                    "Singleton Pattern (Double-checked locking, Enum Singleton)",
+                    "Factory & Abstract Factory Patterns",
+                    "Builder Pattern (Immutability)",
+                    "Strategy Pattern (Replacing if-else blocks)"
+                ]
+            }
+        ];
+
+        const container = document.getElementById('topics-container');
+
+        function slugify(text) {
+            return text.replace(/^\d+\.\s*/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+        }
+
+        javaTopics.forEach((section, sIndex) => {
+            const topicsHtml = section.topics.map((topic, tIndex) => {
+                // Unique ID for Java topics
+                const id = `java-topic-${sIndex}-${tIndex}`;
+                return `
+                    <label class="flex items-start space-x-3 p-2 rounded hover:bg-${section.color}-50 cursor-pointer transition-colors group">
+                        <input type="checkbox" id="${id}" class="mt-1 h-5 w-5 text-${section.color}-600 rounded border-slate-300 focus:ring-${section.color}-500 topic-checkbox">
+                        <span class="text-slate-700 text-sm md:text-base group-hover:text-slate-900">${topic}</span>
+                    </label>
+                `;
+            }).join('');
+
+            const html = `
+                <div id="${slugify(section.category)}" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col h-full scroll-mt-4">
+                    <h2 class="text-lg font-bold text-${section.color}-800 mb-4 border-b border-slate-100 pb-2">${section.category}</h2>
+                    <div class="space-y-1 flex-grow">
+                        ${topicsHtml}
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', html);
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const checkboxes = document.querySelectorAll('.topic-checkbox');
+            
+            checkboxes.forEach(box => {
+                const savedState = localStorage.getItem(box.id);
+                if (savedState === 'true') {
+                    box.checked = true;
+                }
+                
+                box.addEventListener('change', (e) => {
+                    localStorage.setItem(e.target.id, e.target.checked);
+                });
+            });
+        });
+    </script>
+</body>
+</html>
