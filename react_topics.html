@@ -16,7 +16,6 @@
         </header>
 
         <div id="topics-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- Content will be injected by JS -->
         </div>
 
     </div>
@@ -24,76 +23,76 @@
     <script>
         const reactTopics = [
             {
-                category: "1. Modern React (v18 & v19 Latest)",
+                category: "1. Modern React (v18 &amp; v19 Latest)",
                 color: "blue",
                 topics: [
-                    "React Server Components (RSC) vs Client Components",
-                    "React Actions & useActionState (Data mutations)",
-                    "The 'use' API (Handling Promises & Context directly)",
-                    "useFormStatus & useOptimistic (UI responsiveness)",
-                    "Concurrent Rendering (Transitions)",
-                    "useTransition & useDeferredValue",
-                    "Automatic Batching (v18+ behavior vs older versions)"
+                    { topic: "React Server Components (RSC) vs Client Components", subtopics: ["'use client' / 'use server' directives and boundaries", "RSC: zero bundle size, direct DB/API access, no hooks", "Client Components: interactivity, state, effects, browser APIs", "Composition: server component can render client component, not vice versa"] },
+                    { topic: "React Actions &amp; useActionState (Data mutations)", subtopics: ["Form actions with async functions (replaces onSubmit handlers)", "useActionState: pending state, error handling, progressive enhancement", "Server Actions: 'use server' functions called from client", "Works without JavaScript enabled (progressive enhancement)"] },
+                    { topic: "The 'use' API (Handling Promises &amp; Context directly)", subtopics: ["Reading promises during render (replaces useEffect for data fetching)", "Reading context with use() instead of useContext()", "Can be called conditionally (unlike hooks)", "Integrates with Suspense for loading states"] },
+                    { topic: "useFormStatus &amp; useOptimistic (UI responsiveness)", subtopics: ["useFormStatus: pending state for submit buttons inside forms", "useOptimistic: immediate UI updates before server confirmation", "Rollback on error for optimistic updates", "Must be used inside a form component (child of form)"] },
+                    { topic: "Concurrent Rendering (Transitions)", subtopics: ["Interruptible rendering: high-priority updates preempt low-priority", "startTransition: mark state updates as non-urgent", "React keeps UI responsive during heavy re-renders", "Automatic batching of state updates"] },
+                    { topic: "useTransition &amp; useDeferredValue", subtopics: ["useTransition: returns [isPending, startTransition] for loading indicators", "useDeferredValue: defers re-rendering with stale value during urgent updates", "Use case: search input (urgent) with filtered results (deferred)", "Difference: useTransition wraps state setter; useDeferredValue wraps value"] },
+                    { topic: "Automatic Batching (v18+ behavior vs older versions)", subtopics: ["React 18: batches ALL state updates (setTimeout, promises, events)", "Pre-18: only batched inside React event handlers", "flushSync() to opt out of batching when needed", "Performance benefit: single re-render for multiple setState calls"] }
                 ]
             },
             {
                 category: "2. The Under the Hood Mechanics",
                 color: "indigo",
                 topics: [
-                    "Virtual DOM vs Real DOM",
-                    "React Fiber Architecture",
-                    "Reconciliation & The Diffing Algorithm",
-                    "Why 'Keys' matter (Internal list rendering)",
-                    "Synthetic Events vs Native DOM Events",
-                    "JSX Compilation (React.createElement vs new JSX transform)"
+                    { topic: "Virtual DOM vs Real DOM", subtopics: ["VDOM: lightweight JS object representation of actual DOM", "Diffing produces minimal set of DOM mutations", "Batch updates to real DOM for performance", "Why React moved beyond simple VDOM with Fiber"] },
+                    { topic: "React Fiber Architecture", subtopics: ["Fiber: unit of work, linked-list tree of fiber nodes", "Enables time-slicing: work can be paused, resumed, prioritized", "Two phases: Render (interruptible) and Commit (synchronous)", "Double buffering: current tree vs work-in-progress tree"] },
+                    { topic: "Reconciliation &amp; The Diffing Algorithm", subtopics: ["O(n) heuristic: different element types = full subtree replacement", "Same type: update props, recurse children", "Key-based: efficient list reordering without recreation", "Why indexes as keys cause bugs with stateful children"] },
+                    { topic: "Why 'Keys' matter (Internal list rendering)", subtopics: ["Stable identity for elements in dynamic lists", "Bad keys (index) cause stale state, wrong animations, input bugs", "Good keys: unique, stable IDs from data", "Key reset pattern: change key to force remount/reset state"] },
+                    { topic: "Synthetic Events vs Native DOM Events", subtopics: ["SyntheticEvent: cross-browser wrapper, pooled (pre-17)", "Event delegation: all events attached to root (not individual nodes)", "React 17+: events attached to root container, not document", "e.nativeEvent to access underlying browser event"] },
+                    { topic: "JSX Compilation (React.createElement vs new JSX transform)", subtopics: ["Old: JSX becomes React.createElement(type, props, children)", "New (React 17+): automatic JSX runtime, no React import needed", "jsx() and jsxs() functions from react/jsx-runtime", "Babel/TypeScript compiler transform"] }
                 ]
             },
             {
-                category: "3. Core Hooks & State (v16.8+)",
+                category: "3. Core Hooks &amp; State (v16.8+)",
                 color: "emerald",
                 topics: [
-                    "useState (Lazy initialization, functional updates)",
-                    "useEffect (Dependency array deep dive, cleanup, strict mode)",
-                    "useLayoutEffect vs useEffect (Visual repaints)",
-                    "useRef (Mutable references without re-renders, DOM access)",
-                    "useReducer (State machines, complex state logic)",
-                    "Custom Hooks (Rules of Hooks, composition)"
+                    { topic: "useState (Lazy initialization, functional updates)", subtopics: ["Lazy initialization: useState(() => expensiveComputation())", "Functional updates: setState(prev => prev + 1) for stale closure safety", "State is immutable: always return new object/array", "Batching: multiple setStates in one event = single re-render"] },
+                    { topic: "useEffect (Dependency array deep dive, cleanup, strict mode)", subtopics: ["Runs after paint (not blocking rendering)", "Dependency array: [] = mount only; [deps] = on change; omit = every render", "Cleanup function: runs before next effect and on unmount", "Strict Mode double-invocation: catches missing cleanups", "Common mistakes: missing dependencies, object/function deps"] },
+                    { topic: "useLayoutEffect vs useEffect (Visual repaints)", subtopics: ["useLayoutEffect: fires synchronously after DOM mutations, before paint", "Use for: measuring DOM, preventing visual flicker", "useEffect: fires asynchronously after paint", "Server-side warning: useLayoutEffect does not run on server"] },
+                    { topic: "useRef (Mutable references without re-renders, DOM access)", subtopics: [".current is mutable, changes do not trigger re-renders", "DOM access: ref={inputRef}, inputRef.current.focus()", "Storing previous values, interval IDs, any mutable value", "callback refs for dynamic ref assignment"] },
+                    { topic: "useReducer (State machines, complex state logic)", subtopics: ["dispatch(action) then reducer(state, action) then newState", "Better than useState for: complex state logic, multiple sub-values", "Lazy initialization with init function (third argument)", "Predictable: same action + same state = same result"] },
+                    { topic: "Custom Hooks (Rules of Hooks, composition)", subtopics: ["Must start with 'use' prefix for rules-of-hooks linting", "Extract and share stateful logic between components", "Can compose other hooks (useState, useEffect, etc.)", "Common patterns: useDebounce, useFetch, useLocalStorage, useMediaQuery"] }
                 ]
             },
             {
-                category: "4. Performance & Optimization",
+                category: "4. Performance &amp; Optimization",
                 color: "orange",
                 topics: [
-                    "React.memo (Shallow comparisons & custom comparison functions)",
-                    "useMemo (Caching expensive calculations)",
-                    "useCallback (Referential equality for functions)",
-                    "Code Splitting (React.lazy & Suspense boundaries)",
-                    "Identifying and preventing unnecessary re-renders",
-                    "Windowing / Virtualization (Rendering massive datasets)"
+                    { topic: "React.memo (Shallow comparisons &amp; custom comparison functions)", subtopics: ["HOC that memoizes component output based on props", "Shallow comparison by default", "Custom comparison: React.memo(Component, areEqual)", "Useless if props are new objects/arrays every render"] },
+                    { topic: "useMemo (Caching expensive calculations)", subtopics: ["Memoize expensive computation result", "Only recomputes when dependencies change", "Do not overuse: memoization itself has a cost", "Use for: derived state, expensive filters/sorts, referential equality"] },
+                    { topic: "useCallback (Referential equality for functions)", subtopics: ["Memoize function reference to prevent child re-renders", "Useful when passing callbacks to React.memo children", "Dependencies: values the function closes over", "useCallback(fn, deps) is equivalent to useMemo(() => fn, deps)"] },
+                    { topic: "Code Splitting (React.lazy &amp; Suspense boundaries)", subtopics: ["React.lazy(() => import('./Component')): dynamic import", "Suspense boundary with fallback for loading state", "Route-level splitting for significant bundle reduction", "Webpack magic comments for chunk naming"] },
+                    { topic: "Identifying and preventing unnecessary re-renders", subtopics: ["Move state down: colocate state with the component that uses it", "Lift content up: pass children as props to avoid re-render", "Component composition over deep prop threading", "React DevTools Profiler: flame chart, highlight re-renders"] },
+                    { topic: "Windowing / Virtualization (Rendering massive datasets)", subtopics: ["Only render visible items in long lists", "Libraries: react-window, react-virtuoso, TanStack Virtual", "Drastically reduces DOM node count and memory", "Use for: tables with 1000+ rows, infinite scroll feeds"] }
                 ]
             },
             {
-                category: "5. Component Patterns (New & Legacy)",
+                category: "5. Component Patterns (New &amp; Legacy)",
                 color: "purple",
                 topics: [
-                    "Controlled vs Uncontrolled Components",
-                    "Error Boundaries (Still require Class Components/componentDidCatch)",
-                    "React Portals (Modals, z-index escapes)",
-                    "Higher-Order Components (HOCs) (Legacy pattern)",
-                    "Render Props Pattern (Legacy pattern)",
-                    "Class Component Lifecycles (componentDidMount, shouldComponentUpdate, etc.)"
+                    { topic: "Controlled vs Uncontrolled Components", subtopics: ["Controlled: React state drives the value, onChange handler required", "Uncontrolled: DOM holds the value, accessed via ref", "When to use uncontrolled: file inputs, third-party DOM libraries", "Default values: defaultValue/defaultChecked for uncontrolled"] },
+                    { topic: "Error Boundaries (Still require Class Components/componentDidCatch)", subtopics: ["Class component with static getDerivedStateFromError() and componentDidCatch()", "Catches errors in render, lifecycle, constructors of descendants", "Does NOT catch: event handlers, async code, SSR, errors in boundary itself", "react-error-boundary library for declarative usage"] },
+                    { topic: "React Portals (Modals, z-index escapes)", subtopics: ["createPortal(child, domNode): render into DOM node outside parent hierarchy", "Use cases: modals, tooltips, dropdowns that need to escape overflow:hidden", "Events still bubble through React tree (not DOM tree)", "Portal children maintain React context"] },
+                    { topic: "Higher-Order Components (HOCs) (Legacy pattern)", subtopics: ["Function that takes component and returns enhanced component", "withAuth, withLoading, withTheme patterns", "Issues: prop name collisions, wrapper hell, hard to trace", "Replaced by custom hooks in modern React"] },
+                    { topic: "Render Props Pattern (Legacy pattern)", subtopics: ["Component with a prop that is a function returning JSX", "Shares stateful logic via function-as-children or render prop", "Issues: callback nesting, harder to read", "Replaced by custom hooks in modern React"] },
+                    { topic: "Class Component Lifecycles (componentDidMount, shouldComponentUpdate, etc.)", subtopics: ["Mounting: constructor, getDerivedStateFromProps, render, componentDidMount", "Updating: getDerivedStateFromProps, shouldComponentUpdate, render, componentDidUpdate", "Unmounting: componentWillUnmount", "Deprecated: componentWillMount, componentWillReceiveProps, componentWillUpdate"] }
                 ]
             },
             {
-                category: "6. Ecosystem, Data & Routing",
+                category: "6. Ecosystem, Data &amp; Routing",
                 color: "rose",
                 topics: [
-                    "Client-Side (CSR) vs Server-Side (SSR) vs Static (SSG)",
-                    "Prop Drilling vs Context API vs Redux/Zustand",
-                    "Server State Management (React Query / RTK Query concepts)",
-                    "React Router v6+ (Data routers, loaders, actions)",
-                    "Testing: Jest & React Testing Library (RTL)",
-                    "Mocking API calls & component behavior in tests"
+                    { topic: "Client-Side (CSR) vs Server-Side (SSR) vs Static (SSG)", subtopics: ["CSR: fully client-rendered, SPA, slower initial load, good SEO needs workaround", "SSR: server renders HTML per request, fast FCP, hydration needed", "SSG: pre-rendered at build time, fastest, great for static content", "ISR (Incremental Static Regeneration): hybrid, revalidate on interval"] },
+                    { topic: "Prop Drilling vs Context API vs Redux/Zustand", subtopics: ["Prop drilling: simple but painful in deep trees", "Context: built-in, good for low-frequency updates (theme, auth, locale)", "Redux: global store, middleware (thunk/saga), DevTools, time-travel", "Zustand: minimal boilerplate, hook-based, no provider needed"] },
+                    { topic: "Server State Management (React Query / RTK Query concepts)", subtopics: ["TanStack Query (React Query): caching, background refetch, pagination", "Stale-while-revalidate pattern", "Optimistic updates, query invalidation, infinite queries", "RTK Query: integrated with Redux, auto-generated hooks"] },
+                    { topic: "React Router v6+ (Data routers, loaders, actions)", subtopics: ["Nested routes: Outlet renders child routes", "Data router: createBrowserRouter with loader/action functions", "useNavigate, useParams, useSearchParams hooks", "Protected routes: Navigate component for redirects"] },
+                    { topic: "Testing: Jest &amp; React Testing Library (RTL)", subtopics: ["render, screen, fireEvent, waitFor from @testing-library/react", "Test behavior not implementation: query by role, text, label", "userEvent over fireEvent for realistic interactions", "Avoid testing implementation details (state, lifecycle)"] },
+                    { topic: "Mocking API calls &amp; component behavior in tests", subtopics: ["MSW (Mock Service Worker): intercepts network requests", "jest.mock for module mocking", "Test loading, success, and error states", "Async testing: findBy* queries that wait for elements"] }
                 ]
             }
         ];
@@ -105,13 +104,19 @@
         }
 
         reactTopics.forEach((section, sIndex) => {
-            const topicsHtml = section.topics.map((topic, tIndex) => {
+            const topicsHtml = section.topics.map((item, tIndex) => {
                 const id = `react-v2-topic-${sIndex}-${tIndex}`;
+                const subtopicsHtml = item.subtopics ? item.subtopics.map(st =>
+                    `<li class="text-xs text-slate-500 ml-8 list-disc">${st}</li>`
+                ).join('') : '';
                 return `
-                    <label class="flex items-start space-x-3 p-2 rounded hover:bg-${section.color}-50 cursor-pointer transition-colors group">
-                        <input type="checkbox" id="${id}" class="mt-1 h-5 w-5 text-${section.color}-600 rounded border-slate-300 focus:ring-${section.color}-500 topic-checkbox">
-                        <span class="text-slate-700 text-sm md:text-base group-hover:text-slate-900">${topic}</span>
-                    </label>
+                    <div class="p-2 rounded hover:bg-${section.color}-50 transition-colors">
+                        <label class="flex items-start space-x-3 cursor-pointer group">
+                            <input type="checkbox" id="${id}" class="mt-1 h-5 w-5 text-${section.color}-600 rounded border-slate-300 focus:ring-${section.color}-500 topic-checkbox">
+                            <span class="text-slate-700 text-sm md:text-base group-hover:text-slate-900">${item.topic}</span>
+                        </label>
+                        ${subtopicsHtml ? `<ul class="mt-1 space-y-0.5">${subtopicsHtml}</ul>` : ''}
+                    </div>
                 `;
             }).join('');
 
@@ -128,13 +133,9 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             const checkboxes = document.querySelectorAll('.topic-checkbox');
-            
             checkboxes.forEach(box => {
                 const savedState = localStorage.getItem(box.id);
-                if (savedState === 'true') {
-                    box.checked = true;
-                }
-                
+                if (savedState === 'true') { box.checked = true; }
                 box.addEventListener('change', (e) => {
                     localStorage.setItem(e.target.id, e.target.checked);
                 });

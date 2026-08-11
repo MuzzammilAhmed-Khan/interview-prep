@@ -16,7 +16,6 @@
         </header>
 
         <div id="topics-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- Content will be injected by JS -->
         </div>
 
     </div>
@@ -27,72 +26,72 @@
                 category: "1. Core Concepts",
                 color: "sky",
                 topics: [
-                    "Images vs Containers vs Registries",
-                    "Union File System & Image Layers (Caching behavior)",
-                    "Containers vs Virtual Machines",
-                    "Docker Engine Architecture (Daemon, CLI, containerd, runc)",
-                    "Container Lifecycle (create, start, stop, pause, remove)",
-                    "Namespaces & cgroups (Isolation and resource limits)"
+                    { topic: "Images vs Containers vs Registries", subtopics: ["Image: read-only template with layers, built from Dockerfile", "Container: running instance of an image with writable layer", "Registry: storage for images (Docker Hub, ECR, GCR, private)", "Image manifest: metadata describing layers and configuration"] },
+                    { topic: "Union File System &amp; Image Layers (Caching behavior)", subtopics: ["Each Dockerfile instruction creates a new layer", "Layers are cached and shared across images", "Copy-on-write: container writes to thin writable layer on top", "Layer ordering matters for cache efficiency"] },
+                    { topic: "Containers vs Virtual Machines", subtopics: ["Containers: share host kernel, process-level isolation, lightweight", "VMs: full OS, hypervisor-based, stronger isolation, heavier", "Startup time: containers (seconds) vs VMs (minutes)", "Use cases: containers for microservices, VMs for multi-tenant isolation"] },
+                    { topic: "Docker Engine Architecture (Daemon, CLI, containerd, runc)", subtopics: ["Docker CLI to Docker Daemon (dockerd) via REST API", "containerd: container runtime management", "runc: OCI-compliant low-level runtime (actually runs containers)", "Docker Desktop vs Docker Engine (server installations)"] },
+                    { topic: "Container Lifecycle (create, start, stop, pause, remove)", subtopics: ["docker create then docker start then docker stop then docker rm", "docker run = create + start", "Graceful shutdown: SIGTERM then SIGKILL after timeout", "docker pause/unpause: freeze/resume with cgroups freezer", "Restart policies: no, always, unless-stopped, on-failure"] },
+                    { topic: "Namespaces &amp; cgroups (Isolation and resource limits)", subtopics: ["Namespaces: PID, NET, MNT, UTS, IPC, USER (isolation)", "Each namespace gives container its own view of the resource", "cgroups: CPU limits, memory limits, I/O throttling", "Resource limits prevent noisy neighbor problem"] }
                 ]
             },
             {
-                category: "2. Dockerfile & Image Building",
+                category: "2. Dockerfile &amp; Image Building",
                 color: "blue",
                 topics: [
-                    "Dockerfile Instructions (FROM, RUN, COPY vs ADD, CMD vs ENTRYPOINT)",
-                    "Multi-Stage Builds (Reducing final image size)",
-                    "Layer Caching Best Practices (Ordering instructions)",
-                    "Choosing Base Images (Alpine vs Slim vs Distroless)",
-                    "Build Context & .dockerignore",
-                    "Image Tagging & Versioning Strategies",
-                    "BuildKit & Build Cache Mounts"
+                    { topic: "Dockerfile Instructions (FROM, RUN, COPY vs ADD, CMD vs ENTRYPOINT)", subtopics: ["FROM: base image, multi-stage FROM for build stages", "RUN: execute commands during build, creates layer", "COPY vs ADD: COPY preferred; ADD supports URLs and tar extraction", "CMD vs ENTRYPOINT: CMD provides defaults; ENTRYPOINT is the executable", "Shell form vs exec form: exec form preferred (PID 1, signal handling)"] },
+                    { topic: "Multi-Stage Builds (Reducing final image size)", subtopics: ["Separate build environment from runtime environment", "COPY --from=builder to extract artifacts", "Drastically reduces final image size (no build tools/source)", "Example: compile Java/Go in builder, copy binary to slim runtime"] },
+                    { topic: "Layer Caching Best Practices (Ordering instructions)", subtopics: ["Order instructions: least-changing first (OS deps, app deps, code)", "Copy dependency file first (package.json, pom.xml), then install, then copy source", "Cache invalidation: any change invalidates all subsequent layers", "Use .dockerignore to exclude unnecessary files from build context"] },
+                    { topic: "Choosing Base Images (Alpine vs Slim vs Distroless)", subtopics: ["Alpine: ~5MB, musl libc (compatibility issues with some libs)", "Slim: Debian-based, stripped down, ~80MB", "Distroless: no shell/package manager, minimal attack surface", "Scratch: empty, for statically compiled binaries (Go)", "Version pinning: use specific tags, not 'latest'"] },
+                    { topic: "Build Context &amp; .dockerignore", subtopics: ["Build context: everything sent to Docker daemon for build", "Large context = slow builds", ".dockerignore: exclude node_modules, .git, logs, etc.", "Multi-stage reduces what's in final image but context still matters for speed"] },
+                    { topic: "Image Tagging &amp; Versioning Strategies", subtopics: ["Semantic versioning: app:1.0.0, app:1.0, app:1", "Never rely on 'latest' tag in production", "Immutable tags: use SHA digests for reproducibility", "Tag strategy: git commit hash, build number, semantic version"] },
+                    { topic: "BuildKit &amp; Build Cache Mounts", subtopics: ["DOCKER_BUILDKIT=1 for advanced features", "--mount=type=cache: persistent cache for package managers (npm, maven)", "--mount=type=secret: safely pass secrets during build", "Parallel stage execution in multi-stage builds"] }
                 ]
             },
             {
                 category: "3. Networking",
                 color: "indigo",
                 topics: [
-                    "Network Drivers (Bridge, Host, None, Overlay, Macvlan)",
-                    "Default Bridge vs User-Defined Bridge Networks",
-                    "Container-to-Container Communication (DNS resolution by name)",
-                    "Port Publishing (-p vs -P, host vs container ports)",
-                    "Exposing vs Publishing Ports"
+                    { topic: "Network Drivers (Bridge, Host, None, Overlay, Macvlan)", subtopics: ["Bridge: default, isolated network on single host", "Host: no network isolation, container uses host's network", "None: no networking at all", "Overlay: multi-host networking (Swarm/Kubernetes)", "Macvlan: assigns MAC address, appears as physical device on network"] },
+                    { topic: "Default Bridge vs User-Defined Bridge Networks", subtopics: ["Default bridge: no automatic DNS, legacy, manual --link", "User-defined: automatic DNS by container name, better isolation", "User-defined: containers can be connected/disconnected dynamically", "Always use user-defined bridge networks"] },
+                    { topic: "Container-to-Container Communication (DNS resolution by name)", subtopics: ["Containers on same user-defined network resolve by name", "Built-in DNS server (127.0.0.11) for service discovery", "Network aliases for multiple DNS names per container", "Cross-network communication requires both containers on shared network"] },
+                    { topic: "Port Publishing (-p vs -P, host vs container ports)", subtopics: ["-p hostPort:containerPort maps host port to container port", "-p 127.0.0.1:8080:80 binds to specific interface", "-P publishes all EXPOSE'd ports to random host ports", "Port conflicts: only one container can bind to a host port"] },
+                    { topic: "Exposing vs Publishing Ports", subtopics: ["EXPOSE: documentation only, marks intended ports in Dockerfile", "Publish (-p): actually maps ports for external access", "EXPOSE without -p: containers can communicate on internal network", "Best practice: always EXPOSE in Dockerfile, -p at runtime"] }
                 ]
             },
             {
-                category: "4. Volumes & Storage",
+                category: "4. Volumes &amp; Storage",
                 color: "teal",
                 topics: [
-                    "Volumes vs Bind Mounts vs tmpfs",
-                    "Named Volumes (Lifecycle and management)",
-                    "Data Persistence Across Container Restarts",
-                    "Sharing Data Between Containers",
-                    "Volume Drivers for Cloud Storage"
+                    { topic: "Volumes vs Bind Mounts vs tmpfs", subtopics: ["Volumes: Docker-managed, stored in /var/lib/docker/volumes/", "Bind mounts: map host directory, dependent on host filesystem", "tmpfs: in-memory only, not persisted, fast (sensitive data)", "Volumes preferred: portable, backup-friendly, works in Compose"] },
+                    { topic: "Named Volumes (Lifecycle and management)", subtopics: ["docker volume create mydata, persist across container restarts", "docker volume ls, inspect, rm for lifecycle management", "Volume data survives container removal", "Volume initialization: first container run populates from image"] },
+                    { topic: "Data Persistence Across Container Restarts", subtopics: ["Container writable layer is ephemeral (lost on remove)", "Database containers MUST use volumes for data files", "Named volume for DB data, bind mount for config files", "Backup: docker run with volume mount to export data"] },
+                    { topic: "Sharing Data Between Containers", subtopics: ["Multiple containers mount same named volume", "Reader-writer patterns: one writes, others read", "--volumes-from: inherit volumes from another container", "Concurrency considerations: file locking, corruption risk"] },
+                    { topic: "Volume Drivers for Cloud Storage", subtopics: ["Default local driver stores on host filesystem", "Cloud drivers: EFS (AWS), Azure File, GCE Persistent Disk", "NFS driver for network-attached storage", "Plugin architecture: docker volume create -d driver_name"] }
                 ]
             },
             {
-                category: "5. Docker Compose & Multi-Container Apps",
+                category: "5. Docker Compose &amp; Multi-Container Apps",
                 color: "emerald",
                 topics: [
-                    "docker-compose.yml Structure (services, networks, volumes)",
-                    "Service Dependencies (depends_on, healthchecks)",
-                    "Environment Variables & .env Files",
-                    "Scaling Services Locally (docker compose up --scale)",
-                    "Compose Profiles (Dev vs Prod configurations)",
-                    "Spinning up an App + Database Stack (e.g. Spring Boot + MySQL)"
+                    { topic: "docker-compose.yml Structure (services, networks, volumes)", subtopics: ["services: container definitions with build/image, ports, volumes", "networks: custom networks for service isolation", "volumes: named volume declarations", "version key deprecated in Compose v2+"] },
+                    { topic: "Service Dependencies (depends_on, healthchecks)", subtopics: ["depends_on: controls startup order (not readiness)", "healthcheck: test, interval, timeout, retries, start_period", "condition: service_healthy for dependency-aware startup", "Proper health checks prevent race conditions"] },
+                    { topic: "Environment Variables &amp; .env Files", subtopics: ["environment key: inline key-value pairs", "env_file: load from external .env file", "Variable substitution: ${VAR:-default} syntax", ".env auto-loaded from same directory as compose file", "Secrets management: never commit .env to version control"] },
+                    { topic: "Scaling Services Locally (docker compose up --scale)", subtopics: ["docker compose up --scale service=N for multiple instances", "Load balancing across scaled instances", "Stateless services scale easily; stateful need shared volumes", "deploy.replicas in compose for declarative scaling"] },
+                    { topic: "Compose Profiles (Dev vs Prod configurations)", subtopics: ["profiles: ['debug'] to conditionally include services", "docker compose --profile debug up activates profile", "Use for: dev-only services (debuggers, admin UIs)", "Default profile (no profiles key) always starts"] },
+                    { topic: "Spinning up an App + Database Stack (e.g. Spring Boot + MySQL)", subtopics: ["MySQL service with volume for data persistence", "Application service depends_on MySQL with health check", "Environment variables for DB connection string", "Network for service-to-service communication", "wait-for-it or healthcheck for startup ordering"] }
                 ]
             },
             {
-                category: "6. Orchestration & Production",
+                category: "6. Orchestration &amp; Production",
                 color: "orange",
                 topics: [
-                    "Docker Swarm Basics (vs Kubernetes)",
-                    "Container Health Checks (HEALTHCHECK instruction)",
-                    "Resource Limits (CPU, Memory constraints)",
-                    "Logging Drivers & Centralized Logging",
-                    "Image Security (Scanning, minimizing attack surface, non-root users)",
-                    "Container Registries (Docker Hub, ECR, private registries)",
-                    "CI/CD Integration (Build, tag, push pipelines)"
+                    { topic: "Docker Swarm Basics (vs Kubernetes)", subtopics: ["Built-in orchestration: manager + worker nodes", "Services, tasks, and desired state reconciliation", "Overlay networking across nodes", "vs Kubernetes: simpler but less ecosystem/features"] },
+                    { topic: "Container Health Checks (HEALTHCHECK instruction)", subtopics: ["HEALTHCHECK CMD curl -f http://localhost/ || exit 1", "States: starting, healthy, unhealthy", "Orchestrators restart unhealthy containers", "Custom health check scripts for database connectivity"] },
+                    { topic: "Resource Limits (CPU, Memory constraints)", subtopics: ["--memory / --cpus flags or deploy.resources in compose", "Memory limit exceeded: OOM killed (exit code 137)", "CPU limits: throttling vs cpu-shares (relative weight)", "Reservations vs limits: guaranteed vs maximum"] },
+                    { topic: "Logging Drivers &amp; Centralized Logging", subtopics: ["Default: json-file (stores logs on host)", "Alternatives: syslog, fluentd, awslogs, gelf", "docker logs only works with json-file and journald", "Centralized logging: ELK/EFK stack, CloudWatch, Datadog"] },
+                    { topic: "Image Security (Scanning, minimizing attack surface, non-root users)", subtopics: ["docker scout / Trivy / Snyk for vulnerability scanning", "Minimize attack surface: distroless, no shell, read-only filesystem", "Non-root user: USER 1000 in Dockerfile", "Image signing and content trust (Docker Content Trust)", "Pin base image digests for supply chain security"] },
+                    { topic: "Container Registries (Docker Hub, ECR, private registries)", subtopics: ["Docker Hub: public/private repos, rate limits on free tier", "ECR (AWS), GCR/Artifact Registry (GCP), ACR (Azure)", "Private registries: Harbor, GitLab Container Registry", "Image lifecycle policies: auto-cleanup old images"] },
+                    { topic: "CI/CD Integration (Build, tag, push pipelines)", subtopics: ["Build, Test, Tag, Push, Deploy pipeline", "Multi-platform builds: docker buildx for arm64/amd64", "GitHub Actions, Jenkins, GitLab CI Docker-in-Docker", "Image promotion: dev, staging, production registries", "Rollback strategy: deploy previous image tag"] }
                 ]
             }
         ];
@@ -104,13 +103,19 @@
         }
 
         dockerTopics.forEach((section, sIndex) => {
-            const topicsHtml = section.topics.map((topic, tIndex) => {
+            const topicsHtml = section.topics.map((item, tIndex) => {
                 const id = `docker-topic-${sIndex}-${tIndex}`;
+                const subtopicsHtml = item.subtopics ? item.subtopics.map(st =>
+                    `<li class="text-xs text-slate-500 ml-8 list-disc">${st}</li>`
+                ).join('') : '';
                 return `
-                    <label class="flex items-start space-x-3 p-2 rounded hover:bg-${section.color}-50 cursor-pointer transition-colors group">
-                        <input type="checkbox" id="${id}" class="mt-1 h-5 w-5 text-${section.color}-600 rounded border-slate-300 focus:ring-${section.color}-500 topic-checkbox">
-                        <span class="text-slate-700 text-sm md:text-base group-hover:text-slate-900">${topic}</span>
-                    </label>
+                    <div class="p-2 rounded hover:bg-${section.color}-50 transition-colors">
+                        <label class="flex items-start space-x-3 cursor-pointer group">
+                            <input type="checkbox" id="${id}" class="mt-1 h-5 w-5 text-${section.color}-600 rounded border-slate-300 focus:ring-${section.color}-500 topic-checkbox">
+                            <span class="text-slate-700 text-sm md:text-base group-hover:text-slate-900">${item.topic}</span>
+                        </label>
+                        ${subtopicsHtml ? `<ul class="mt-1 space-y-0.5">${subtopicsHtml}</ul>` : ''}
+                    </div>
                 `;
             }).join('');
 
@@ -127,13 +132,9 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             const checkboxes = document.querySelectorAll('.topic-checkbox');
-
             checkboxes.forEach(box => {
                 const savedState = localStorage.getItem(box.id);
-                if (savedState === 'true') {
-                    box.checked = true;
-                }
-
+                if (savedState === 'true') { box.checked = true; }
                 box.addEventListener('change', (e) => {
                     localStorage.setItem(e.target.id, e.target.checked);
                 });

@@ -16,7 +16,6 @@
         </header>
 
         <div id="topics-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- Content will be injected by JS -->
         </div>
 
     </div>
@@ -27,76 +26,76 @@
                 category: "1. Modern Angular (v14 - Latest)",
                 color: "red",
                 topics: [
-                    "Standalone Components, Directives, and Pipes",
-                    "Angular Signals (signal, computed, effect)",
-                    "Signals vs RxJS (When to use which)",
-                    "New Control Flow Syntax (@if, @for, @switch)",
-                    "Deferrable Views (@defer, @placeholder, @loading)",
-                    "Modern DI: The inject() function vs Constructor DI",
-                    "Functional Route Guards & Resolvers (Replacing Class-based)",
-                    "Hydration (Non-destructive hydration / SSR improvements)"
+                    { topic: "Standalone Components, Directives, and Pipes", subtopics: ["standalone: true eliminates NgModule dependency", "imports array directly on component for dependencies", "Bootstrapping standalone: bootstrapApplication(AppComponent)", "Migration path from NgModule-based to standalone"] },
+                    { topic: "Angular Signals (signal, computed, effect)", subtopics: ["signal(): reactive primitive, fine-grained reactivity", "computed(): derived state, auto-tracks dependencies, lazy", "effect(): side effects on signal changes, runs in injection context", "Signal-based inputs: input(), input.required(), model()"] },
+                    { topic: "Signals vs RxJS (When to use which)", subtopics: ["Signals: synchronous, simple state, automatic tracking", "RxJS: async streams, complex event composition, backpressure", "toSignal() / toObservable() interop bridges", "Use signals for component state, RxJS for async/HTTP"] },
+                    { topic: "New Control Flow Syntax (@if, @for, @switch)", subtopics: ["Built-in template syntax replacing *ngIf, *ngFor, *ngSwitch", "@for requires mandatory track expression (better performance)", "@empty block for empty lists in @for", "Better type narrowing and readability"] },
+                    { topic: "Deferrable Views (@defer, @placeholder, @loading)", subtopics: ["Lazy load component chunks with template triggers", "Triggers: on viewport, on idle, on interaction, on hover, on timer", "@placeholder, @loading, @error blocks for states", "Dramatically reduces initial bundle size"] },
+                    { topic: "Modern DI: The inject() function vs Constructor DI", subtopics: ["inject(): can be used outside constructors (field initializers, functions)", "Enables functional patterns: utility functions with DI", "Works in injection context (constructor, factory, route guard)", "Simplifies inheritance: no need to pass injector to super()"] },
+                    { topic: "Functional Route Guards &amp; Resolvers (Replacing Class-based)", subtopics: ["CanActivateFn, CanDeactivateFn replace class-based guards", "inject() to access services inside functional guards", "Simpler, less boilerplate than implementing interfaces", "Composable: combine multiple guard functions"] },
+                    { topic: "Hydration (Non-destructive hydration / SSR improvements)", subtopics: ["provideClientHydration() in app config", "Reuses server-rendered DOM instead of destroying and recreating", "Reduces CLS (Cumulative Layout Shift) and improves FCP", "Event replay: captures user events during hydration"] }
                 ]
             },
             {
-                category: "2. Core Architecture & Legacy",
+                category: "2. Core Architecture &amp; Legacy",
                 color: "blue",
                 topics: [
-                    "NgModules (declarations, imports, exports, providers)",
-                    "Component Lifecycle Hooks (ngOnInit, ngOnChanges, ngAfterViewInit, ngOnDestroy)",
-                    "ViewChild vs ContentChild (and Static flag)",
-                    "Component Communication (@Input, @Output, EventEmitter)",
-                    "Directives (Structural vs Attribute)",
-                    "Pipes (Pure vs Impure, creating custom pipes)",
-                    "Data Binding (Interpolation, Property, Event, Two-Way)"
+                    { topic: "NgModules (declarations, imports, exports, providers)", subtopics: ["declarations: components/directives/pipes owned by this module", "imports: other modules whose exports this module needs", "exports: what this module makes available to others", "providers: services scoped to this module's injector", "entryComponents (deprecated): dynamic components"] },
+                    { topic: "Component Lifecycle Hooks (ngOnInit, ngOnChanges, ngAfterViewInit, ngOnDestroy)", subtopics: ["ngOnInit: initialization after first ngOnChanges, one-time setup", "ngOnChanges: called before ngOnInit and on @Input changes", "ngAfterViewInit: after view and child views initialized", "ngOnDestroy: cleanup subscriptions, timers, event listeners", "ngDoCheck: custom change detection, called every CD cycle"] },
+                    { topic: "ViewChild vs ContentChild (and Static flag)", subtopics: ["ViewChild: queries elements in component's own template", "ContentChild: queries elements projected via ng-content", "static: true resolved in ngOnInit; static: false in ngAfterViewInit", "ViewChildren / ContentChildren for QueryList (multiple elements)"] },
+                    { topic: "Component Communication (@Input, @Output, EventEmitter)", subtopics: ["@Input: parent to child data binding", "@Output + EventEmitter: child to parent event emission", "ViewChild: parent directly accesses child component API", "Shared service with Subject/BehaviorSubject for sibling communication"] },
+                    { topic: "Directives (Structural vs Attribute)", subtopics: ["Structural: *ngIf, *ngFor, *ngSwitch (modify DOM structure)", "Attribute: ngClass, ngStyle (modify element appearance/behavior)", "Custom structural directive: TemplateRef + ViewContainerRef", "HostBinding and HostListener for DOM interaction"] },
+                    { topic: "Pipes (Pure vs Impure, creating custom pipes)", subtopics: ["Pure (default): only re-evaluates when input reference changes", "Impure: re-evaluates on every change detection cycle", "Built-in: date, currency, async, json, titlecase, slice", "Custom pipe: implement PipeTransform, @Pipe decorator"] },
+                    { topic: "Data Binding (Interpolation, Property, Event, Two-Way)", subtopics: ["Interpolation: {{ expression }} one-way, string rendering", "Property binding: [property]='value' sets DOM property", "Event binding: (event)='handler()' calls component method", "Two-way: [(ngModel)]='value' requires FormsModule, banana-in-a-box syntax"] }
                 ]
             },
             {
-                category: "3. Change Detection & Performance",
+                category: "3. Change Detection &amp; Performance",
                 color: "emerald",
                 topics: [
-                    "Zone.js (How it triggers Change Detection)",
-                    "ChangeDetectionStrategy: Default vs OnPush",
-                    "markForCheck() vs detectChanges()",
-                    "Handling Memory Leaks (ngOnDestroy, takeUntil, takeUntilDestroyed)",
-                    "trackBy function (Legacy) vs @for track (Modern)",
-                    "Lazy Loading (Modules vs Standalone Components)"
+                    { topic: "Zone.js (How it triggers Change Detection)", subtopics: ["Monkey-patches async APIs (setTimeout, Promise, XHR, addEventListener)", "Triggers change detection when any async task completes", "NgZone.runOutsideAngular() to avoid unnecessary CD", "Zoneless Angular: experimental, uses signals for change notification"] },
+                    { topic: "ChangeDetectionStrategy: Default vs OnPush", subtopics: ["Default: checks entire component tree on every event", "OnPush: checks only when @Input reference changes, event in component, or async pipe emits", "OnPush + immutable data = major performance boost", "Must use new object references to trigger OnPush checks"] },
+                    { topic: "markForCheck() vs detectChanges()", subtopics: ["markForCheck(): marks component and ancestors dirty, checked in next CD cycle", "detectChanges(): triggers CD immediately for this component and descendants", "Use markForCheck() with OnPush when modifying state outside Angular's awareness", "detectChanges() for synchronous DOM updates (animations, measurements)"] },
+                    { topic: "Handling Memory Leaks (ngOnDestroy, takeUntil, takeUntilDestroyed)", subtopics: ["Unsubscribed Observables persist after component destroy", "takeUntilDestroyed() (Angular 16+): auto-unsubscribes, simplest approach", "takeUntil(destroy$): manual subject-based cleanup", "AsyncPipe auto-manages subscriptions", "Manual cleanup in ngOnDestroy for non-async-pipe subscriptions"] },
+                    { topic: "trackBy function (Legacy) vs @for track (Modern)", subtopics: ["Without track: Angular re-creates all DOM nodes on list change", "With track: reuses DOM nodes for items with same identity", "Legacy: trackBy function on *ngFor", "Modern: track expression required in @for (enforced best practice)"] },
+                    { topic: "Lazy Loading (Modules vs Standalone Components)", subtopics: ["Module-level: loadChildren for feature modules", "Standalone component: loadComponent for individual components", "Preloading strategies: PreloadAllModules, custom preloading", "Reduces initial bundle size, faster first load"] }
                 ]
             },
             {
-                category: "4. RxJS & Reactive Programming",
+                category: "4. RxJS &amp; Reactive Programming",
                 color: "purple",
                 topics: [
-                    "Observables vs Promises",
-                    "Cold vs Hot Observables",
-                    "Subjects (Subject, BehaviorSubject, ReplaySubject, AsyncSubject)",
-                    "Higher-order Mapping (switchMap, mergeMap, concatMap, exhaustMap)",
-                    "The Async Pipe (Benefits and how it handles subscriptions)",
-                    "Error Handling Operators (catchError, retry, throwError)",
-                    "Combining Streams (combineLatest, forkJoin, withLatestFrom)"
+                    { topic: "Observables vs Promises", subtopics: ["Observable: lazy, multi-value, cancellable, operators for transformation", "Promise: eager, single-value, not cancellable", "Observable needs subscribe() to execute; Promise executes immediately", "HttpClient returns Observable: retry, cancel, transform before subscribe"] },
+                    { topic: "Cold vs Hot Observables", subtopics: ["Cold: creates new producer per subscriber (HTTP requests, of(), from())", "Hot: shares single producer among subscribers (Subjects, events, WebSocket)", "share(), shareReplay() to convert cold to hot", "Multicast behavior and reference counting"] },
+                    { topic: "Subjects (Subject, BehaviorSubject, ReplaySubject, AsyncSubject)", subtopics: ["Subject: no initial value, multicasts to subscribers", "BehaviorSubject: requires initial value, emits latest on subscribe", "ReplaySubject: replays N previous values to new subscribers", "AsyncSubject: emits only last value on completion", "When to use which: BehaviorSubject for state, ReplaySubject for events"] },
+                    { topic: "Higher-order Mapping (switchMap, mergeMap, concatMap, exhaustMap)", subtopics: ["switchMap: cancels previous inner observable (search autocomplete)", "mergeMap: runs all inner observables concurrently (parallel requests)", "concatMap: queues inner observables sequentially (order matters)", "exhaustMap: ignores new emissions until current completes (form submit)"] },
+                    { topic: "The Async Pipe (Benefits and how it handles subscriptions)", subtopics: ["Subscribes on component init, unsubscribes on destroy", "Triggers OnPush change detection automatically", "Eliminates manual subscribe/unsubscribe boilerplate", "Handles both Observable and Promise"] },
+                    { topic: "Error Handling Operators (catchError, retry, throwError)", subtopics: ["catchError: catch and replace with fallback observable", "retry(n): re-subscribe N times on error", "retryWhen/retry with delay for exponential backoff", "throwError: creates an observable that immediately errors", "EMPTY: completes without emitting (graceful degradation)"] },
+                    { topic: "Combining Streams (combineLatest, forkJoin, withLatestFrom)", subtopics: ["combineLatest: emits when any source emits (after all emit once)", "forkJoin: emits once when all sources complete (parallel HTTP calls)", "withLatestFrom: takes latest value from other source on emission", "merge: interleaves emissions from multiple sources", "zip: pairs emissions by index (1:1 mapping)"] }
                 ]
             },
             {
                 category: "5. Dependency Injection (DI)",
                 color: "orange",
                 topics: [
-                    "Hierarchical DI System",
-                    "Provider Scopes (providedIn: 'root', 'any', or Component level)",
-                    "Resolution Modifiers (@Self, @SkipSelf, @Optional, @Host)",
-                    "InjectionTokens (Providing interfaces or plain values)",
-                    "Provider configurations (useClass, useValue, useFactory, useExisting)"
+                    { topic: "Hierarchical DI System", subtopics: ["Root injector, Module injectors, Component injectors", "Each component can create its own child injector", "Service resolution walks up the injector tree", "ElementInjector vs ModuleInjector hierarchy"] },
+                    { topic: "Provider Scopes (providedIn: 'root', 'any', or Component level)", subtopics: ["providedIn: 'root' = singleton across app (tree-shakable)", "providedIn: 'any' = new instance per lazy-loaded module", "Component-level: new instance per component, destroyed with component", "providedIn: 'platform' = shared across multiple Angular apps"] },
+                    { topic: "Resolution Modifiers (@Self, @SkipSelf, @Optional, @Host)", subtopics: ["@Optional: returns null if not found (no error)", "@Self: only look in the current element's injector", "@SkipSelf: skip current injector, search parent", "@Host: stop searching at host component boundary"] },
+                    { topic: "InjectionTokens (Providing interfaces or plain values)", subtopics: ["Provide non-class dependencies (strings, config objects, interfaces)", "new InjectionToken('description') for type safety", "Multi-providers: provide: TOKEN, useValue: X, multi: true", "Built-in tokens: DOCUMENT, PLATFORM_ID, APP_INITIALIZER"] },
+                    { topic: "Provider configurations (useClass, useValue, useFactory, useExisting)", subtopics: ["useClass: substitute implementation (mocking, strategy pattern)", "useValue: provide a constant value or config object", "useFactory: compute the provided value dynamically (deps array)", "useExisting: alias one token to another"] }
                 ]
             },
             {
-                category: "6. Forms & Routing",
+                category: "6. Forms &amp; Routing",
                 color: "teal",
                 topics: [
-                    "Reactive Forms vs Template-Driven Forms",
-                    "FormGroup, FormArray, FormControl, FormBuilder",
-                    "Custom Validators (Sync and Async)",
-                    "Dynamic Forms (Adding/Removing controls at runtime)",
-                    "RouterOutlet and Nested Child Routes",
-                    "Route Parameters, Query Parameters, and Route State",
-                    "Lazy Loading Routes (loadChildren vs loadComponent)"
+                    { topic: "Reactive Forms vs Template-Driven Forms", subtopics: ["Reactive: model in component class, explicit, testable, FormControl/FormGroup", "Template-driven: model in template, ngModel, simpler for small forms", "Reactive preferred for complex forms, dynamic fields, validation", "Both support same validators, just different API"] },
+                    { topic: "FormGroup, FormArray, FormControl, FormBuilder", subtopics: ["FormControl: single input, value + validity state", "FormGroup: group of controls, accessed by key", "FormArray: dynamic list of controls, push/removeAt", "FormBuilder: shorthand service, fb.group(), fb.array(), fb.control()"] },
+                    { topic: "Custom Validators (Sync and Async)", subtopics: ["Sync: returns ValidationErrors | null immediately", "Async: returns Observable or Promise of ValidationErrors", "Cross-field: validator on FormGroup comparing multiple controls", "Validator directives for template-driven forms"] },
+                    { topic: "Dynamic Forms (Adding/Removing controls at runtime)", subtopics: ["FormArray.push() / removeAt() for adding/removing controls", "Driven by configuration/API response (form schema from backend)", "Dynamic validation rules per field", "formArrayName directive in template"] },
+                    { topic: "RouterOutlet and Nested Child Routes", subtopics: ["router-outlet as placeholder for routed component", "Named outlets for auxiliary routes (sidebar, dialog)", "Children property for nested route configurations", "Route data, resolve, and canActivateChild"] },
+                    { topic: "Route Parameters, Query Parameters, and Route State", subtopics: ["Path params: /user/:id via ActivatedRoute.params or paramMap", "Query params: ?page=1 via queryParams or queryParamMap", "Route state: navigation extras (transient data between routes)", "Snapshot vs observable: one-time read vs reactive updates"] },
+                    { topic: "Lazy Loading Routes (loadChildren vs loadComponent)", subtopics: ["loadChildren for module-based lazy loading", "loadComponent for standalone component lazy loading", "Preloading strategies: none, PreloadAllModules, custom", "Route-level code splitting generates separate JS chunks"] }
                 ]
             }
         ];
@@ -108,19 +107,22 @@
         }
 
         angularTopics.forEach((section, sIndex) => {
-            // Generate list items
-            const topicsHtml = section.topics.map((topic, tIndex) => {
-                // Unique ID for Angular topics so it doesn't conflict with React in localStorage
+            const topicsHtml = section.topics.map((item, tIndex) => {
                 const id = `angular-topic-${sIndex}-${tIndex}`;
+                const subtopicsHtml = item.subtopics ? item.subtopics.map(st =>
+                    `<li class="text-xs text-slate-500 ml-8 list-disc">${st}</li>`
+                ).join('') : '';
                 return `
-                    <label class="flex items-start space-x-3 p-2 rounded hover:bg-${section.color}-50 cursor-pointer transition-colors group">
-                        <input type="checkbox" id="${id}" class="mt-1 h-5 w-5 text-${section.color}-600 rounded border-slate-300 focus:ring-${section.color}-500 topic-checkbox">
-                        <span class="text-slate-700 text-sm md:text-base group-hover:text-slate-900">${topic}</span>
-                    </label>
+                    <div class="p-2 rounded hover:bg-${section.color}-50 transition-colors">
+                        <label class="flex items-start space-x-3 cursor-pointer group">
+                            <input type="checkbox" id="${id}" class="mt-1 h-5 w-5 text-${section.color}-600 rounded border-slate-300 focus:ring-${section.color}-500 topic-checkbox">
+                            <span class="text-slate-700 text-sm md:text-base group-hover:text-slate-900">${item.topic}</span>
+                        </label>
+                        ${subtopicsHtml ? `<ul class="mt-1 space-y-0.5">${subtopicsHtml}</ul>` : ''}
+                    </div>
                 `;
             }).join('');
 
-            // Build Section
             const html = `
                 <div id="${slugify(section.category)}" class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 flex flex-col h-full scroll-mt-4">
                     <h2 class="text-lg font-bold text-${section.color}-800 mb-4 border-b border-slate-100 pb-2">${section.category}</h2>
@@ -135,13 +137,9 @@
         // Local Storage functionality
         document.addEventListener('DOMContentLoaded', () => {
             const checkboxes = document.querySelectorAll('.topic-checkbox');
-            
             checkboxes.forEach(box => {
                 const savedState = localStorage.getItem(box.id);
-                if (savedState === 'true') {
-                    box.checked = true;
-                }
-                
+                if (savedState === 'true') { box.checked = true; }
                 box.addEventListener('change', (e) => {
                     localStorage.setItem(e.target.id, e.target.checked);
                 });

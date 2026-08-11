@@ -16,7 +16,6 @@
         </header>
 
         <div id="topics-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- Content will be injected by JS -->
         </div>
 
     </div>
@@ -27,83 +26,83 @@
                 category: "1. Java 8 (The Interview Heavyweights)",
                 color: "amber",
                 topics: [
-                    "Streams API (Intermediate vs Terminal operations)",
-                    "Internal working of Streams (Lazy evaluation)",
-                    "Lambda Expressions & Functional Interfaces (@FunctionalInterface)",
-                    "Built-in Functional Interfaces (Predicate, Function, Consumer, Supplier)",
-                    "Optional class (Best practices & anti-patterns)",
-                    "Method References (::)",
-                    "Default and Static methods in Interfaces",
-                    "CompletableFuture (Async programming)"
+                    { topic: "Streams API (Intermediate vs Terminal operations)", subtopics: ["map vs flatMap: when to use each, practical examples", "Collectors: groupingBy, partitioningBy, toMap, joining", "Stream.of vs Arrays.stream vs Collection.stream", "Parallel streams: when safe to use, ForkJoinPool, ordering guarantees"] },
+                    { topic: "Internal working of Streams (Lazy evaluation)", subtopics: ["How pipeline stages are composed internally (Spliterator)", "Short-circuiting operations: findFirst, anyMatch, limit", "Why operations like sorted() break laziness", "Stream vs Iterator: memory and performance trade-offs"] },
+                    { topic: "Lambda Expressions &amp; Functional Interfaces (@FunctionalInterface)", subtopics: ["Effectively final variables and closure behavior", "SAM (Single Abstract Method) conversion rules", "Lambda vs Anonymous Inner Class: bytecode differences (invokedynamic)", "Variable capture and scoping rules"] },
+                    { topic: "Built-in Functional Interfaces (Predicate, Function, Consumer, Supplier)", subtopics: ["Chaining: and(), or(), negate() for Predicate; andThen(), compose() for Function", "BiFunction, BiConsumer, UnaryOperator, BinaryOperator", "Primitive specializations (IntFunction, LongPredicate) to avoid autoboxing", "Real-world usage patterns in Spring/Collections APIs"] },
+                    { topic: "Optional class (Best practices &amp; anti-patterns)", subtopics: ["orElse vs orElseGet: eager vs lazy evaluation gotcha", "Optional.map vs Optional.flatMap (nested Optionals)", "Never use Optional as method parameter or field (anti-pattern)", "ifPresentOrElse (Java 9+), or() (Java 9+), stream() (Java 9+)"] },
+                    { topic: "Method References (::)", subtopics: ["Four types: static, instance of particular object, instance of arbitrary object, constructor", "When compiler can/cannot infer method references", "Method reference vs Lambda: readability vs flexibility trade-off"] },
+                    { topic: "Default and Static methods in Interfaces", subtopics: ["Diamond problem: resolution rules when multiple interfaces have same default method", "Why static methods in interfaces cannot be overridden", "Real-world examples: Comparator.comparing, Collection.stream", "Interface evolution: backward compatibility without breaking implementations"] },
+                    { topic: "CompletableFuture (Async programming)", subtopics: ["thenApply vs thenCompose vs thenCombine", "Exception handling: exceptionally, handle, whenComplete", "allOf, anyOf for parallel execution", "Custom Executor vs common ForkJoinPool"] }
                 ]
             },
             {
                 category: "2. Modern Java (v9 to v21+)",
                 color: "orange",
                 topics: [
-                    "Records (Immutable data carriers, Java 14+)",
-                    "Virtual Threads / Project Loom (Java 21+)",
-                    "Pattern Matching for 'instanceof' (Java 16+)",
-                    "Pattern Matching for 'switch' & Switch Expressions (Java 21+)",
-                    "Sealed Classes and Interfaces (Java 17+)",
-                    "Text Blocks (Java 15+)",
-                    "String Templates (Preview features)"
+                    { topic: "Records (Immutable data carriers, Java 14+)", subtopics: ["Canonical vs compact vs custom constructors", "Records vs Lombok @Value: when to prefer which", "Limitations: no extending classes, all fields final", "Custom methods, implementing interfaces, local records"] },
+                    { topic: "Virtual Threads / Project Loom (Java 21+)", subtopics: ["Platform threads vs virtual threads: memory and scheduling", "Thread-per-request model becomes viable again", "Structured concurrency (StructuredTaskScope)", "Pinning: synchronized blocks and native methods", "When NOT to use virtual threads (CPU-bound tasks)"] },
+                    { topic: "Pattern Matching for 'instanceof' (Java 16+)", subtopics: ["Eliminates explicit casting after instanceof check", "Scope of pattern variable (flow scoping)", "Combining with logical operators", "Guarded patterns with boolean conditions"] },
+                    { topic: "Pattern Matching for 'switch' &amp; Switch Expressions (Java 21+)", subtopics: ["Exhaustiveness: sealed classes + switch = compiler-enforced completeness", "Guarded patterns with 'when' keyword", "Switch expressions with yield vs arrow syntax", "null handling in switch (Java 21+)"] },
+                    { topic: "Sealed Classes and Interfaces (Java 17+)", subtopics: ["permits clause and permitted subtypes", "sealed + records + pattern matching = algebraic data types", "Difference between sealed, final, and non-sealed", "Use cases: domain modeling, state machines"] },
+                    { topic: "Text Blocks (Java 15+)", subtopics: ["Trailing whitespace handling and escape sequences", "Indentation stripping algorithm (incidental vs essential whitespace)", "String formatting with .formatted() method"] },
+                    { topic: "String Templates (Preview features)", subtopics: ["STR, FMT, and RAW template processors", "Safety advantages over string concatenation", "Custom template processors for SQL/HTML injection prevention"] }
                 ]
             },
             {
                 category: "3. Collections Framework Internals",
                 color: "blue",
                 topics: [
-                    "Internal working of HashMap (Hashing, Collision, Treeification)",
-                    "ConcurrentHashMap vs Hashtable vs SynchronizedMap",
-                    "ArrayList vs LinkedList (Memory and performance time complexities)",
-                    "HashSet & TreeSet (Internal workings)",
-                    "PriorityQueue (Heaps)",
-                    "Fail-fast vs Fail-safe Iterators",
-                    "CopyOnWriteArrayList",
-                    "Comparable vs Comparator"
+                    { topic: "Internal working of HashMap (Hashing, Collision, Treeification)", subtopics: ["Bucket array, hash function, index = hash &amp; (n-1)", "Collision resolution: linked list to red-black tree (threshold=8, untreeify=6)", "Load factor (0.75), initial capacity, rehashing/resizing", "Why key should be immutable, equals/hashCode contract", "Java 8 changes: treeification, hash perturbation function"] },
+                    { topic: "ConcurrentHashMap vs Hashtable vs SynchronizedMap", subtopics: ["Segment-based locking (Java 7) vs CAS + synchronized (Java 8+)", "Why ConcurrentHashMap does not allow null keys/values", "Atomic operations: computeIfAbsent, merge, putIfAbsent", "Read operations are lock-free; write uses fine-grained locking"] },
+                    { topic: "ArrayList vs LinkedList (Memory and performance time complexities)", subtopics: ["ArrayList: dynamic array, O(1) random access, amortized O(1) add", "LinkedList: doubly linked list, O(n) random access, O(1) add/remove at ends", "Cache locality advantage of ArrayList", "When LinkedList is actually better (frequent insertions in middle via iterator)"] },
+                    { topic: "HashSet &amp; TreeSet (Internal workings)", subtopics: ["HashSet backed by HashMap (value = dummy PRESENT object)", "TreeSet backed by TreeMap (Red-Black tree, O(log n) operations)", "LinkedHashSet for insertion-order traversal", "NavigableSet methods: floor, ceiling, higher, lower"] },
+                    { topic: "PriorityQueue (Heaps)", subtopics: ["Min-heap by default, custom Comparator for max-heap", "Internal binary heap array representation", "O(log n) add/poll, O(n) remove/contains", "Not thread-safe; use PriorityBlockingQueue for concurrency"] },
+                    { topic: "Fail-fast vs Fail-safe Iterators", subtopics: ["Fail-fast: ConcurrentModificationException (ArrayList, HashMap)", "Fail-safe: works on clone/snapshot (CopyOnWriteArrayList, ConcurrentHashMap)", "modCount mechanism for detecting structural modifications", "Iterator.remove() is the safe way to remove during iteration"] },
+                    { topic: "CopyOnWriteArrayList", subtopics: ["Creates new copy of underlying array on every write", "Ideal for read-heavy, write-rare scenarios (listener lists)", "Iteration never throws ConcurrentModificationException", "Memory overhead and write performance implications"] },
+                    { topic: "Comparable vs Comparator", subtopics: ["Comparable: natural ordering, compareTo(), single sort sequence", "Comparator: external ordering, compare(), multiple sort sequences", "Comparator.comparing(), thenComparing(), reversed()", "Contract: consistency with equals, transitivity, symmetry"] }
                 ]
             },
             {
-                category: "4. Concurrency & Multithreading",
+                category: "4. Concurrency &amp; Multithreading",
                 color: "rose",
                 topics: [
-                    "Thread Lifecycle & States",
-                    "Runnable vs Callable",
-                    "Executors Framework (ThreadPoolExecutor, Fixed vs Cached Thread Pools)",
-                    "Volatile keyword (Visibility problem vs Atomicity)",
-                    "Synchronized (Class level vs Object level locking)",
-                    "ReentrantLock vs Synchronized block",
-                    "Deadlock (Conditions and prevention)",
-                    "ThreadLocal class",
-                    "CountDownLatch vs CyclicBarrier"
+                    { topic: "Thread Lifecycle &amp; States", subtopics: ["NEW, RUNNABLE, BLOCKED, WAITING, TIMED_WAITING, TERMINATED", "Difference between BLOCKED and WAITING states", "Thread.sleep vs Object.wait vs LockSupport.park", "Thread.yield() behavior (hint to scheduler, not guaranteed)"] },
+                    { topic: "Runnable vs Callable", subtopics: ["Runnable: void run(), no checked exceptions", "Callable: V call(), throws Exception, returns Future", "Future.get() blocking behavior and timeout variants", "ExecutorService.submit(Runnable) vs submit(Callable)"] },
+                    { topic: "Executors Framework (ThreadPoolExecutor, Fixed vs Cached Thread Pools)", subtopics: ["ThreadPoolExecutor core params: corePoolSize, maxPoolSize, keepAliveTime, workQueue", "Fixed vs Cached vs Scheduled vs SingleThread pools", "Work queue types: LinkedBlockingQueue, SynchronousQueue, ArrayBlockingQueue", "Rejection policies: AbortPolicy, CallerRunsPolicy, DiscardPolicy"] },
+                    { topic: "Volatile keyword (Visibility problem vs Atomicity)", subtopics: ["Guarantees visibility but NOT atomicity", "Happens-before relationship with volatile reads/writes", "When volatile is sufficient vs when you need AtomicInteger/synchronized", "Double-checked locking pattern and volatile requirement"] },
+                    { topic: "Synchronized (Class level vs Object level locking)", subtopics: ["synchronized method vs synchronized(this) vs synchronized(ClassName.class)", "Monitor lock, reentrant nature", "wait/notify/notifyAll and why they require synchronized", "Performance: contended vs uncontended locking"] },
+                    { topic: "ReentrantLock vs Synchronized block", subtopics: ["tryLock(), lockInterruptibly(), timed lock attempts", "Fairness policy (fair vs unfair locks)", "Condition variables: multiple wait-sets per lock", "ReadWriteLock for read-heavy workloads", "Always use try-finally to ensure unlock"] },
+                    { topic: "Deadlock (Conditions and prevention)", subtopics: ["Four conditions: mutual exclusion, hold-and-wait, no preemption, circular wait", "Prevention strategies: lock ordering, timeout, tryLock", "Detection with jstack, ThreadMXBean", "Livelock and starvation as related concepts"] },
+                    { topic: "ThreadLocal class", subtopics: ["Per-thread isolated copies, common uses (user context, DB connections)", "InheritableThreadLocal for child threads", "Memory leaks in thread pools if not cleaned (ThreadLocal.remove())", "Virtual threads and ThreadLocal: scoped values (Java 21+)"] },
+                    { topic: "CountDownLatch vs CyclicBarrier", subtopics: ["CountDownLatch: one-time use, threads wait for N events to complete", "CyclicBarrier: reusable, N threads wait for each other at a barrier point", "Phaser: flexible alternative to both (Java 7+)", "Semaphore: controlling access to N resources"] }
                 ]
             },
             {
-                category: "5. JVM Internals & Memory Management",
+                category: "5. JVM Internals &amp; Memory Management",
                 color: "emerald",
                 topics: [
-                    "Heap Memory vs Stack Memory",
-                    "Garbage Collection Basics (Mark and Sweep)",
-                    "Types of Garbage Collectors (G1GC vs ZGC)",
-                    "Metaspace (Replacing PermGen in Java 8)",
-                    "Classloaders (Bootstrap, Extension, Application)",
-                    "Memory Leaks in Java (How they happen if Java has GC)",
-                    "Pass-by-Value (Why Java is strictly Pass-by-Value)"
+                    { topic: "Heap Memory vs Stack Memory", subtopics: ["Stack: thread-specific, stores local variables and method frames, LIFO", "Heap: shared, stores objects and instance variables, managed by GC", "StackOverflowError vs OutOfMemoryError", "Escape analysis and scalar replacement (JIT optimization)"] },
+                    { topic: "Garbage Collection Basics (Mark and Sweep)", subtopics: ["GC roots: local variables, static fields, active threads, JNI references", "Mark phase, Sweep phase, (optional) Compact phase", "Generational hypothesis: most objects die young", "Young Gen (Eden + Survivor) vs Old Gen (Tenured)"] },
+                    { topic: "Types of Garbage Collectors (G1GC vs ZGC)", subtopics: ["Serial GC: single-threaded, small heaps", "Parallel GC: multi-threaded, throughput-oriented", "G1GC: region-based, predictable pause times, default since Java 9", "ZGC: sub-millisecond pauses, concurrent, scalable to TB heaps", "Shenandoah: low-pause, concurrent compaction"] },
+                    { topic: "Metaspace (Replacing PermGen in Java 8)", subtopics: ["Replaced PermGen in Java 8, stores class metadata", "Auto-grows by default (no fixed MaxPermSize needed)", "MetaspaceSize vs MaxMetaspaceSize tuning", "Class unloading when classloader is garbage collected"] },
+                    { topic: "Classloaders (Bootstrap, Extension, Application)", subtopics: ["Bootstrap (rt.jar) then Platform/Extension then Application", "Delegation model: parent-first loading", "Custom classloaders: hot deployment, plugin systems", "ClassNotFoundException vs NoClassDefFoundError"] },
+                    { topic: "Memory Leaks in Java (How they happen if Java has GC)", subtopics: ["Unclosed resources, static collections growing unbounded", "Inner class holding reference to outer class", "ThreadLocal not cleaned in thread pools", "Listeners/callbacks not deregistered", "Tools: VisualVM, Eclipse MAT, jmap heap dump analysis"] },
+                    { topic: "Pass-by-Value (Why Java is strictly Pass-by-Value)", subtopics: ["Java always passes a copy of the value (reference copy for objects)", "Modifying object state through reference works; reassigning reference does not", "Primitives: copy of the value; Objects: copy of the reference", "Common interview trap: swapping references inside a method"] }
                 ]
             },
             {
-                category: "6. Core OOPs, Exceptions & Design Patterns",
+                category: "6. Core OOPs, Exceptions &amp; Design Patterns",
                 color: "indigo",
                 topics: [
-                    "Abstract Classes vs Interfaces (When to use which in modern Java)",
-                    "Method Overloading vs Overriding (Static vs Dynamic binding)",
-                    "Checked vs Unchecked Exceptions",
-                    "Try-with-resources (AutoCloseable)",
-                    "Singleton Pattern (Double-checked locking, Enum Singleton)",
-                    "Factory & Abstract Factory Patterns",
-                    "Builder Pattern (Immutability)",
-                    "Strategy Pattern (Replacing if-else blocks)"
+                    { topic: "Abstract Classes vs Interfaces (When to use which in modern Java)", subtopics: ["Abstract class: partial implementation, constructors, instance state", "Interface: contract, multiple inheritance, default methods (Java 8+)", "When to use: is-a (abstract) vs can-do (interface)", "Java 8+ blurred the line but abstract classes still have constructors and state"] },
+                    { topic: "Method Overloading vs Overriding (Static vs Dynamic binding)", subtopics: ["Overloading: compile-time (static) binding, same class, different params", "Overriding: runtime (dynamic) binding, subclass, same signature", "Covariant return types in overriding", "@Override annotation importance, static methods cannot be overridden"] },
+                    { topic: "Checked vs Unchecked Exceptions", subtopics: ["Checked: extends Exception, must be caught/declared (IOException, SQLException)", "Unchecked: extends RuntimeException (NullPointerException, IllegalArgumentException)", "Error vs Exception hierarchy", "Best practice: prefer unchecked for programming errors, checked for recoverable"] },
+                    { topic: "Try-with-resources (AutoCloseable)", subtopics: ["AutoCloseable vs Closeable interface", "Suppressed exceptions mechanism", "Multiple resources in single try block (closed in reverse order)", "Effectively final variables in try-with-resources (Java 9+)"] },
+                    { topic: "Singleton Pattern (Double-checked locking, Enum Singleton)", subtopics: ["Eager vs lazy initialization", "Double-checked locking with volatile", "Bill Pugh approach (inner static helper class)", "Enum singleton: simplest, serialization-safe, reflection-safe", "Breaking singleton: reflection, serialization, cloning"] },
+                    { topic: "Factory &amp; Abstract Factory Patterns", subtopics: ["Simple Factory vs Factory Method vs Abstract Factory", "Factory Method: subclasses decide which class to instantiate", "Abstract Factory: family of related objects without specifying concrete classes", "Real-world: Calendar.getInstance(), DriverManager.getConnection()"] },
+                    { topic: "Builder Pattern (Immutability)", subtopics: ["Step-by-step construction of complex objects", "Immutable objects: all fields set via builder, no setters", "Builder with validation (build-time checks)", "Lombok @Builder vs manual builder implementation"] },
+                    { topic: "Strategy Pattern (Replacing if-else blocks)", subtopics: ["Encapsulate interchangeable algorithms behind an interface", "Replace complex if-else/switch with polymorphism", "Java 8: Functional interfaces + lambdas as lightweight strategies", "Real examples: Comparator, Spring Resource interface"] }
                 ]
             }
         ];
@@ -115,14 +114,19 @@
         }
 
         javaTopics.forEach((section, sIndex) => {
-            const topicsHtml = section.topics.map((topic, tIndex) => {
-                // Unique ID for Java topics
+            const topicsHtml = section.topics.map((item, tIndex) => {
                 const id = `java-topic-${sIndex}-${tIndex}`;
+                const subtopicsHtml = item.subtopics ? item.subtopics.map(st =>
+                    `<li class="text-xs text-slate-500 ml-8 list-disc">${st}</li>`
+                ).join('') : '';
                 return `
-                    <label class="flex items-start space-x-3 p-2 rounded hover:bg-${section.color}-50 cursor-pointer transition-colors group">
-                        <input type="checkbox" id="${id}" class="mt-1 h-5 w-5 text-${section.color}-600 rounded border-slate-300 focus:ring-${section.color}-500 topic-checkbox">
-                        <span class="text-slate-700 text-sm md:text-base group-hover:text-slate-900">${topic}</span>
-                    </label>
+                    <div class="p-2 rounded hover:bg-${section.color}-50 transition-colors">
+                        <label class="flex items-start space-x-3 cursor-pointer group">
+                            <input type="checkbox" id="${id}" class="mt-1 h-5 w-5 text-${section.color}-600 rounded border-slate-300 focus:ring-${section.color}-500 topic-checkbox">
+                            <span class="text-slate-700 text-sm md:text-base group-hover:text-slate-900">${item.topic}</span>
+                        </label>
+                        ${subtopicsHtml ? `<ul class="mt-1 space-y-0.5">${subtopicsHtml}</ul>` : ''}
+                    </div>
                 `;
             }).join('');
 
@@ -139,13 +143,9 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             const checkboxes = document.querySelectorAll('.topic-checkbox');
-            
             checkboxes.forEach(box => {
                 const savedState = localStorage.getItem(box.id);
-                if (savedState === 'true') {
-                    box.checked = true;
-                }
-                
+                if (savedState === 'true') { box.checked = true; }
                 box.addEventListener('change', (e) => {
                     localStorage.setItem(e.target.id, e.target.checked);
                 });

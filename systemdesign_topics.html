@@ -11,12 +11,11 @@
     <div class="max-w-4xl mx-auto">
 
         <header class="mb-8 text-center md:text-left border-b pb-4 border-slate-200">
-            <h1 class="text-3xl md:text-4xl font-extrabold text-indigo-700 mb-2">System Design Interview Deep-Dive</h1>
-            <p class="text-slate-600">For 4 YOE. Categories 1-6 are core concepts; 7 is an extension set of advanced case studies.</p>
+            <h1 class="text-3xl md:text-4xl font-extrabold text-violet-700 mb-2">System Design Interview Deep-Dive</h1>
+            <p class="text-slate-600">For 4 YOE. Covers fundamental building blocks, patterns, and real-world system design questions.</p>
         </header>
 
         <div id="topics-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- Content will be injected by JS -->
         </div>
 
     </div>
@@ -24,94 +23,85 @@
     <script>
         const systemDesignTopics = [
             {
-                category: "1. Fundamentals & Networking",
-                color: "indigo",
-                topics: [
-                    "Scalability (Vertical vs Horizontal Scaling)",
-                    "Load Balancers (Algorithms: Round Robin, Least Connections, Consistent Hashing)",
-                    "Forward Proxy vs Reverse Proxy",
-                    "CAP Theorem (Consistency, Availability, Partition Tolerance)",
-                    "Consistent Hashing (Ring, Virtual Nodes)",
-                    "DNS & CDN Basics",
-                    "Latency vs Throughput"
-                ]
-            },
-            {
-                category: "2. Databases & Storage",
+                category: "1. Fundamentals &amp; Networking",
                 color: "violet",
                 topics: [
-                    "SQL vs NoSQL (When to choose which)",
-                    "Database Partitioning / Sharding Strategies",
-                    "Replication (Leader-Follower, Multi-Leader, Leaderless)",
-                    "Read Replicas & Write Scaling",
-                    "Indexing Trade-offs at Scale",
-                    "Data Modeling for Wide-Column / Document Stores",
-                    "Blob Storage (S3-style Object Storage)"
+                    { topic: "CAP Theorem (Consistency vs Availability vs Partition Tolerance)", subtopics: ["Can only guarantee 2 of 3 during network partition", "CP systems: sacrifice availability (HBase, MongoDB w/ strong reads)", "AP systems: sacrifice consistency (Cassandra, DynamoDB)", "PACELC: extends CAP with latency-consistency trade-off in normal operation"] },
+                    { topic: "Horizontal vs Vertical Scaling", subtopics: ["Vertical: bigger machine (CPU, RAM), limited ceiling, single point of failure", "Horizontal: more machines, requires load balancing and distributed design", "Stateless services scale horizontally easily", "Stateful components (DB) require sharding/replication"] },
+                    { topic: "Load Balancers (L4 vs L7, Algorithms: Round Robin, Least Connections, Consistent Hashing)", subtopics: ["L4: routes by IP/port (fast, no payload inspection)", "L7: routes by HTTP path/header/content (flexible, SSL termination)", "Algorithms: Round Robin, Weighted RR, Least Connections, IP Hash", "Consistent hashing: minimal redistribution on node add/remove", "Health checks: active probing vs passive monitoring"] },
+                    { topic: "Reverse Proxy &amp; API Gateway Patterns", subtopics: ["Reverse proxy: hides backend servers, SSL termination, caching", "API Gateway: authentication, rate limiting, request routing, aggregation", "BFF (Backend for Frontend): separate gateway per client type", "Popular: NGINX, HAProxy, Kong, AWS API Gateway, Spring Cloud Gateway"] },
+                    { topic: "CDNs (Content Delivery Networks, Push vs Pull strategies)", subtopics: ["Push CDN: content uploaded proactively (static assets, infrequent updates)", "Pull CDN: content fetched on first request and cached (dynamic content)", "Edge locations: serve content closer to users, reduce latency", "Cache invalidation: TTL, versioned URLs, purge APIs"] },
+                    { topic: "DNS (Domain Name System, Round Robin DNS, GSLB)", subtopics: ["Hierarchical resolution: root, TLD, authoritative nameservers", "DNS-based load balancing: Round Robin, Weighted, Geo-based", "GSLB (Global Server Load Balancing): route to nearest datacenter", "TTL tuning: lower TTL for faster failover, higher for caching"] },
+                    { topic: "Consistent Hashing (Virtual nodes for uniform distribution)", subtopics: ["Hash ring: nodes placed on circle, keys map to nearest clockwise node", "Adding/removing node only affects neighboring keys", "Virtual nodes: multiple positions per physical node for even distribution", "Used in: Cassandra, DynamoDB, memcached, CDN edge routing"] }
                 ]
             },
             {
-                category: "3. Caching & Messaging",
-                color: "fuchsia",
+                category: "2. Databases &amp; Storage",
+                color: "blue",
                 topics: [
-                    "Caching Strategies (Cache-Aside, Write-Through, Write-Behind)",
-                    "Cache Eviction Policies (LRU, LFU)",
-                    "Redis / Memcached Use Cases",
-                    "CDNs for Static Asset Delivery",
-                    "Message Queues (Kafka, RabbitMQ, SQS)",
-                    "Pub/Sub vs Point-to-Point Messaging",
-                    "Backpressure & Dead Letter Queues"
+                    { topic: "SQL vs NoSQL (When to use which)", subtopics: ["SQL: structured data, complex queries, ACID, joins (MySQL, PostgreSQL)", "NoSQL: flexible schema, horizontal scale, eventual consistency", "Document (MongoDB): semi-structured, nested data", "Key-Value (Redis, DynamoDB): simple lookups, caching, sessions", "Column-family (Cassandra): write-heavy, time-series", "Graph (Neo4j): relationships-heavy data (social networks)"] },
+                    { topic: "Database Sharding (Strategies: Range, Hash, Directory)", subtopics: ["Range-based: shard by ID range (hotspot risk on recent data)", "Hash-based: uniform distribution, hard to range query", "Directory-based: lookup service maps keys to shards (flexible)", "Cross-shard queries: scatter-gather pattern", "Resharding: consistent hashing to minimize data movement"] },
+                    { topic: "Database Replication (Leader-Follower, Leader-Leader, Quorum)", subtopics: ["Leader-Follower: writes to leader, reads from followers (eventual consistency)", "Leader-Leader: writes to any, conflict resolution needed", "Quorum: W + R > N ensures overlap for consistency", "Replication lag: stale reads, read-your-writes consistency"] },
+                    { topic: "Database Indexing Strategies", subtopics: ["B-Tree: balanced, range queries, most common", "Hash index: O(1) equality lookups, no range support", "Inverted index: full-text search (Elasticsearch, Lucene)", "Composite indexes: multi-column, leftmost prefix rule", "Bloom filters: probabilistic, reduces unnecessary disk reads"] },
+                    { topic: "Data Partitioning (Horizontal, Vertical, Functional)", subtopics: ["Horizontal: split rows across partitions by key", "Vertical: split columns (hot columns in fast storage)", "Functional: different data in different databases by domain", "Partition key selection: high cardinality, even distribution", "Hot partitions: uneven load when key is skewed"] },
+                    { topic: "Blob/Object Storage (S3-like systems)", subtopics: ["Immutable objects: write-once, read-many", "Metadata store + object store (content-addressable)", "Replication: multi-AZ, multi-region for durability", "Presigned URLs for secure temporary access", "Lifecycle policies: tier to cheaper storage over time"] }
                 ]
             },
             {
-                category: "4. Microservices & APIs",
-                color: "rose",
+                category: "3. Caching &amp; Messaging",
+                color: "amber",
                 topics: [
-                    "Monolith vs Microservices Trade-offs",
-                    "API Gateway (Routing, Auth, Rate Limiting)",
-                    "Rate Limiting Algorithms (Token Bucket, Sliding Window)",
-                    "Service Discovery (Client-side vs Server-side)",
-                    "Circuit Breakers & Bulkheads (Resilience Patterns)",
-                    "Synchronous (REST/gRPC) vs Asynchronous Communication",
-                    "API Versioning Strategies"
+                    { topic: "Cache Patterns (Cache-Aside, Read-Through, Write-Through, Write-Behind, Write-Around)", subtopics: ["Cache-Aside: app manages cache (check cache, miss = load from DB, update cache)", "Read-Through: cache itself loads from DB on miss", "Write-Through: write to cache and DB synchronously", "Write-Behind: write to cache, async flush to DB (faster, data loss risk)", "Write-Around: write directly to DB, cache on read (avoids cache pollution)"] },
+                    { topic: "Eviction Policies (LRU, LFU, TTL-based)", subtopics: ["LRU (Least Recently Used): evict oldest-accessed item", "LFU (Least Frequently Used): evict least-accessed item", "TTL (Time-To-Live): automatic expiry after duration", "FIFO, Random: simpler policies for specific use cases", "Optimal policy depends on access pattern (temporal vs frequency)"] },
+                    { topic: "Redis (Single-threaded, data structures, pub/sub, persistence)", subtopics: ["Single-threaded event loop: no locking, I/O multiplexing", "Data structures: String, Hash, List, Set, Sorted Set, Streams", "Pub/Sub: fire-and-forget messaging between services", "Persistence: RDB (snapshots) and AOF (append-only file)", "Redis Cluster: hash slots (16384) across master-replica pairs"] },
+                    { topic: "Cache Invalidation Strategies", subtopics: ["TTL-based: simple but stale data until expiry", "Event-driven: invalidate on write (DB trigger, message queue)", "Version-based: append version to cache key", "Tag-based: group related keys, invalidate by tag", "Cache stampede protection: lock, early expiry, probabilistic refresh"] },
+                    { topic: "Message Queues (Kafka, RabbitMQ, SQS concepts)", subtopics: ["Decouples producers from consumers, handles load spikes", "RabbitMQ: push-based, AMQP protocol, message broker with routing", "Kafka: pull-based, distributed log, high throughput, event streaming", "SQS: fully managed, at-least-once delivery, FIFO option", "When to use which: Kafka for streaming, RabbitMQ for task queues"] },
+                    { topic: "Kafka Fundamentals (Topics, Partitions, Consumer Groups, Offsets)", subtopics: ["Topics: logical channel, partitioned for parallelism", "Partitions: ordered, append-only log; partition key determines placement", "Consumer Groups: each partition consumed by one consumer in group", "Offsets: position in partition; committed = acknowledged", "Retention: time-based or size-based (not deleted after consume)"] },
+                    { topic: "Pub/Sub Pattern vs Point-to-Point", subtopics: ["Pub/Sub: message delivered to all subscribers (fan-out)", "Point-to-Point: message delivered to exactly one consumer", "Pub/Sub use: notifications, event broadcasting", "P2P use: task distribution, work queues", "Hybrid: Kafka consumer groups (P2P within group, pub/sub across groups)"] }
+                ]
+            },
+            {
+                category: "4. Microservices &amp; APIs",
+                color: "orange",
+                topics: [
+                    { topic: "API Design (REST vs gRPC vs GraphQL)", subtopics: ["REST: HTTP/JSON, stateless, resource-based, widely adopted", "gRPC: HTTP/2 + Protobuf, strongly typed, bidirectional streaming", "GraphQL: client specifies exact data needed, single endpoint", "REST for public APIs, gRPC for inter-service, GraphQL for flexible queries", "API versioning: URL (/v2/), header, query param strategies"] },
+                    { topic: "Microservices vs Monolith Trade-offs", subtopics: ["Monolith: simpler development, deployment, debugging; harder to scale parts", "Microservices: independent deployment, scaling, tech diversity", "Operational complexity: logging, tracing, deployment, testing", "Start monolith, extract services when needed (monolith-first)", "Shared nothing architecture: each service owns its data"] },
+                    { topic: "Service Discovery &amp; Health Checks", subtopics: ["Client-side: service queries registry directly (Eureka)", "Server-side: load balancer queries registry (Kubernetes)", "Registration: self-registration vs third-party", "Health checks: liveness (is it running?) vs readiness (can it serve traffic?)", "DNS-based: Consul, Kubernetes CoreDNS"] },
+                    { topic: "Rate Limiting (Token Bucket, Sliding Window, Fixed Window)", subtopics: ["Token Bucket: smooth rate, handles bursts up to bucket size", "Leaky Bucket: constant output rate, queues excess", "Fixed Window: count per time window (boundary burst problem)", "Sliding Window Log/Counter: accurate, more memory/computation", "Implementation: Redis INCR + EXPIRE, or dedicated service"] },
+                    { topic: "Circuit Breaker Pattern", subtopics: ["States: CLOSED (normal), OPEN (failing, fast-fail), HALF-OPEN (testing)", "Prevents cascading failures across services", "Configuration: failure threshold, wait duration, success threshold", "Fallback: cached response, default value, error message", "Libraries: Resilience4j, Hystrix (deprecated)"] }
                 ]
             },
             {
                 category: "5. Distributed Systems Concepts",
-                color: "amber",
+                color: "rose",
                 topics: [
-                    "Idempotency (Why it matters for retries)",
-                    "Distributed Transactions & the Saga Pattern",
-                    "Two-Phase Commit vs Eventual Consistency",
-                    "Consensus Algorithms (Raft, Paxos - conceptual level)",
-                    "Leader Election",
-                    "Distributed Locking",
-                    "Heartbeats & Failure Detection"
+                    { topic: "Saga Pattern (Managing distributed transactions)", subtopics: ["Alternative to 2PC for distributed transactions across microservices", "Choreography: services react to events (event-driven, decentralized)", "Orchestration: central orchestrator directs saga steps", "Compensating transactions: undo completed steps on failure", "Example: Order -> Payment -> Inventory -> Shipping (each step reversible)"] },
+                    { topic: "Event-Driven Architecture (Event Sourcing, CQRS)", subtopics: ["Event Sourcing: store events as source of truth, rebuild state", "CQRS: separate read/write models for different optimization", "Event store: append-only, immutable event log", "Projections: build read models from event stream", "Benefits: full audit trail, temporal queries, replay capability"] },
+                    { topic: "Dead Letter Queues &amp; Retry Strategies", subtopics: ["DLQ: store messages that fail processing after max retries", "Retry strategies: immediate, fixed delay, exponential backoff", "Exponential backoff with jitter: prevents thundering herd", "DLQ monitoring: alerts, manual inspection, replay", "Poison pill messages: malformed messages that always fail"] },
+                    { topic: "Idempotency in Message Processing", subtopics: ["At-least-once delivery: duplicates possible, consumer must be idempotent", "Idempotency key: unique identifier to detect duplicates", "Idempotent operations: setting a value (yes), incrementing (no)", "Strategies: dedup table, conditional writes, natural idempotency", "Exactly-once semantics: Kafka transactions, idempotent producer"] },
+                    { topic: "Data Consistency Patterns (Strong, Eventual, Causal)", subtopics: ["Strong: read always returns latest write (linearizability)", "Eventual: reads may be stale but converge over time", "Causal: preserves cause-effect ordering", "Two-Phase Commit (2PC): strong consistency, blocking, slow", "Conflict resolution: last-writer-wins, merge functions, CRDTs"] }
                 ]
             },
             {
-                category: "6. Design Patterns, Case Studies & Interview Framework",
+                category: "6. Design Patterns, Case Studies &amp; Interview Framework",
+                color: "emerald",
+                topics: [
+                    { topic: "System Design Interview Framework", subtopics: ["Requirements Gathering (Functional vs Non-Functional)", "Capacity Estimation (Traffic, Storage, Bandwidth)", "High-Level Design & API Design", "Detailed Design (Data Model, Component Deep Dive)", "Identifying Bottlenecks & Trade-offs"] },
+                    { topic: "Design URL Shortener (TinyURL, Bit.ly)", subtopics: ["Base62 encoding for short codes, or hash + collision handling", "Read-heavy: cache popular URLs in Redis", "Custom aliases, expiration, analytics (click tracking)", "Database: key-value store, NoSQL for scale", "Scale: billions of URLs, consistent hashing for distribution"] },
+                    { topic: "Design a Rate Limiter", subtopics: ["Token bucket or sliding window counter algorithm", "Per-user, per-IP, per-API-key limits", "Distributed: Redis-based counters with TTL", "HTTP 429 Too Many Requests with Retry-After header", "Multi-tier: global + per-service limits"] },
+                    { topic: "Design a Distributed Cache (Redis-like)", subtopics: ["Consistent hashing for key distribution", "Replication: primary-replica for high availability", "Eviction policies: LRU, TTL-based", "Persistence: snapshot + write-ahead log", "Client-side: hash routing, connection pooling"] },
+                    { topic: "Design a Key-Value Store", subtopics: ["LSM-tree for write-optimized storage", "Memtable (in-memory) + SSTable (on-disk) + compaction", "Bloom filters to skip unnecessary disk reads", "Replication and partitioning for scale", "Consistency: quorum reads/writes, vector clocks for conflict detection"] }
+                ]
+            },
+            {
+                category: "7. Advanced Case Studies &amp; Scale (Extension)",
                 color: "slate",
                 topics: [
-                    "Answering Framework (Requirements -> Estimation -> High-Level Design -> Deep Dive -> Trade-offs)",
-                    "Back-of-the-Envelope Estimation (QPS, Storage, Bandwidth)",
-                    "Design a URL Shortener",
-                    "Design a Rate Limiter",
-                    "Design a Chat / Notification System",
-                    "Design a News Feed",
-                    "Design a Distributed Cache"
-                ]
-            },
-            {
-                category: "7. Advanced Case Studies & Scale (Extension)",
-                color: "teal",
-                topics: [
-                    "Design a Ride-Sharing / Location-based Service (Uber-style)",
-                    "Design a Video Streaming Platform (YouTube/Netflix-style)",
-                    "Design a Distributed Unique ID Generator (Snowflake)",
-                    "Design a Web Crawler",
-                    "Multi-Region / Global Deployment Considerations",
-                    "Handling Hot Keys & Hot Partitions at Scale",
-                    "Trade-offs in Real Production Incidents (Postmortem-style thinking)"
+                    { topic: "Design a Chat System (WhatsApp/Slack)", subtopics: ["WebSocket for real-time bidirectional communication", "Message storage: Cassandra for write-heavy chat history", "Presence service: heartbeat-based online/offline detection", "Group chats: fan-out on write vs fan-out on read", "Push notifications for offline users, message queues for async delivery"] },
+                    { topic: "Design a Notification System", subtopics: ["Multi-channel: push, email, SMS, in-app", "Priority queue: urgent vs non-urgent notifications", "Template engine: personalized, localized content", "Rate limiting per user to prevent notification fatigue", "Delivery tracking: sent, delivered, read status"] },
+                    { topic: "Design a News Feed System (Twitter/Facebook)", subtopics: ["Fan-out on write: precompute feeds (fast reads, expensive for celebrities)", "Fan-out on read: compute at read time (slower, handles celebrities)", "Hybrid: fan-out on write for normal users, fan-out on read for celebrities", "Ranking: relevance, recency, engagement signals", "Caching: pre-computed feed in Redis/Memcached"] },
+                    { topic: "Design Uber/Lyft (Location Tracking & Dispatch)", subtopics: ["Quadtree or Geohash for spatial indexing (finding nearby drivers)", "High-throughput location updates from drivers (WebSockets + Kafka)", "Consistent hashing to distribute geospatial load", "Dispatch logic: finding optimal driver (ETA calculation)"] },
+                    { topic: "Design Netflix/YouTube (Video Streaming)", subtopics: ["Video chunking and multi-resolution transcoding (DASH/HLS)", "Global CDN distribution strategy (Push vs Pull)", "Metadata database (NoSQL) and Search (Elasticsearch)", "Client-side adaptive bitrate streaming"] }
                 ]
             }
         ];
@@ -123,13 +113,19 @@
         }
 
         systemDesignTopics.forEach((section, sIndex) => {
-            const topicsHtml = section.topics.map((topic, tIndex) => {
-                const id = `sysdesign-topic-${sIndex}-${tIndex}`;
+            const topicsHtml = section.topics.map((item, tIndex) => {
+                const id = `sd-topic-${sIndex}-${tIndex}`;
+                const subtopicsHtml = item.subtopics ? item.subtopics.map(st =>
+                    `<li class="text-xs text-slate-500 ml-8 list-disc">${st}</li>`
+                ).join('') : '';
                 return `
-                    <label class="flex items-start space-x-3 p-2 rounded hover:bg-${section.color}-50 cursor-pointer transition-colors group">
-                        <input type="checkbox" id="${id}" class="mt-1 h-5 w-5 text-${section.color}-600 rounded border-slate-300 focus:ring-${section.color}-500 topic-checkbox">
-                        <span class="text-slate-700 text-sm md:text-base group-hover:text-slate-900">${topic}</span>
-                    </label>
+                    <div class="p-2 rounded hover:bg-${section.color}-50 transition-colors">
+                        <label class="flex items-start space-x-3 cursor-pointer group">
+                            <input type="checkbox" id="${id}" class="mt-1 h-5 w-5 text-${section.color}-600 rounded border-slate-300 focus:ring-${section.color}-500 topic-checkbox">
+                            <span class="text-slate-700 text-sm md:text-base group-hover:text-slate-900">${item.topic}</span>
+                        </label>
+                        ${subtopicsHtml ? `<ul class="mt-1 space-y-0.5">${subtopicsHtml}</ul>` : ''}
+                    </div>
                 `;
             }).join('');
 
@@ -146,13 +142,9 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             const checkboxes = document.querySelectorAll('.topic-checkbox');
-
             checkboxes.forEach(box => {
                 const savedState = localStorage.getItem(box.id);
-                if (savedState === 'true') {
-                    box.checked = true;
-                }
-
+                if (savedState === 'true') { box.checked = true; }
                 box.addEventListener('change', (e) => {
                     localStorage.setItem(e.target.id, e.target.checked);
                 });

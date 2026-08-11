@@ -16,7 +16,6 @@
         </header>
 
         <div id="topics-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- Content will be injected by JS -->
         </div>
 
     </div>
@@ -24,87 +23,87 @@
     <script>
         const springBootTopics = [
             {
-                category: "1. Spring Boot 3.x & Modern Features",
+                category: "1. Spring Boot 3.x &amp; Modern Features",
                 color: "green",
                 topics: [
-                    "Migration from javax.* to jakarta.* (Jakarta EE)",
-                    "AOT Compilation & GraalVM Native Image Support",
-                    "Virtual Threads (Project Loom) Integration",
-                    "ProblemDetail API (RFC 7807 Error Responses)",
-                    "RestClient (Fluent API replacing RestTemplate)",
-                    "HTTP Interfaces (Declarative REST clients)",
-                    "Native Observability (Micrometer Tracing replacing Sleuth)",
-                    "Testcontainers support in Spring Boot 3"
+                    { topic: "Migration from javax.* to jakarta.* (Jakarta EE)", subtopics: ["Package renaming impact on imports, annotations, servlets", "Spring Boot 3 minimum requirement: Java 17", "Dependency updates: Hibernate 6, Tomcat 10, Jakarta EE 9+", "Migration tools and common pitfalls"] },
+                    { topic: "AOT Compilation &amp; GraalVM Native Image Support", subtopics: ["Ahead-of-Time vs Just-in-Time compilation trade-offs", "Faster startup, lower memory for serverless/container workloads", "Limitations: reflection, dynamic proxies require configuration hints", "Spring Native build plugin and @RegisterReflectionForBinding"] },
+                    { topic: "Virtual Threads (Project Loom) Integration", subtopics: ["spring.threads.virtual.enabled=true (Spring Boot 3.2+)", "Automatic use in Tomcat/Jetty request handling", "Benefits for I/O-bound REST APIs", "Caveats: synchronized blocks cause pinning, use ReentrantLock"] },
+                    { topic: "ProblemDetail API (RFC 7807 Error Responses)", subtopics: ["Standardized error response format: type, title, status, detail, instance", "spring.mvc.problemdetail.enabled=true", "ErrorResponse interface and ProblemDetail class", "Customizing error responses with @ControllerAdvice"] },
+                    { topic: "RestClient (Fluent API replacing RestTemplate)", subtopics: ["Builder pattern: RestClient.builder().baseUrl().build()", "Replaces RestTemplate (which is in maintenance mode)", "Synchronous, fluent, supports message converters", "Error handling with .onStatus() callbacks"] },
+                    { topic: "HTTP Interfaces (Declarative REST clients)", subtopics: ["@HttpExchange, @GetExchange, @PostExchange annotations", "Similar to Feign/Retrofit but native to Spring 6+", "Backed by RestClient or WebClient", "Proxy generation via HttpServiceProxyFactory"] },
+                    { topic: "Native Observability (Micrometer Tracing replacing Sleuth)", subtopics: ["Replaces Spring Cloud Sleuth", "Auto-instrumented: RestTemplate, WebClient, JDBC, Kafka", "Trace ID and Span ID propagation", "Integration with Zipkin, Jaeger, OTLP exporters"] },
+                    { topic: "Testcontainers support in Spring Boot 3", subtopics: ["@ServiceConnection for auto-configured containers", "@ImportTestcontainers for reusable container definitions", "Dynamic property registration via DynamicPropertySource", "DevServices: auto-start containers in dev with spring-boot-docker-compose"] }
                 ]
             },
             {
-                category: "2. Core & Architecture",
+                category: "2. Core &amp; Architecture",
                 color: "teal",
                 topics: [
-                    "Spring Boot Auto-Configuration (Under the hood)",
-                    "@SpringBootApplication breakdown",
-                    "Dependency Injection (Constructor vs Field vs Setter)",
-                    "Bean Scopes (Singleton, Prototype, Request, Session)",
-                    "ApplicationContext vs BeanFactory",
-                    "Component Scanning (Base packages and limitations)",
-                    "Starter POMs and Dependency Management (BOM)",
-                    "Externalized Configuration (application.yml, profiles, env vars)"
+                    { topic: "Spring Boot Auto-Configuration (Under the hood)", subtopics: ["@Conditional annotations: @ConditionalOnClass, @ConditionalOnProperty, @ConditionalOnMissingBean", "spring.factories / AutoConfiguration.imports (Boot 3.x)", "Exclude auto-configs: spring.autoconfigure.exclude", "Order of evaluation and debugging with --debug flag"] },
+                    { topic: "@SpringBootApplication breakdown", subtopics: ["Composed of: @Configuration, @EnableAutoConfiguration, @ComponentScan", "scanBasePackages to customize component scanning", "Why your main class should be in the root package", "@SpringBootConfiguration vs @Configuration"] },
+                    { topic: "Dependency Injection (Constructor vs Field vs Setter)", subtopics: ["Constructor injection: preferred, immutable, testable, required by default", "Field injection: concise but untestable, hides dependencies", "Setter injection: optional dependencies, mutable", "@Qualifier, @Primary for disambiguation; circular dependency resolution"] },
+                    { topic: "Bean Scopes (Singleton, Prototype, Request, Session)", subtopics: ["Singleton (default): one instance per ApplicationContext", "Prototype: new instance every time, GC responsibility is yours", "Request/Session: web-scoped, proxy needed when injected into singleton", "Scoped proxy: @Scope(proxyMode = ScopedProxyMode.TARGET_CLASS)"] },
+                    { topic: "ApplicationContext vs BeanFactory", subtopics: ["BeanFactory: lazy, lightweight, basic DI container", "ApplicationContext: eager, event publishing, i18n, AOP integration", "When to use which (almost always ApplicationContext)", "Context hierarchy in web applications"] },
+                    { topic: "Component Scanning (Base packages and limitations)", subtopics: ["@Component, @Service, @Repository, @Controller stereotypes", "Custom stereotype annotations", "basePackages vs basePackageClasses", "Performance: scanning large classpaths, use spring.components index"] },
+                    { topic: "Starter POMs and Dependency Management (BOM)", subtopics: ["spring-boot-starter-* aggregates common dependencies", "spring-boot-dependencies BOM: version management", "Overriding managed versions with properties", "Creating custom starters for shared libraries"] },
+                    { topic: "Externalized Configuration (application.yml, profiles, env vars)", subtopics: ["Property source order: CLI args > env vars > application.yml > defaults", "@ConfigurationProperties (type-safe binding) vs @Value", "Profile-specific files: application-{profile}.yml", "Config Server for distributed configuration"] }
                 ]
             },
             {
-                category: "3. REST API & Web (Spring MVC)",
+                category: "3. REST API &amp; Web (Spring MVC)",
                 color: "emerald",
                 topics: [
-                    "@RestController vs @Controller",
-                    "Request Mapping (@GetMapping, @PostMapping, etc.)",
-                    "Content Negotiation (Producing/Consuming JSON/XML)",
-                    "Global Exception Handling (@ControllerAdvice, @ExceptionHandler)",
-                    "Filters vs Interceptors (When to use which)",
-                    "CORS Configuration (Cross-Origin Resource Sharing)",
-                    "Validation (@Valid, Custom Validators, Hibernate Validator)",
-                    "Spring WebFlux (Reactive programming basics vs WebMvc)"
+                    { topic: "@RestController vs @Controller", subtopics: ["@RestController = @Controller + @ResponseBody on every method", "@Controller returns view names; @RestController returns data directly", "ResponseEntity for full control (status code, headers, body)", "@ResponseStatus annotation for exception classes"] },
+                    { topic: "Request Mapping (@GetMapping, @PostMapping, etc.)", subtopics: ["@RequestMapping vs shortcut annotations", "@PathVariable, @RequestParam, @RequestBody, @RequestHeader", "Consumes and produces attributes for content type negotiation", "Method-level vs class-level mapping composition"] },
+                    { topic: "Content Negotiation (Producing/Consuming JSON/XML)", subtopics: ["Accept header vs URL suffix vs query parameter strategies", "HttpMessageConverters: Jackson for JSON, JAXB for XML", "Custom message converters registration", "Configuring via WebMvcConfigurer"] },
+                    { topic: "Global Exception Handling (@ControllerAdvice, @ExceptionHandler)", subtopics: ["@ControllerAdvice scoping (annotations, packages, assignable types)", "@ExceptionHandler method resolution order", "ResponseEntityExceptionHandler base class", "ProblemDetail integration (Spring 6+)"] },
+                    { topic: "Filters vs Interceptors (When to use which)", subtopics: ["Filter: Servlet spec, wraps entire request/response, SecurityFilterChain", "Interceptor: Spring MVC, preHandle/postHandle/afterCompletion", "Filter runs before DispatcherServlet; Interceptor within it", "Use filter for: auth, logging, CORS; interceptor for: metrics, locale"] },
+                    { topic: "CORS Configuration (Cross-Origin Resource Sharing)", subtopics: ["@CrossOrigin on controller/method level", "Global via WebMvcConfigurer.addCorsMappings()", "CorsFilter bean for filter-based config", "CORS preflight (OPTIONS) request handling"] },
+                    { topic: "Validation (@Valid, Custom Validators, Hibernate Validator)", subtopics: ["@Valid vs @Validated (group validation support)", "Bean Validation annotations: @NotNull, @Size, @Email, @Pattern", "MethodArgumentNotValidException handling", "Custom constraint annotations with ConstraintValidator"] },
+                    { topic: "Spring WebFlux (Reactive programming basics vs WebMvc)", subtopics: ["Reactive stack: non-blocking I/O, Netty-based", "Mono (0..1) vs Flux (0..N) reactive types", "Annotated controllers vs functional endpoints (RouterFunction)", "When to use: high-concurrency I/O-bound; avoid for CPU-bound"] }
                 ]
             },
             {
                 category: "4. Data Access (Spring Data JPA)",
                 color: "blue",
                 topics: [
-                    "Entity Lifecycle (Transient, Persistent, Detached, Removed)",
-                    "Lazy vs Eager Fetching Strategies",
-                    "The N+1 Query Problem (and solutions like JOIN FETCH, @EntityGraph)",
-                    "@Transactional (Propagation and Isolation levels)",
-                    "Transaction Rollback rules (Checked vs Unchecked exceptions)",
-                    "Derived Query Methods vs @Query (JPQL / Native)",
-                    "Auditing (@CreatedDate, @LastModifiedBy)",
-                    "Connection Pooling (HikariCP defaults and tuning)"
+                    { topic: "Entity Lifecycle (Transient, Persistent, Detached, Removed)", subtopics: ["Transient to Persistent to Detached to Removed state transitions", "Persistence Context as first-level cache", "Dirty checking: automatic flush of changes", "merge() vs persist() vs save() behavior"] },
+                    { topic: "Lazy vs Eager Fetching Strategies", subtopics: ["@ManyToOne/@OneToOne default: EAGER; @OneToMany/@ManyToMany default: LAZY", "LazyInitializationException: causes and solutions", "OSIV (Open Session In View) pattern: pros and cons", "Best practice: always use LAZY, fetch explicitly when needed"] },
+                    { topic: "The N+1 Query Problem (and solutions like JOIN FETCH, @EntityGraph)", subtopics: ["What it is: 1 query for parent + N queries for each child", "Solution 1: JOIN FETCH in JPQL", "Solution 2: @EntityGraph (attributePaths)", "Solution 3: @BatchSize for batch fetching", "Detecting: enable hibernate.show_sql, use p6spy"] },
+                    { topic: "@Transactional (Propagation and Isolation levels)", subtopics: ["Propagation: REQUIRED (default), REQUIRES_NEW, NESTED, SUPPORTS, etc.", "Isolation levels: DEFAULT, READ_COMMITTED, REPEATABLE_READ, SERIALIZABLE", "Proxy-based: self-invocation will not trigger transactional behavior", "readOnly=true optimization: skip dirty checking, hint to DB"] },
+                    { topic: "Transaction Rollback rules (Checked vs Unchecked exceptions)", subtopics: ["Default: rollback on RuntimeException, commit on checked Exception", "rollbackFor / noRollbackFor customization", "Programmatic rollback: TransactionAspectSupport.currentTransactionStatus().setRollbackOnly()", "Testing transactions: @Transactional in test auto-rollbacks"] },
+                    { topic: "Derived Query Methods vs @Query (JPQL / Native)", subtopics: ["findByUsernameAndStatus auto-generates SQL", "@Query with JPQL for complex joins", "@Query(nativeQuery=true) for DB-specific SQL", "@Modifying for UPDATE/DELETE queries, clearAutomatically flag"] },
+                    { topic: "Auditing (@CreatedDate, @LastModifiedBy)", subtopics: ["@CreatedDate, @LastModifiedDate, @CreatedBy, @LastModifiedBy", "@EnableJpaAuditing with AuditorAware bean for user tracking", "@MappedSuperclass for shared audit fields", "Envers for full entity history/versioning"] },
+                    { topic: "Connection Pooling (HikariCP defaults and tuning)", subtopics: ["Default pool in Spring Boot, ultra-fast", "Key settings: maximumPoolSize, minimumIdle, connectionTimeout", "Leak detection: leakDetectionThreshold", "Monitoring: HikariCP metrics via Micrometer"] }
                 ]
             },
             {
-                category: "5. Security & Microservices",
+                category: "5. Security &amp; Microservices",
                 color: "indigo",
                 topics: [
-                    "Spring Security Filter Chain mechanics",
-                    "JWT Authentication implementation",
-                    "OAuth2 & OpenID Connect integrations",
-                    "Spring Boot Actuator (Endpoints, Custom Health Indicators)",
-                    "API Gateways (Spring Cloud Gateway basics)",
-                    "Service Discovery (Eureka concepts)",
-                    "Rate Limiting & Circuit Breakers (Resilience4j)",
-                    "Distributed Tracing concepts"
+                    { topic: "Spring Security Filter Chain mechanics", subtopics: ["SecurityFilterChain bean (replaces WebSecurityConfigurerAdapter)", "Filter ordering: CORS, CSRF, Authentication, Authorization", "Multiple SecurityFilterChain for different URL patterns", "SecurityContext and SecurityContextHolder (ThreadLocal)"] },
+                    { topic: "JWT Authentication implementation", subtopics: ["Stateless authentication: no server-side session", "JWT structure: Header.Payload.Signature", "OncePerRequestFilter for token validation", "Refresh token rotation strategy", "Access token short-lived (15min), refresh token long-lived (7d)"] },
+                    { topic: "OAuth2 &amp; OpenID Connect integrations", subtopics: ["OAuth2 flows: Authorization Code (web), Client Credentials (service-to-service)", "OpenID Connect adds identity layer on top of OAuth2", "spring-boot-starter-oauth2-resource-server for JWT validation", "spring-boot-starter-oauth2-client for login flows"] },
+                    { topic: "Spring Boot Actuator (Endpoints, Custom Health Indicators)", subtopics: ["Built-in endpoints: /health, /metrics, /info, /env, /beans", "Custom health indicators: implement HealthIndicator", "Securing actuator endpoints (separate security config)", "Prometheus endpoint for Grafana dashboards"] },
+                    { topic: "API Gateways (Spring Cloud Gateway basics)", subtopics: ["Routing predicates: path, host, header, method", "Filters: rate limiting, circuit breaker, request/response modification", "Load balancing integration with service discovery", "Reactive (WebFlux-based), not servlet-based"] },
+                    { topic: "Service Discovery (Eureka concepts)", subtopics: ["Client-side discovery: service registers itself, clients query registry", "@EnableEurekaClient / @EnableDiscoveryClient", "Self-preservation mode and heartbeat mechanism", "Alternatives: Consul, Kubernetes service discovery"] },
+                    { topic: "Rate Limiting &amp; Circuit Breakers (Resilience4j)", subtopics: ["CircuitBreaker states: CLOSED, OPEN, HALF_OPEN", "Configuration: failureRateThreshold, waitDurationInOpenState", "@RateLimiter, @Retry, @Bulkhead annotations", "Fallback methods for graceful degradation"] },
+                    { topic: "Distributed Tracing concepts", subtopics: ["Trace context propagation across services (W3C TraceContext)", "Micrometer Tracing as the new standard", "Baggage propagation for custom metadata", "Correlation IDs in logs (MDC integration)"] }
                 ]
             },
             {
-                category: "6. Testing & Operations",
+                category: "6. Testing &amp; Operations",
                 color: "purple",
                 topics: [
-                    "@SpringBootTest (When to use full context)",
-                    "Sliced Testing (@WebMvcTest, @DataJpaTest)",
-                    "Mocking (@MockBean vs @SpyBean)",
-                    "Profiles in Testing (@ActiveProfiles)",
-                    "Executable JARs vs WAR deployments",
-                    "Embedded Servers (Tomcat vs Undertow)",
-                    "Optimizing Spring Boot Startup Time",
-                    "Dockerizing Spring Boot (Multi-stage builds, layers)"
+                    { topic: "@SpringBootTest (When to use full context)", subtopics: ["Loads full ApplicationContext, heavyweight", "webEnvironment: MOCK, RANDOM_PORT, DEFINED_PORT, NONE", "Use only for integration tests; prefer sliced tests", "TestRestTemplate and WebTestClient for API testing"] },
+                    { topic: "Sliced Testing (@WebMvcTest, @DataJpaTest)", subtopics: ["@WebMvcTest: only web layer, MockMvc, no DB/service beans", "@DataJpaTest: only JPA layer, embedded DB, rollback per test", "@JsonTest: JSON serialization/deserialization", "@RestClientTest: REST client testing"] },
+                    { topic: "Mocking (@MockBean vs @SpyBean)", subtopics: ["@MockBean: replaces bean in ApplicationContext (Spring-managed)", "@SpyBean: partial mock, delegates to real implementation", "@Mock (Mockito): plain unit test, no Spring context", "Avoid @MockBean in unit tests (loads context, slow)"] },
+                    { topic: "Profiles in Testing (@ActiveProfiles)", subtopics: ["@ActiveProfiles('test') loads application-test.yml", "Separate config for embedded DBs, mock services", "@TestPropertySource for per-test property overrides", "Profile-specific beans with @Profile annotation"] },
+                    { topic: "Executable JARs vs WAR deployments", subtopics: ["Fat JAR: embedded server, java -jar deployment, modern standard", "WAR: external servlet container (Tomcat, WildFly), legacy enterprise", "SpringBootServletInitializer for WAR deployment", "Layered JARs for Docker optimization"] },
+                    { topic: "Embedded Servers (Tomcat vs Undertow)", subtopics: ["Tomcat (default), Jetty, Undertow, Netty (WebFlux)", "Excluding default and including alternative", "Server configuration: port, SSL, compression, thread pools", "Graceful shutdown (spring.lifecycle.timeout-per-shutdown-phase)"] },
+                    { topic: "Optimizing Spring Boot Startup Time", subtopics: ["Lazy initialization: spring.main.lazy-initialization=true", "Spring AOT for ahead-of-time processing", "Reduce component scanning scope", "Class Data Sharing (CDS) and AppCDS"] },
+                    { topic: "Dockerizing Spring Boot (Multi-stage builds, layers)", subtopics: ["Multi-stage Dockerfile: build with Maven/Gradle, run with JRE", "Layered JAR extraction for efficient Docker layer caching", "spring-boot:build-image (Buildpacks, no Dockerfile needed)", "Distroless/Alpine base images, non-root user, JVM flags for containers"] }
                 ]
             }
         ];
@@ -116,13 +115,19 @@
         }
 
         springBootTopics.forEach((section, sIndex) => {
-            const topicsHtml = section.topics.map((topic, tIndex) => {
+            const topicsHtml = section.topics.map((item, tIndex) => {
                 const id = `springboot-topic-${sIndex}-${tIndex}`;
+                const subtopicsHtml = item.subtopics ? item.subtopics.map(st =>
+                    `<li class="text-xs text-slate-500 ml-8 list-disc">${st}</li>`
+                ).join('') : '';
                 return `
-                    <label class="flex items-start space-x-3 p-2 rounded hover:bg-${section.color}-50 cursor-pointer transition-colors group">
-                        <input type="checkbox" id="${id}" class="mt-1 h-5 w-5 text-${section.color}-600 rounded border-slate-300 focus:ring-${section.color}-500 topic-checkbox">
-                        <span class="text-slate-700 text-sm md:text-base group-hover:text-slate-900">${topic}</span>
-                    </label>
+                    <div class="p-2 rounded hover:bg-${section.color}-50 transition-colors">
+                        <label class="flex items-start space-x-3 cursor-pointer group">
+                            <input type="checkbox" id="${id}" class="mt-1 h-5 w-5 text-${section.color}-600 rounded border-slate-300 focus:ring-${section.color}-500 topic-checkbox">
+                            <span class="text-slate-700 text-sm md:text-base group-hover:text-slate-900">${item.topic}</span>
+                        </label>
+                        ${subtopicsHtml ? `<ul class="mt-1 space-y-0.5">${subtopicsHtml}</ul>` : ''}
+                    </div>
                 `;
             }).join('');
 
@@ -139,13 +144,9 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             const checkboxes = document.querySelectorAll('.topic-checkbox');
-            
             checkboxes.forEach(box => {
                 const savedState = localStorage.getItem(box.id);
-                if (savedState === 'true') {
-                    box.checked = true;
-                }
-                
+                if (savedState === 'true') { box.checked = true; }
                 box.addEventListener('change', (e) => {
                     localStorage.setItem(e.target.id, e.target.checked);
                 });

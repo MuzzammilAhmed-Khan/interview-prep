@@ -16,7 +16,6 @@
         </header>
 
         <div id="topics-container" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <!-- Content will be injected by JS -->
         </div>
 
     </div>
@@ -24,80 +23,80 @@
     <script>
         const mysqlTopics = [
             {
-                category: "1. Core SQL & Query Fundamentals",
+                category: "1. Core SQL &amp; Query Fundamentals",
                 color: "cyan",
                 topics: [
-                    "Joins (Inner, Left/Right Outer, Cross, Self)",
-                    "Subqueries vs Joins (Correlated vs Non-correlated)",
-                    "Aggregate Functions & GROUP BY / HAVING",
-                    "Window Functions (ROW_NUMBER, RANK, LEAD/LAG, PARTITION BY)",
-                    "Common Table Expressions (CTEs) & Recursive CTEs",
-                    "UNION vs UNION ALL",
-                    "Views (Updatable vs Non-updatable)"
+                    { topic: "Joins (Inner, Left/Right Outer, Cross, Self)", subtopics: ["INNER JOIN: matching rows from both tables", "LEFT/RIGHT OUTER: all rows from one table + matches from other", "CROSS JOIN: cartesian product, every combination", "Self Join: table joined with itself (hierarchical data, comparisons)", "Performance: join order, index usage, nested loop vs hash join"] },
+                    { topic: "Subqueries vs Joins (Correlated vs Non-correlated)", subtopics: ["Correlated subquery: re-executes for each outer row (often slower)", "Non-correlated: executes once, result used by outer query", "EXISTS vs IN: EXISTS short-circuits, IN materializes result set", "Rewrite correlated subqueries as JOINs for performance"] },
+                    { topic: "Aggregate Functions &amp; GROUP BY / HAVING", subtopics: ["COUNT, SUM, AVG, MIN, MAX and NULL handling", "GROUP BY: groups rows before aggregation", "HAVING: filter groups after aggregation (vs WHERE before)", "GROUP BY with ROLLUP for subtotals"] },
+                    { topic: "Window Functions (ROW_NUMBER, RANK, LEAD/LAG, PARTITION BY)", subtopics: ["ROW_NUMBER: unique sequential number per partition", "RANK vs DENSE_RANK: gaps on ties vs no gaps", "LEAD/LAG: access next/previous row values", "PARTITION BY: defines window groups; ORDER BY within partition", "Frame clause: ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW"] },
+                    { topic: "Common Table Expressions (CTEs) &amp; Recursive CTEs", subtopics: ["WITH clause for readable, modular queries", "CTE vs subquery: readability, reuse within same query", "Recursive CTE: base case UNION ALL recursive step", "Use cases: org hierarchies, tree traversal, sequence generation"] },
+                    { topic: "UNION vs UNION ALL", subtopics: ["UNION: removes duplicates (implicit DISTINCT, slower)", "UNION ALL: keeps all rows (faster, no dedup overhead)", "Column count and types must match across queries", "ORDER BY applies to final combined result"] },
+                    { topic: "Views (Updatable vs Non-updatable)", subtopics: ["Virtual table: stored query, no data storage", "Updatable views: simple single-table views without aggregates", "Non-updatable: views with JOINs, GROUP BY, DISTINCT, subqueries", "WITH CHECK OPTION: prevent inserts/updates outside view filter"] }
                 ]
             },
             {
-                category: "2. Indexing & Query Optimization",
+                category: "2. Indexing &amp; Query Optimization",
                 color: "sky",
                 topics: [
-                    "B-Tree Indexes (How they work internally)",
-                    "Clustered vs Non-Clustered (Secondary) Indexes",
-                    "Composite Indexes & Column Order (Leftmost Prefix Rule)",
-                    "Covering Indexes",
-                    "EXPLAIN / EXPLAIN ANALYZE (Reading query plans)",
-                    "Index Selectivity & Cardinality",
-                    "When Indexes Are NOT Used (Functions on columns, leading wildcards)",
-                    "Full-Text and Hash Indexes"
+                    { topic: "B-Tree Indexes (How they work internally)", subtopics: ["Balanced tree: O(log n) lookups, range scans, sorted access", "Internal structure: root to branch to leaf pages", "Index entries sorted, enables range queries (BETWEEN, >, <)", "InnoDB: all indexes are B+Tree (data in leaf nodes)"] },
+                    { topic: "Clustered vs Non-Clustered (Secondary) Indexes", subtopics: ["Clustered: data rows stored in PK order (one per table in InnoDB)", "Secondary index: leaf stores PK value, requires double lookup", "Choosing PK: auto-increment (sequential) vs UUID (random, fragmentation)", "InnoDB creates hidden clustered index if no PK defined"] },
+                    { topic: "Composite Indexes &amp; Column Order (Leftmost Prefix Rule)", subtopics: ["Index on (a, b, c) serves queries on (a), (a,b), (a,b,c)", "Column order matters: high-cardinality column first", "Cannot skip columns: WHERE a=1 AND c=3 only uses 'a' part", "Index condition pushdown (ICP) optimization"] },
+                    { topic: "Covering Indexes", subtopics: ["Index contains all columns needed by query (no table lookup)", "EXPLAIN shows 'Using index' in Extra column", "Eliminates random disk I/O to data pages", "Trade-off: larger indexes, more write overhead"] },
+                    { topic: "EXPLAIN / EXPLAIN ANALYZE (Reading query plans)", subtopics: ["type column: const > eq_ref > ref > range > index > ALL", "rows: estimated rows examined", "key: which index actually used", "Extra: Using filesort, Using temporary, Using index", "EXPLAIN ANALYZE (8.0+): actual execution time and row counts"] },
+                    { topic: "Index Selectivity &amp; Cardinality", subtopics: ["Selectivity = distinct values / total rows (higher = better)", "Low cardinality columns (boolean) rarely benefit from B-Tree index", "ANALYZE TABLE updates cardinality statistics", "Optimizer may ignore index if selectivity too low (full scan cheaper)"] },
+                    { topic: "When Indexes Are NOT Used (Functions on columns, leading wildcards)", subtopics: ["Function on indexed column: WHERE YEAR(created_at) = 2024", "Leading wildcard: WHERE name LIKE '%john'", "Type mismatch / implicit casting (string column compared to int)", "OR conditions on different columns without index merge", "Low selectivity: optimizer prefers full table scan"] },
+                    { topic: "Full-Text and Hash Indexes", subtopics: ["Full-text: MATCH AGAINST for natural language search", "Hash: O(1) equality lookups, no range support (MEMORY engine)", "InnoDB adaptive hash index: auto-built for frequent lookups", "Full-text: boolean mode, natural language mode, query expansion"] }
                 ]
             },
             {
-                category: "3. Storage Engines & Internals",
+                category: "3. Storage Engines &amp; Internals",
                 color: "blue",
                 topics: [
-                    "InnoDB vs MyISAM (Transactions, locking, crash recovery)",
-                    "InnoDB Buffer Pool",
-                    "Redo Log vs Undo Log",
-                    "MVCC (Multi-Version Concurrency Control)",
-                    "Clustered Index Organization (Data stored with Primary Key)",
-                    "Tablespaces & Data File Layout"
+                    { topic: "InnoDB vs MyISAM (Transactions, locking, crash recovery)", subtopics: ["InnoDB: ACID, row-level locking, crash recovery, FK support", "MyISAM: table-level locking, no transactions, faster COUNT(*)", "InnoDB default since MySQL 5.5", "MyISAM useful for read-only data warehouses (legacy)"] },
+                    { topic: "InnoDB Buffer Pool", subtopics: ["Caches data and index pages in memory", "LRU list with midpoint insertion (hot/cold separation)", "Sized ideally at 70-80% of available RAM", "Buffer pool hit ratio: should be >99% for good performance"] },
+                    { topic: "Redo Log vs Undo Log", subtopics: ["Redo log (WAL): ensures durability, replays committed transactions after crash", "Undo log: enables rollback and MVCC read consistency", "Redo = what happened; Undo = how to reverse", "innodb_log_file_size tuning for write-heavy workloads"] },
+                    { topic: "MVCC (Multi-Version Concurrency Control)", subtopics: ["Each row has hidden columns: DB_TRX_ID, DB_ROLL_PTR", "Read snapshot: consistent view without locking reads", "Undo log chain provides historical versions", "Enables non-blocking reads at READ COMMITTED and REPEATABLE READ"] },
+                    { topic: "Clustered Index Organization (Data stored with Primary Key)", subtopics: ["Table data physically stored in PK (clustered index) order", "Secondary indexes store PK as pointer (not row pointer)", "Sequential PK (auto-increment) = sequential inserts = efficient", "Random PK (UUID) = random inserts = page splits = fragmentation"] },
+                    { topic: "Tablespaces &amp; Data File Layout", subtopics: ["System tablespace: ibdata1 (shared metadata, undo logs)", "File-per-table: each table gets .ibd file (innodb_file_per_table)", "General tablespace: group tables, manual placement", "Data directory structure: database = directory, table = files"] }
                 ]
             },
             {
-                category: "4. Transactions & Concurrency",
+                category: "4. Transactions &amp; Concurrency",
                 color: "indigo",
                 topics: [
-                    "ACID Properties",
-                    "Transaction Isolation Levels (Read Uncommitted → Serializable)",
-                    "Dirty Reads, Non-Repeatable Reads, Phantom Reads",
-                    "Locking (Row-level vs Table-level, Shared vs Exclusive)",
-                    "Deadlocks (Detection and prevention in MySQL)",
-                    "Gap Locks & Next-Key Locks (InnoDB specifics)",
-                    "Autocommit Mode"
+                    { topic: "ACID Properties", subtopics: ["Atomicity: all-or-nothing (undo log for rollback)", "Consistency: DB moves from one valid state to another", "Isolation: concurrent transactions don't interfere (MVCC + locks)", "Durability: committed data survives crash (redo log)"] },
+                    { topic: "Transaction Isolation Levels (Read Uncommitted to Serializable)", subtopics: ["READ UNCOMMITTED: dirty reads possible (rarely used)", "READ COMMITTED: each read sees latest committed data", "REPEATABLE READ: snapshot at transaction start (InnoDB default)", "SERIALIZABLE: fully isolated, range locks, slowest"] },
+                    { topic: "Dirty Reads, Non-Repeatable Reads, Phantom Reads", subtopics: ["Dirty read: reading uncommitted data from another transaction", "Non-repeatable read: same query returns different values (row modified)", "Phantom read: same query returns different row count (rows inserted/deleted)", "InnoDB REPEATABLE READ prevents phantoms using gap locks"] },
+                    { topic: "Locking (Row-level vs Table-level, Shared vs Exclusive)", subtopics: ["Row-level: fine-grained, high concurrency (InnoDB)", "Table-level: coarse, used by DDL, MyISAM", "Shared (S) lock: allows concurrent reads", "Exclusive (X) lock: blocks all other reads/writes", "SELECT ... FOR UPDATE (X lock) vs FOR SHARE (S lock)"] },
+                    { topic: "Deadlocks (Detection and prevention in MySQL)", subtopics: ["Two transactions waiting for each other's locks", "InnoDB auto-detects, rolls back the cheaper transaction", "Prevention: consistent lock ordering, short transactions", "SHOW ENGINE INNODB STATUS for deadlock analysis", "innodb_deadlock_detect setting"] },
+                    { topic: "Gap Locks &amp; Next-Key Locks (InnoDB specifics)", subtopics: ["Gap lock: locks the gap between index records", "Next-key lock = record lock + gap lock (default in REPEATABLE READ)", "Prevents phantom reads in InnoDB", "Only on non-unique index searches or range conditions", "Can cause unexpected locking in secondary index queries"] },
+                    { topic: "Autocommit Mode", subtopics: ["Default ON: each statement is its own transaction", "SET autocommit=0 or explicit BEGIN/START TRANSACTION", "Implicit commit on DDL statements (CREATE, ALTER, DROP)", "Connection pool considerations: ensure clean transaction state"] }
                 ]
             },
             {
-                category: "5. Schema Design & Constraints",
+                category: "5. Schema Design &amp; Constraints",
                 color: "teal",
                 topics: [
-                    "Normalization (1NF, 2NF, 3NF, BCNF)",
-                    "Denormalization (When and why to trade off)",
-                    "Primary Keys, Foreign Keys, Unique & Check Constraints",
-                    "Data Types (CHAR vs VARCHAR, DECIMAL vs FLOAT, DATETIME vs TIMESTAMP)",
-                    "Auto-increment & UUID Primary Keys (Trade-offs)",
-                    "Partitioning (Range, List, Hash)"
+                    { topic: "Normalization (1NF, 2NF, 3NF, BCNF)", subtopics: ["1NF: atomic values, no repeating groups", "2NF: 1NF + no partial dependencies on composite key", "3NF: 2NF + no transitive dependencies", "BCNF: every determinant is a candidate key", "Practical: most applications normalize to 3NF"] },
+                    { topic: "Denormalization (When and why to trade off)", subtopics: ["Trade redundancy for read performance", "Pre-computed aggregates, duplicated columns", "Use when: heavy read workload, complex joins are bottleneck", "Risk: data inconsistency, more complex updates"] },
+                    { topic: "Primary Keys, Foreign Keys, Unique &amp; Check Constraints", subtopics: ["PRIMARY KEY: unique + NOT NULL, defines clustered index", "FOREIGN KEY: referential integrity, ON DELETE/UPDATE actions (CASCADE, SET NULL, RESTRICT)", "UNIQUE: enforces uniqueness, allows one NULL (implementation-dependent)", "CHECK (MySQL 8.0+): enforces domain constraints", "NOT NULL: prevents null values"] },
+                    { topic: "Data Types (CHAR vs VARCHAR, DECIMAL vs FLOAT, DATETIME vs TIMESTAMP)", subtopics: ["CHAR: fixed-length, padded; VARCHAR: variable-length, 1-2 byte overhead", "DECIMAL: exact numeric (money); FLOAT/DOUBLE: approximate (scientific)", "DATETIME: no timezone; TIMESTAMP: auto-converts to UTC, range to 2038", "INT types: TINYINT(1 byte) to BIGINT(8 bytes), choose smallest sufficient", "JSON data type (MySQL 5.7+): validation, indexing via generated columns"] },
+                    { topic: "Auto-increment &amp; UUID Primary Keys (Trade-offs)", subtopics: ["Auto-increment: sequential, compact, efficient clustered index", "UUID: globally unique, no coordination needed, 128-bit storage", "UUID fragmentation: random inserts cause page splits in B+Tree", "UUID v7 / ULID: time-ordered, best of both worlds", "BINARY(16) storage for UUIDs instead of CHAR(36)"] },
+                    { topic: "Partitioning (Range, List, Hash)", subtopics: ["Range: partition by date ranges (time-series data)", "List: partition by discrete values (region, status)", "Hash: even distribution across N partitions", "Partition pruning: optimizer skips irrelevant partitions", "Limitations: unique indexes must include partition key"] }
                 ]
             },
             {
-                category: "6. Replication, Scaling & Administration",
+                category: "6. Replication, Scaling &amp; Administration",
                 color: "emerald",
                 topics: [
-                    "Master-Replica Replication (Async vs Semi-sync)",
-                    "Binary Log (binlog) & Replication Formats (Statement vs Row vs Mixed)",
-                    "Read Replicas & Load Balancing Reads",
-                    "Sharding Strategies",
-                    "Connection Pooling (HikariCP tuning basics)",
-                    "Backup Strategies (Logical vs Physical, mysqldump vs Percona XtraBackup)",
-                    "Slow Query Log & Performance Schema"
+                    { topic: "Master-Replica Replication (Async vs Semi-sync)", subtopics: ["Async: master does not wait for replica to apply changes", "Semi-sync: master waits for at least one replica acknowledgment", "Replication lag: causes stale reads on replicas", "Group Replication: multi-primary, automatic failover"] },
+                    { topic: "Binary Log (binlog) &amp; Replication Formats (Statement vs Row vs Mixed)", subtopics: ["Records all changes for replication and point-in-time recovery", "Statement-based: logs SQL statements (smaller, non-deterministic risk)", "Row-based: logs actual row changes (larger, deterministic, default)", "Mixed: statement normally, row when non-deterministic"] },
+                    { topic: "Read Replicas &amp; Load Balancing Reads", subtopics: ["Route writes to primary, reads to replicas", "Application-level vs proxy-level routing (ProxySQL, MySQL Router)", "Eventual consistency: reads may be stale", "Read-your-writes consistency pattern"] },
+                    { topic: "Sharding Strategies", subtopics: ["Horizontal: split rows across databases by shard key", "Vertical: split tables/columns across databases", "Hash-based: consistent hashing for even distribution", "Range-based: shard by ID range or date range", "Cross-shard queries and joins become complex"] },
+                    { topic: "Connection Pooling (HikariCP tuning basics)", subtopics: ["Reuse DB connections across requests (avoid overhead per connection)", "HikariCP: default Spring Boot pool, ultra-fast", "Pool sizing: connections = (core_count * 2) + effective_spindle_count", "Monitor: active, idle, waiting threads, connection timeouts"] },
+                    { topic: "Backup Strategies (Logical vs Physical, mysqldump vs Percona XtraBackup)", subtopics: ["mysqldump: logical, portable, slow for large DBs", "Percona XtraBackup: physical, hot backup, no locks for InnoDB", "Binary log backups for point-in-time recovery", "Backup testing: regular restore drills"] },
+                    { topic: "Slow Query Log &amp; Performance Schema", subtopics: ["long_query_time threshold (default 10s, set to 1-2s)", "pt-query-digest for analyzing slow query log patterns", "Performance Schema: instrumented metrics, memory/lock/IO stats", "sys schema: user-friendly views over Performance Schema"] }
                 ]
             }
         ];
@@ -109,13 +108,19 @@
         }
 
         mysqlTopics.forEach((section, sIndex) => {
-            const topicsHtml = section.topics.map((topic, tIndex) => {
+            const topicsHtml = section.topics.map((item, tIndex) => {
                 const id = `mysql-topic-${sIndex}-${tIndex}`;
+                const subtopicsHtml = item.subtopics ? item.subtopics.map(st =>
+                    `<li class="text-xs text-slate-500 ml-8 list-disc">${st}</li>`
+                ).join('') : '';
                 return `
-                    <label class="flex items-start space-x-3 p-2 rounded hover:bg-${section.color}-50 cursor-pointer transition-colors group">
-                        <input type="checkbox" id="${id}" class="mt-1 h-5 w-5 text-${section.color}-600 rounded border-slate-300 focus:ring-${section.color}-500 topic-checkbox">
-                        <span class="text-slate-700 text-sm md:text-base group-hover:text-slate-900">${topic}</span>
-                    </label>
+                    <div class="p-2 rounded hover:bg-${section.color}-50 transition-colors">
+                        <label class="flex items-start space-x-3 cursor-pointer group">
+                            <input type="checkbox" id="${id}" class="mt-1 h-5 w-5 text-${section.color}-600 rounded border-slate-300 focus:ring-${section.color}-500 topic-checkbox">
+                            <span class="text-slate-700 text-sm md:text-base group-hover:text-slate-900">${item.topic}</span>
+                        </label>
+                        ${subtopicsHtml ? `<ul class="mt-1 space-y-0.5">${subtopicsHtml}</ul>` : ''}
+                    </div>
                 `;
             }).join('');
 
@@ -132,13 +137,9 @@
 
         document.addEventListener('DOMContentLoaded', () => {
             const checkboxes = document.querySelectorAll('.topic-checkbox');
-
             checkboxes.forEach(box => {
                 const savedState = localStorage.getItem(box.id);
-                if (savedState === 'true') {
-                    box.checked = true;
-                }
-
+                if (savedState === 'true') { box.checked = true; }
                 box.addEventListener('change', (e) => {
                     localStorage.setItem(e.target.id, e.target.checked);
                 });
